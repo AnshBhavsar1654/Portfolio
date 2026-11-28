@@ -50,10 +50,17 @@ void main() {
   zenith = mix(zenith,vec3(.003,.009,.029),night);
   edgeSky = mix(edgeSky,vec3(.022,.035,.074),night);
   vec3 sky = mix(zenith,edgeSky,horizon);
+  // Twilight cools overhead first. Warm afterglow stays low on the sunward side.
+  float twilight = 4.*night*(1.-night);
+  float sunward = exp(-abs(screen.x-glowCenter.x)*aspect*.85);
+  sky = mix(sky,vec3(.042,.073,.16),twilight*smoothstep(.47,.96,y)*.72);
+  sky += vec3(.28,.085,.035)*twilight*sunward*exp(-abs(y-.51)*9.);
   sky += vec3(.59,.23,.074)*exp(-pow((y-.29)*4.,2.))
     *(.23+pow(toward,3.))*(1.-daylight)*(1.-night);
   vec2 starCell = vec2(screen.x*aspect,screen.y)*120.;
-  float star = step(.993,hash(floor(starCell))) * (1.-smoothstep(.035,.16,length(fract(starCell)-.5)));
+  vec2 cell = floor(starCell);
+  vec2 starOffset = .2+.6*vec2(hash(cell+31.),hash(cell-19.));
+  float star = step(.993,hash(cell)) * (1.-smoothstep(.035,.16,length(fract(starCell)-starOffset)));
   sky += vec3(.54,.66,.9)*star*night*smoothstep(.38,.62,y);
   vec2 toSun = vec2((screen.x-glowCenter.x)*aspect*.5,y-glowCenter.y);
   float sunDistance = length(toSun);
@@ -94,16 +101,19 @@ void main() {
     // Ripple displacement increases toward the foreground while the
     // shoreline stays in place. The reflected ridges come from the mesh.
     float depth = clamp((horizonLine-uv.y)*2.3,0.,1.);
-    float wave = sin(uv.y*235.+sin(uv.x*39.+clock*19.)*1.7+clock*92.);
-    float fine = sin(uv.y*410.-uv.x*67.+clock*128.);
-    vec2 ripples = vec2(wave*.0022,fine*.0014) * (.23+.77*depth);
+    // Compress the spacing toward the shore and break up long parallel crests.
+    float phase = log(1.+4.*depth)*34.;
+    float wave = sin(phase+sin(uv.x*21.+depth*6.)*1.7+clock*54.);
+    float fine = sin(phase*1.83-uv.x*37.+clock*78.);
+    vec2 ripples = vec2(wave*.0019,(wave*.65+fine*.35)*.0032)
+      * smoothstep(.01,.75,depth);
     vec2 reflectedUV = clamp(uv+ripples,0.,1.);
     vec4 mirror = texture2D(reflectionLayer,reflectedUV);
     vec2 reflectedSkyUV = vec2(skyUV.x+ripples.x,2.*horizonLine-reflectedUV.y);
     vec3 reflectedSky = texture2D(skyLayer,clamp(reflectedSkyUV,0.,1.)).rgb;
     float fresnel = mix(.85,.60,depth);
     vec3 water = mirror.rgb + reflectedSky*(1.-mirror.a);
-    color = mix(vec3(.007,.011,.021),water,fresnel) * (1.+wave*.035);
+    color = mix(vec3(.007,.011,.021),water,fresnel) * (1.+wave*fine*.022*depth);
   }
   gl_FragColor = vec4(color,1.);
   #include <colorspace_fragment>
@@ -166,10 +176,13 @@ void main() {
   float haze = 1.-exp(-fog*max(distanceToEye-11.,0.));
   float valleyMist = mist * exp(-max(world.y,0.)*.59)
     * smoothstep(10.,29.,distanceToEye) * (.55+.45*field(p*.24+vec2(clock*.31,0.)));
-  vec3 air = mix(vec3(.055,.1,.17),vec3(.26,.24,.3),smoothstep(18.,58.,distanceToEye));
+  float farRidge = smoothstep(24.,64.,distanceToEye);
+  vec3 air = mix(vec3(.055,.1,.17),vec3(.32,.255,.31),farRidge);
   air = mix(air,vec3(.23,.36,.54),daylight*.58);
   air = mix(air,vec3(.012,.024,.056),night);
-  color = mix(color,air,clamp(haze*(.66-.24*smoothstep(3.,7.,world.y))+valleyMist,0.,.85));
+  // Distant ridgelines lose contrast through more air, including their summits.
+  float summitClarity = smoothstep(3.,7.,world.y)*(1.-farRidge);
+  color = mix(color,air,clamp(haze*(.66-.24*summitClarity)+valleyMist,0.,.85));
   gl_FragColor = vec4(finish(color),1.);
   #include <colorspace_fragment>
 }

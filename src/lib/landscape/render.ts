@@ -149,7 +149,7 @@ export function mountLandscape(
     const fromNoon = Math.min(time, cycleMinutes - time);
     const daylight = smooth(1 - fromNoon / duskTime);
     const night = smooth((fromNoon - duskTime) / 100);
-    const elevation = blend(config.elevation, 62, daylight);
+    const elevation = blend(config.elevation, 62, daylight) - 14 * night;
     const azimuth =
       blend(0, config.azimuth, 1 - daylight) * (afterMidnight ? -1 : 1);
     uniforms.sun.value.copy(sunDirection({ ...config, elevation, azimuth }));
@@ -157,7 +157,7 @@ export function mountLandscape(
     uniforms.night.value = night;
     uniforms.glowCenter.value.set(
       blend(afterMidnight ? -0.74 : 0.74, 0, daylight),
-      blend(0.6, 0.92, daylight)
+      blend(0.6, 0.92, daylight) - 0.24 * night
     );
     uniforms.warmth.value = blend(config.warmth, 0.07, daylight);
     uniforms.sunlight.value =
