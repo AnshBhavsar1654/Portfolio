@@ -3,6 +3,7 @@
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr/ArrowUpRight";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import {
   EASE_BASE,
@@ -18,6 +19,7 @@ import { useActiveSection } from "@/components/site/use-active-section";
 import { profile } from "@/content/profile";
 import { projects } from "@/content/projects";
 import { cn } from "@/lib/cn";
+import styles from "./site-nav.module.css";
 
 type NavLink = { label: string; href: string; id?: string; external?: boolean };
 type NavCard = { label: string; description: string; links: NavLink[] };
@@ -64,12 +66,23 @@ const focusRing =
 
 export function SiteNav() {
   const [open, setOpen] = useState(false);
+  const [atTop, setAtTop] = useState(false);
+  const pathname = usePathname();
   const rootRef = useRef<HTMLElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const wasOpenRef = useRef(false);
   const panelId = useId();
   const active = useActiveSection(IDS);
   const reduce = useReducedMotion();
+
+  useEffect(() => {
+    const update = () => setAtTop(window.scrollY <= 0);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+
+  const expanded = pathname === "/" && atTop;
 
   // Esc and outside press close the menu; focus returns to the button.
   useEffect(() => {
@@ -108,9 +121,19 @@ export function SiteNav() {
           duration: reduce ? 0 : NAV_INTRO_SECONDS,
           ease: EASE_BASE,
         }}
-        className="pointer-events-auto relative mx-auto w-full max-w-(--nav-max)"
+        className={cn(
+          "pointer-events-auto relative mx-auto w-full",
+          styles.nav,
+          expanded && styles.expanded
+        )}
       >
-        <div className="bg-surface-glass border-line grid h-(--nav-h) grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center rounded-(--radius-nav) border px-(--space-2) backdrop-blur-md">
+        <div
+          className={cn(
+            "grid h-(--nav-h) grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center px-(--space-2)",
+            styles.bar,
+            expanded && styles.transparent
+          )}
+        >
           <button
             suppressHydrationWarning
             ref={buttonRef}
@@ -165,7 +188,9 @@ export function SiteNav() {
           <div className="justify-self-end">
             <ResumeTrigger
               className={cn(
-                "bg-strong text-bg hidden h-(--hit-min) items-center justify-self-end rounded-(--radius-nav-inner) px-(--space-5) text-sm font-semibold transition-[opacity,transform] duration-(--dur-instant) ease-(--ease-out) hover:opacity-85 active:scale-(--press-scale) sm:inline-flex",
+                "bg-strong text-bg hidden h-(--hit-min) items-center justify-self-end rounded-(--radius-nav-inner) px-(--space-5) text-sm font-semibold transition-[background-color,color,opacity,transform] duration-(--dur-slow) ease-(--ease-in-out) hover:opacity-85 active:scale-(--press-scale) sm:inline-flex",
+                styles.resume,
+                expanded && styles.resumeTransparent,
                 focusRing
               )}
             >

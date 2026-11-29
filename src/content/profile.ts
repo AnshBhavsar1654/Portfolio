@@ -14,9 +14,9 @@ export const profile = {
   degree: "B.Tech Computer Science, Minor in Adaptive AI",
   cgpa: "9.07",
   about: [
-    "I’m a founding engineer at Serin AI.",
-    "I work on full-stack features, voice agents and automated tests for LLM prompts.",
-    "Outside work, I build and publish tools like a trip planner for the Ahmedabad Metro and a clipboard that syncs over Wi-Fi.",
+    "I’m Ansh, a developer from Ahmedabad who enjoys building things and exploring new technologies.",
+    "At Serin AI, I work on full-stack features, voice agents and LLM evaluations. Outside work, I like building projects, travelling, playing cricket and following football.",
+    "I wanted this portfolio to feel like me, so I brought in the mountains I love.",
   ],
   contact: {
     availability:

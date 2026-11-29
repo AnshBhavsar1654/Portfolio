@@ -1,0 +1,42 @@
+.nav {
+  max-width: var(--nav-max);
+  transition: max-width var(--dur-slow) var(--ease-in-out);
+}
+
+.nav.expanded {
+  max-width: var(--layout-max);
+}
+
+.bar {
+  position: relative;
+  isolation: isolate;
+}
+
+.bar::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: thin solid var(--line);
+  border-radius: var(--radius-nav);
+  background: var(--surface-glass);
+  backdrop-filter: blur(var(--nav-blur));
+  transition: opacity var(--dur-slow) var(--ease-in-out);
+  content: "";
+}
+
+.transparent::before {
+  opacity: 0;
+}
+
+.resumeTransparent {
+  background: transparent;
+  color: var(--text-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav,
+  .bar::before,
+  .resume {
+    transition: none;
+  }
+}

@@ -14,6 +14,7 @@
 .about-intro {
   margin-block-start: var(--space-5);
   color: var(--text-strong);
+  font-family: var(--font-serif);
   font-size: var(--text-title-m);
   line-height: var(--leading-tight);
   text-wrap: pretty;
@@ -28,6 +29,16 @@
   font-size: var(--text-body-l);
   line-height: var(--leading-body);
   text-wrap: pretty;
+}
+
+.about-bio p:last-child {
+  border-inline-start: thin solid var(--accent);
+  padding-inline-start: var(--space-3);
+  color: var(--text-strong);
+  font-family: var(--font-serif);
+  font-size: var(--text-title-m);
+  font-style: italic;
+  line-height: var(--leading-tight);
 }
 
 .about-stats {

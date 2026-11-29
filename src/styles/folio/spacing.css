@@ -2,6 +2,7 @@
 
 :root {
   --layout-max: 1200px;
+  --experience-width: 54rem;
   --section-py: 6rem;
   --radius-card: 0;
   --radius-input: 2px;
@@ -22,6 +23,7 @@
   --radius-nav-inner: 0.625rem; /* card nav: CTA and cards nested inside it */
   --nav-max: 50rem; /* card nav max width */
   --nav-h: 4rem; /* card nav bar height */
+  --nav-blur: 0.75rem;
   --nav-card-min-h: 11rem; /* card nav: each card's minimum height */
   --contrib-cell: 0.625rem; /* contribution graph day-cell size */
   --contrib-gap: 0.125rem; /* gap between contribution graph day-cells */

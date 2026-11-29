@@ -66,7 +66,8 @@ void main() {
   float sunDistance = length(toSun);
   float visibleSun = 1.-night;
   sky += vec3(1.,.36,.085)*exp(-sunDistance*7.)*visibleSun*(1.-daylight);
-  vec2 p = vec2(screen.x*aspect*3.8 + clock, y*18. + screen.x*2.5);
+  // Move the cloud field independently from the slower water clock.
+  vec2 p = vec2(screen.x*aspect*3.8 + clock*1.5, y*18. + screen.x*2.5);
   p += vec2(fbm(p*.38+12.),fbm(p*.49-8.))*1.92;
   float bands = fbm(p);
   float density = smoothstep(.40,.67,bands) * smoothstep(.31,.58,y);
@@ -94,7 +95,7 @@ varying vec2 screen;
 void main() {
   vec2 uv = screen*.5+.5;
   vec4 land = texture2D(terrainLayer,uv);
-  vec2 skyUV = vec2(.5 + screen.x*.449 + sin(clock)*.046,uv.y);
+  vec2 skyUV = vec2(.5 + screen.x*.449,uv.y);
   vec3 sky = texture2D(skyLayer,skyUV).rgb;
   vec3 color = land.rgb + sky*(1.-land.a);
   if (land.a > .4 && land.a < .6) {

@@ -7,6 +7,7 @@ export type Experience = {
   url?: string;
   bullets: string[];
   tags: string[];
+  technologies?: string[];
 };
 
 export const experience: Experience[] = [
@@ -22,6 +23,7 @@ export const experience: Experience[] = [
       "Added Supabase Edge Functions, PostHog event tracking, and Slack alerts. Extended internal dashboards to track system performance, API latency, and costs.",
     ],
     tags: ["Next.js", "TypeScript", "FastAPI", "Observability"],
+    technologies: ["Next.js", "TypeScript", "FastAPI", "Supabase", "PostHog"],
   },
   {
     org: "Serin AI",
@@ -59,6 +61,7 @@ export const experience: Experience[] = [
       "Connected three n8n workflows to ElevenLabs voice agents and Google Chat APIs using OAuth 2.0 to handle candidate communication and interview scheduling.",
     ],
     tags: ["Resume Matching", "n8n", "ElevenLabs", "OAuth 2.0"],
+    technologies: ["n8n", "ElevenLabs", "Google Chat"],
   },
 ];
 

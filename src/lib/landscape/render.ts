@@ -118,10 +118,12 @@ export function mountLandscape(
   let scale = config.resolution,
     dirty = true,
     terrainDirty = true,
+    skyDirty = true,
     lost = false;
 
   let renderedTime = -1;
   let renderedDistance = getSettings().distance;
+  let skyRenderedAt = 0;
 
   function positionCamera(aspect: number, distance: number) {
     const portrait = aspect < 1;
@@ -195,6 +197,7 @@ export function mountLandscape(
       Math.max(1, Math.min(620, Math.round(skyWidth / aspect)))
     );
     terrainDirty = true;
+    skyDirty = true;
     dirty = true;
   }
 
@@ -211,12 +214,17 @@ export function mountLandscape(
       const drift = uniforms.clock.value;
       uniforms.clock.value = 0;
       renderer.render(terrainScene, camera);
+      uniforms.clock.value = drift;
+      terrainDirty = false;
+      skyDirty = true;
+    }
+    if (skyDirty) {
       renderer.setRenderTarget(skyTarget);
       renderer.render(skyScene, camera);
-      uniforms.clock.value = drift;
-      renderer.setRenderTarget(null);
-      terrainDirty = false;
+      skyRenderedAt = elapsed;
+      skyDirty = false;
     }
+    renderer.setRenderTarget(null);
     renderer.render(scene, camera);
   }
 
@@ -241,6 +249,9 @@ export function mountLandscape(
       previous = now;
       elapsed += initial ? 0 : Math.min(delta, reading ? 100 : 55) / 1000;
       uniforms.clock.value = elapsed * config.cloudSpeed * 0.16;
+      // Refresh the cloud layer at up to 30 fps so its slow drift stays smooth
+      // while the terrain and its reflection remain cached.
+      if (!reading && elapsed - skyRenderedAt >= 1 / 30) skyDirty = true;
       dirty = true;
       if (!reading && !initial && delta < 500) {
         mean += delta;
@@ -287,6 +298,7 @@ export function mountLandscape(
     lost = false;
     dirty = true;
     terrainDirty = true;
+    skyDirty = true;
     frame = requestAnimationFrame(tick);
   };
   canvas.addEventListener("webglcontextlost", onContextLoss);

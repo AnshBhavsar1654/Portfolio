@@ -1,8 +1,29 @@
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr/ArrowUpRight";
 import { MapPin } from "@phosphor-icons/react/dist/ssr/MapPin";
-import { Timeline } from "@/components/ui/timeline";
+import {
+  siElevenlabs,
+  siFastapi,
+  siGooglechat,
+  siN8n,
+  siNextdotjs,
+  siPosthog,
+  siSupabase,
+  siTypescript,
+} from "simple-icons";
 import { experience } from "@/content/experience";
-import { cn } from "@/lib/cn";
+import styles from "./experience-list.module.css";
+import { ExperienceTimeline } from "./experience-timeline";
+
+const technologyIcons: Record<string, string> = {
+  "Next.js": siNextdotjs.path,
+  TypeScript: siTypescript.path,
+  FastAPI: siFastapi.path,
+  Supabase: siSupabase.path,
+  PostHog: siPosthog.path,
+  n8n: siN8n.path,
+  ElevenLabs: siElevenlabs.path,
+  "Google Chat": siGooglechat.path,
+};
 
 const NUMBER = /((?<![A-Za-z])\d+(?:[.,]\d+)*\+?%?(?![A-Za-z]))/g;
 
@@ -40,11 +61,10 @@ function Org({ org, url }: { org: string; url?: string }) {
 
 export function ExperienceList() {
   return (
-    <Timeline
-      data={experience.map((e) => ({
-        title: e.period,
-        content: (
-          <article className="bg-surface border-line rounded-(--radius-panel) border p-(--space-4) sm:p-(--space-5) md:p-(--space-6)">
+    <ExperienceTimeline>
+      {experience.map((e) => (
+        <li key={`${e.org}-${e.role}`} className={styles.entry}>
+          <article className="bg-surface border-line border p-(--space-4) sm:p-(--space-5)">
             <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
               <h3 className="text-strong text-2xl leading-snug font-semibold tracking-tight md:text-3xl">
                 {e.role}
@@ -53,13 +73,14 @@ export function ExperienceList() {
                 </span>
               </h3>
               <p className="text-muted font-mono text-xs tabular-nums md:text-right">
+                <span className="block">{e.period}</span>
                 <span className="flex items-center gap-1.5 md:justify-end">
                   <MapPin aria-hidden size={12} weight="fill" />
                   {e.location}
                 </span>
               </p>
             </div>
-            <ul className="text-body mt-8 grid max-w-(--measure-body) gap-3 text-(length:--text-body-m) leading-(--leading-body)">
+            <ul className="text-body mt-5 grid gap-3 text-(length:--text-body-m) leading-(--leading-body)">
               {e.bullets.map((b) => (
                 <li
                   key={b}
@@ -69,21 +90,39 @@ export function ExperienceList() {
                 </li>
               ))}
             </ul>
-            <ul className="text-muted mt-8 flex flex-wrap gap-y-2 font-mono text-(length:--text-caption-s)">
-              {e.tags.map((t, ti) => (
-                <li
-                  key={t}
-                  className={cn(
-                    ti < e.tags.length - 1 && "after:mx-2.5 after:content-['·']"
-                  )}
-                >
-                  {t}
-                </li>
-              ))}
+            {e.technologies?.length ? (
+              <ul aria-label="Technologies" className={styles.technologies}>
+                {e.technologies.map((name) => (
+                  <li key={name}>
+                    {technologyIcons[name] ? (
+                      <span
+                        className={styles.technology}
+                        tabIndex={0}
+                        role="img"
+                        aria-label={name}
+                        data-name={name}
+                      >
+                        <svg aria-hidden="true" viewBox="0 0 24 24">
+                          <path d={technologyIcons[name]} />
+                        </svg>
+                      </span>
+                    ) : (
+                      <span className={styles.technologyName}>{name}</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            <ul className={styles.topics} aria-label="Areas of work">
+              {e.tags
+                .filter((tag) => !e.technologies?.includes(tag))
+                .map((tag) => (
+                  <li key={tag}>{tag}</li>
+                ))}
             </ul>
           </article>
-        ),
-      }))}
-    />
+        </li>
+      ))}
+    </ExperienceTimeline>
   );
 }
