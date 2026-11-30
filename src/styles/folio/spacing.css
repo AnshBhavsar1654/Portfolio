@@ -21,7 +21,7 @@
   --rule-w: 2px; /* hard editorial rule weight */
   --radius-nav: 1rem; /* card nav: the one rounded surface (outer bar, panel) */
   --radius-nav-inner: 0.625rem; /* card nav: CTA and cards nested inside it */
-  --nav-max: 50rem; /* card nav max width */
+  --nav-max: 42rem; /* scrolled pill: six icon tabs, one open label, three controls */
   --nav-h: 4rem; /* card nav bar height */
   --nav-blur: 0.75rem;
   --nav-card-min-h: 11rem; /* card nav: each card's minimum height */

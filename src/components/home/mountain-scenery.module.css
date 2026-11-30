@@ -114,11 +114,24 @@
 
 .sceneryIcon {
   width: var(--hit-min);
+  border: thin solid var(--line);
   border-radius: var(--radius-nav-inner);
+  color: var(--text-muted);
   cursor: pointer;
+  transition:
+    transform var(--dur-instant) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.sceneryIcon:active {
+  transform: scale(var(--press-scale));
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .sceneryIcon:hover {
+    color: var(--text-strong);
+  }
   .sceneryIcon:hover {
     background: var(--surface-2);
   }

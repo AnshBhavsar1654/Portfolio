@@ -92,6 +92,10 @@ type ResumeTriggerProps = Omit<
   onClick?: () => void;
 };
 
+export function useResumeDialog() {
+  return useContext(ResumeContext);
+}
+
 // Renders a real link to the PDF, so no-JS and modifier/middle clicks still
 // open the document; a plain click opens the in-page window instead.
 export function ResumeTrigger({

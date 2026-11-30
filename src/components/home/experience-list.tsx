@@ -72,7 +72,7 @@ export function ExperienceList() {
     <ExperienceTimeline>
       {experience.map((e) => (
         <li key={`${e.org}-${e.role}`} className={styles.entry}>
-          <article className="bg-surface border-line border p-(--space-4) sm:p-(--space-5)">
+          <article className={styles.card}>
             <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
               <h3 className="text-strong text-2xl leading-snug font-semibold tracking-tight md:text-3xl">
                 {e.role}
@@ -125,7 +125,9 @@ export function ExperienceList() {
               {e.tags
                 .filter((tag) => !e.technologies?.includes(tag))
                 .map((tag) => (
-                  <li key={tag}>{tag}</li>
+                  <li key={tag} className={styles.topicTag}>
+                    {tag}
+                  </li>
                 ))}
             </ul>
           </article>

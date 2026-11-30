@@ -12,6 +12,7 @@
   isolation: isolate;
 }
 
+/* Scrolled: a glass pill. */
 .bar::before {
   position: absolute;
   inset: 0;
@@ -31,6 +32,42 @@
 .resumeTransparent {
   background: transparent;
   color: var(--text-strong);
+}
+
+/* Icon-tab tooltip: names an icon on hover or keyboard focus. */
+.tab {
+  position: relative;
+}
+
+.tab[data-tip]::after {
+  position: absolute;
+  inset-block-start: calc(100% + var(--space-2));
+  inset-inline-start: 50%;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-nav-inner);
+  background: var(--text-strong);
+  color: var(--bg);
+  font-size: var(--text-caption);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, calc(-1 * var(--space-1)));
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+  content: attr(data-tip);
+}
+
+.tab[data-tip]:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tab[data-tip]:hover::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

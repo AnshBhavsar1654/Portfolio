@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { ScrollProgress } from "@/components/site/scroll-progress";
-import { SmoothScroll } from "@/components/site/smooth-scroll";
-import { SmoothCursor } from "@/components/site/smooth-cursor";
+import { CommandPaletteProvider } from "@/components/site/command-palette";
 import { ResumeProvider } from "@/components/site/resume-dialog";
+import { ScrollProgress } from "@/components/site/scroll-progress";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
+import { SmoothCursor } from "@/components/site/smooth-cursor";
+import { SmoothScroll } from "@/components/site/smooth-scroll";
 import { profile } from "@/content/profile";
 import { siteUrl } from "@/lib/site-url";
 import { mono, sans, serif } from "./fonts";
@@ -74,9 +75,11 @@ export default function RootLayout({
         <SmoothCursor />
         <SmoothScroll />
         <ResumeProvider>
-          <SiteNav />
-          <main id="main">{children}</main>
-          <SiteFooter />
+          <CommandPaletteProvider>
+            <SiteNav />
+            <main id="main">{children}</main>
+            <SiteFooter />
+          </CommandPaletteProvider>
         </ResumeProvider>
       </body>
     </html>

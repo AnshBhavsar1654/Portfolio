@@ -1,6 +1,12 @@
 "use client";
 
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr/ArrowUpRight";
+import { Briefcase } from "@phosphor-icons/react/dist/ssr/Briefcase";
+import { Code } from "@phosphor-icons/react/dist/ssr/Code";
+import { GraduationCap } from "@phosphor-icons/react/dist/ssr/GraduationCap";
+import { EnvelopeSimple } from "@phosphor-icons/react/dist/ssr/EnvelopeSimple";
+import { Stack } from "@phosphor-icons/react/dist/ssr/Stack";
+import { User } from "@phosphor-icons/react/dist/ssr/User";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -10,10 +16,12 @@ import {
   NAV_CARD_RISE_PX,
   NAV_CARD_SPRING,
   NAV_CARD_STAGGER_SECONDS,
+  NAV_INDICATOR_SPRING,
   NAV_INTRO_DROP_PX,
   NAV_INTRO_SECONDS,
   NAV_PANEL_SECONDS,
 } from "@/components/site/motion-tokens";
+import { CommandPaletteTrigger } from "@/components/site/command-palette";
 import { ResumeTrigger } from "@/components/site/resume-dialog";
 import { useActiveSection } from "@/components/site/use-active-section";
 import { profile } from "@/content/profile";
@@ -34,10 +42,11 @@ const CARDS: NavCard[] = [
       { label: "About", href: "/#about", id: "about" },
       { label: "Experience", href: "/#experience", id: "experience" },
       { label: "Education", href: "/#education", id: "education" },
+      { label: "Skills", href: "/#skills", id: "skills" },
     ],
   },
   {
-    label: "Work",
+    label: "Projects",
     description: "Things I have built and shipped.",
     links: [
       { label: "All projects", href: "/#work", id: "work" },
@@ -61,6 +70,17 @@ const CARDS: NavCard[] = [
 
 const IDS = CARDS.flatMap((c) => c.links.flatMap((l) => (l.id ? [l.id] : [])));
 
+// The bar itself: one link per home section, in page order. Everything else
+// (featured projects, socials) lives in the menu and the palette.
+const BAR_LINKS = [
+  { label: "About", id: "about", icon: User },
+  { label: "Experience", id: "experience", icon: Briefcase },
+  { label: "Education", id: "education", icon: GraduationCap },
+  { label: "Projects", id: "work", icon: Stack },
+  { label: "Skills", id: "skills", icon: Code },
+  { label: "Contact", id: "contact", icon: EnvelopeSimple },
+] as const;
+
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)";
 
@@ -72,7 +92,9 @@ export function SiteNav() {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const wasOpenRef = useRef(false);
   const panelId = useId();
-  const active = useActiveSection(IDS);
+  const sectionActive = useActiveSection(IDS);
+  // A project page belongs to Projects, so the marker rests there.
+  const active = pathname.startsWith("/work/") ? "work" : sectionActive;
   const reduce = useReducedMotion();
 
   useEffect(() => {
@@ -83,6 +105,13 @@ export function SiteNav() {
   }, []);
 
   const expanded = pathname === "/" && atTop;
+
+  // Close the panel on any navigation (back/forward included), not just link clicks.
+  const [lastPath, setLastPath] = useState(pathname);
+  if (lastPath !== pathname) {
+    setLastPath(pathname);
+    setOpen(false);
+  }
 
   // Esc and outside press close the menu; focus returns to the button.
   useEffect(() => {
@@ -129,63 +158,198 @@ export function SiteNav() {
       >
         <div
           className={cn(
-            "grid h-(--nav-h) grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center px-(--space-2)",
+            "flex h-(--nav-h) items-center justify-between gap-(--space-2) px-(--space-2)",
             styles.bar,
             expanded && styles.transparent
           )}
         >
-          <button
-            suppressHydrationWarning
-            ref={buttonRef}
-            type="button"
-            data-resume-return-focus
-            onClick={() => setOpen((o) => !o)}
-            aria-expanded={open}
-            aria-controls={panelId}
-            className={cn(
-              "text-strong hover:bg-surface-2 flex h-(--hit-min) items-center gap-(--space-3) justify-self-start rounded-(--radius-nav-inner) px-(--space-3) text-sm font-semibold transition-[background-color,transform] duration-(--dur-instant) ease-(--ease-out) active:scale-(--press-scale)",
-              focusRing
+          <div className="flex items-center gap-(--space-5)">
+            <Link
+              href="/"
+              aria-label="Back to top"
+              onClick={(e) => {
+                if (pathname !== "/") return;
+                e.preventDefault();
+                close();
+                window.scrollTo({
+                  top: 0,
+                  behavior: reduce ? "auto" : "smooth",
+                });
+              }}
+              className={cn(
+                "text-strong hover:bg-surface-2 flex h-(--hit-min) w-(--hit-min) shrink-0 items-center justify-center rounded-(--radius-nav-inner) transition-[background-color,transform] duration-(--dur-fast) ease-(--ease-out) active:scale-(--press-scale)",
+                focusRing
+              )}
+            >
+              <svg
+                aria-hidden
+                viewBox="0 0 64 64"
+                className="size-(--space-5)"
+                fill="currentColor"
+              >
+                <path d="M9 51 25 13h6l16 38h-7l-4-10H20l-4 10zm14-16h11l-5.5-14z" />
+                <circle cx="54" cy="47" r="4" />
+              </svg>
+            </Link>
+            <button
+              suppressHydrationWarning
+              ref={buttonRef}
+              type="button"
+              data-resume-return-focus
+              onClick={() => setOpen((o) => !o)}
+              aria-expanded={open}
+              aria-controls={panelId}
+              className={cn(
+                "text-strong hover:bg-surface-2 flex h-(--hit-min) items-center gap-(--space-3) rounded-(--radius-nav-inner) px-(--space-3) text-sm font-semibold transition-[background-color,transform] duration-(--dur-instant) ease-(--ease-out) active:scale-(--press-scale) md:hidden",
+                focusRing
+              )}
+            >
+              <span aria-hidden className="relative block h-3 w-5">
+                <span
+                  className={cn(
+                    "bg-strong absolute inset-x-0 top-0.5 h-0.5 transition-transform duration-(--dur-base) ease-(--ease-out)",
+                    open && "translate-y-1.5 rotate-45"
+                  )}
+                />
+                <span
+                  className={cn(
+                    "bg-strong absolute inset-x-0 bottom-0.5 h-0.5 transition-transform duration-(--dur-base) ease-(--ease-out)",
+                    open && "-translate-y-1.5 -rotate-45"
+                  )}
+                />
+              </span>
+              <span className="relative inline-grid overflow-hidden">
+                <span
+                  aria-hidden={open}
+                  className={cn(
+                    "col-start-1 row-start-1 transition-transform duration-(--dur-base) ease-(--ease-out)",
+                    open && "-translate-y-[110%]"
+                  )}
+                >
+                  Menu
+                </span>
+                <span
+                  aria-hidden={!open}
+                  className={cn(
+                    "col-start-1 row-start-1 translate-y-[110%] transition-transform duration-(--dur-base) ease-(--ease-out)",
+                    open && "translate-y-0"
+                  )}
+                >
+                  Close
+                </span>
+              </span>
+            </button>
+
+            {expanded ? (
+              <ul className="hidden items-center md:flex">
+                {BAR_LINKS.map((l) => {
+                  const isActive = active === l.id;
+                  return (
+                    <li key={l.id}>
+                      <Link
+                        href={`/#${l.id}`}
+                        aria-current={isActive ? "location" : undefined}
+                        className={cn(
+                          "relative flex h-(--hit-min) items-center px-(--space-3) text-sm font-medium transition-[color,transform] duration-(--dur-fast) ease-(--ease-out) active:scale-(--press-scale) lg:px-(--space-4)",
+                          isActive
+                            ? "text-strong"
+                            : "text-body hover:text-strong",
+                          focusRing
+                        )}
+                      >
+                        {l.label}
+                        {isActive ? (
+                          <motion.span
+                            aria-hidden
+                            layoutId="nav-indicator"
+                            transition={
+                              reduce
+                                ? { duration: 0 }
+                                : { type: "spring", ...NAV_INDICATOR_SPRING }
+                            }
+                            className="bg-accent absolute inset-x-(--space-3) bottom-(--space-1) h-(--rule-w) lg:inset-x-(--space-4)"
+                          />
+                        ) : null}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              // Scrolled: icon tabs. The current section opens to show its name;
+              // the others stay icons and name themselves on hover and focus.
+              <motion.ul
+                initial={reduce ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: NAV_PANEL_SECONDS, ease: EASE_BASE }}
+                className="hidden items-center gap-(--space-1) md:flex"
+              >
+                {BAR_LINKS.map((l) => {
+                  const isActive = active === l.id;
+                  const Icon = l.icon;
+                  return (
+                    <li key={l.id}>
+                      <Link
+                        href={`/#${l.id}`}
+                        aria-label={l.label}
+                        aria-current={isActive ? "location" : undefined}
+                        data-tip={isActive ? undefined : l.label}
+                        className={cn(
+                          "flex h-(--hit-min) min-w-(--hit-min) items-center justify-center rounded-(--radius-nav-inner) px-(--space-3) text-sm font-medium transition-[background-color,color,transform] duration-(--dur-fast) ease-(--ease-out) active:scale-(--press-scale)",
+                          styles.tab,
+                          isActive
+                            ? "bg-surface-2 text-strong"
+                            : "text-muted hover:bg-surface-2 hover:text-strong",
+                          focusRing
+                        )}
+                      >
+                        <Icon
+                          aria-hidden
+                          size={20}
+                          weight={isActive ? "fill" : "regular"}
+                          className={cn(
+                            "shrink-0 transition-colors duration-(--dur-fast) ease-(--ease-out)",
+                            isActive && "text-accent"
+                          )}
+                        />
+                        <AnimatePresence initial={false}>
+                          {isActive ? (
+                            <motion.span
+                              key="label"
+                              initial={{ width: 0, opacity: 0 }}
+                              animate={{ width: "auto", opacity: 1 }}
+                              exit={{ width: 0, opacity: 0 }}
+                              transition={
+                                reduce
+                                  ? { duration: 0 }
+                                  : { type: "spring", ...NAV_INDICATOR_SPRING }
+                              }
+                              className="overflow-hidden whitespace-nowrap"
+                            >
+                              <span className="block pl-(--space-2)">
+                                {l.label}
+                              </span>
+                            </motion.span>
+                          ) : null}
+                        </AnimatePresence>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </motion.ul>
             )}
-          >
-            <span aria-hidden className="relative block h-3 w-5">
-              <span
-                className={cn(
-                  "bg-strong absolute inset-x-0 top-0.5 h-0.5 transition-transform duration-(--dur-base) ease-(--ease-out)",
-                  open && "translate-y-1.5 rotate-45"
-                )}
-              />
-              <span
-                className={cn(
-                  "bg-strong absolute inset-x-0 bottom-0.5 h-0.5 transition-transform duration-(--dur-base) ease-(--ease-out)",
-                  open && "-translate-y-1.5 -rotate-45"
-                )}
-              />
-            </span>
-            <span className="relative inline-grid overflow-hidden">
-              <span
-                aria-hidden={open}
-                className={cn(
-                  "col-start-1 row-start-1 transition-transform duration-(--dur-base) ease-(--ease-out)",
-                  open && "-translate-y-[110%]"
-                )}
-              >
-                Menu
-              </span>
-              <span
-                aria-hidden={!open}
-                className={cn(
-                  "col-start-1 row-start-1 translate-y-[110%] transition-transform duration-(--dur-base) ease-(--ease-out)",
-                  open && "translate-y-0"
-                )}
-              >
-                Close
-              </span>
-            </span>
-          </button>
+          </div>
 
-          <div id="scenery-nav-slot" className="justify-self-center" />
-
-          <div className="justify-self-end">
+          <div className="flex items-center gap-(--space-2)">
+            <div
+              id="scenery-nav-slot"
+              className={expanded ? "contents" : "hidden"}
+            />
+            <CommandPaletteTrigger
+              compact={!expanded}
+              onOpen={() => setOpen(false)}
+              className={cn("rounded-(--radius-nav-inner)", focusRing)}
+            />
             <ResumeTrigger
               className={cn(
                 "bg-strong text-bg hidden h-(--hit-min) items-center justify-self-end rounded-(--radius-nav-inner) px-(--space-5) text-sm font-semibold transition-[background-color,color,opacity,transform] duration-(--dur-slow) ease-(--ease-in-out) hover:opacity-85 active:scale-(--press-scale) sm:inline-flex",
@@ -209,9 +373,9 @@ export function SiteNav() {
               exit={reduce ? undefined : { opacity: 0, y: -8, scaleY: 0.96 }}
               transition={{ duration: NAV_PANEL_SECONDS, ease: EASE_BASE }}
               style={{ transformOrigin: "top" }}
-              className="bg-surface-glass border-line mt-(--space-2) max-h-[calc(100svh-var(--nav-h)-var(--space-6))] overflow-y-auto overscroll-contain rounded-(--radius-nav) border p-(--space-2) backdrop-blur-md"
+              className="bg-surface-glass border-line mt-(--space-2) max-h-[calc(100svh-var(--nav-h)-var(--space-6))] overflow-y-auto overscroll-contain rounded-(--radius-nav) border p-(--space-2) backdrop-blur-md md:hidden"
             >
-              <div className="grid gap-(--space-2) md:grid-cols-3">
+              <div className="grid gap-(--space-2)">
                 {CARDS.map((card, i) => (
                   <motion.div
                     key={card.label}
@@ -224,7 +388,7 @@ export function SiteNav() {
                       ...NAV_CARD_SPRING,
                       delay: i * NAV_CARD_STAGGER_SECONDS,
                     }}
-                    className="bg-bg border-line flex flex-col gap-(--space-4) rounded-(--radius-nav-inner) border p-(--space-4) md:min-h-(--nav-card-min-h)"
+                    className="bg-bg border-line flex flex-col gap-(--space-4) rounded-(--radius-nav-inner) border p-(--space-4)"
                   >
                     <div>
                       <p className="text-strong font-serif text-xl tracking-tight">
@@ -234,11 +398,11 @@ export function SiteNav() {
                         {card.description}
                       </p>
                     </div>
-                    <ul className="mt-auto flex flex-wrap gap-x-(--space-4) md:flex-col">
+                    <ul className="flex flex-wrap gap-x-(--space-4)">
                       {card.links.map((l) => {
                         const isActive = l.id !== undefined && active === l.id;
                         const cls = cn(
-                          "group flex min-h-(--hit-min) items-center gap-(--space-2) font-mono text-xs tracking-wider uppercase transition-[color,transform] duration-(--dur-instant) ease-(--ease-out) active:scale-(--press-scale) md:min-h-8",
+                          "group flex min-h-(--hit-min) items-center gap-(--space-2) font-mono text-xs tracking-wider uppercase transition-[color,transform] duration-(--dur-instant) ease-(--ease-out) active:scale-(--press-scale)",
                           isActive
                             ? "text-accent"
                             : "text-body hover:text-strong",

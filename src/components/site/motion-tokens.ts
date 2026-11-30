@@ -43,6 +43,12 @@ export const NAV_CARD_SPRING = {
   damping: 22,
   mass: 1,
 } as const;
+// The cardinal marker glides between bar links (--spring-snappy-*).
+export const NAV_INDICATOR_SPRING = {
+  stiffness: 520,
+  damping: 38,
+  mass: 1,
+} as const;
 // One-shot intro: the bar drops in on first load.
 export const NAV_INTRO_SECONDS = 0.4;
 export const NAV_INTRO_DROP_PX = 12;
