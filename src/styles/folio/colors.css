@@ -95,6 +95,9 @@ main:has(> [data-folio-appearance="light"]) + footer {
   --brand-docker: var(--brand-mark);
   --brand-mlflow: var(--brand-mark);
   --brand-cplusplus: var(--brand-mark);
+  --brand-typescript: var(--brand-mark);
+  --brand-fastapi: var(--brand-mark);
+  --brand-posthog: var(--brand-mark);
   --brand-postgresql: var(--brand-mark);
   --brand-langchain: var(--brand-mark);
   --brand-langgraph: var(--brand-mark);

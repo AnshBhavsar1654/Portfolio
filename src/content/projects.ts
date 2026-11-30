@@ -16,42 +16,23 @@ export type Project = {
 export const projects: Project[] = [
   {
     slug: "ahmedabad-metro",
-    title: "Ahmedabad Metro",
+    title: "Ahmedabad Metro Transit Platform",
     summary:
-      "Plan Ahmedabad Metro trips with routes, fares and nearby stations on a live map, plus a chatbot that answers in three languages.",
+      "Multilingual transit platform with route planning, fares, station discovery, interactive maps, and timetables in English, Hindi, and Gujarati.",
     image: "/img/project-2.jpg",
-    tags: ["Flask", "React", "Leaflet"],
-    github: "https://github.com/AnshBhavsar1654/Ahmedabad-Metro",
+    tags: ["Next.js", "TypeScript", "LangGraph", "Gemini", "Redis"],
+    github: "https://github.com/AnshBhavsar1654/ahm-metro-nextjs",
     demo: "https://amdavad-metro.vercel.app/",
     featured: true,
     metrics: [
-      { value: "3-lang", label: "chatbot support" },
-      { value: "Live", label: "maps + fares" },
+      { value: "50%", label: "faster route API" },
+      { value: "3-lang", label: "multilingual support" },
+      { value: "2,000", label: "golden test cases" },
     ],
     highlights: [
-      "Route finding between stations with fares and a nearby-station lookup on an interactive Leaflet map.",
-      "Chatbot answers rider questions in three languages.",
-      "Flask backend with a React frontend, deployed live on Vercel.",
-    ],
-  },
-  {
-    slug: "cm-outreach-dashboard",
-    title: "CM Outreach Dashboard",
-    summary:
-      "Track Gujarat CM outreach on a live map with shareable district filters, clustering and trend charts.",
-    image: "/img/project-1.jpg",
-    tags: ["React", "Leaflet", "Recharts"],
-    github: "https://github.com/AnshBhavsar1654",
-    demo: "https://cm-dashboard-two.vercel.app/",
-    featured: true,
-    metrics: [
-      { value: "District", label: "deep-linked filters" },
-      { value: "Geo", label: "marker clustering" },
-    ],
-    highlights: [
-      "Maps CM outreach events across Gujarat with marker clustering for dense areas.",
-      "District-level filters are deep-linkable, so any filtered view can be shared as a URL.",
-      "Recharts trend charts sit alongside the map for time-based patterns.",
+      "Multilingual transit platform with route planning, fare calculation, station discovery, interactive maps, and timetables in 3 languages.",
+      "Combined deterministic route/fare responses with a LangGraph-Gemini assistant, verified across 2,000 chatbot golden tests.",
+      "Implemented Redis caching, request rate limits, and server-side Google Places integration with OpenStreetMap fallback.",
     ],
   },
   {
@@ -75,25 +56,65 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: "en-gu-transformer",
-    title: "English-Gujarati Transformer",
+    slug: "pressure-index",
+    title: "Pressure Index",
     summary:
-      "Translate English to Gujarati with a custom-built neural model, quality-scored and served as a live demo.",
-    image: "/img/project-3.png",
-    tags: ["PyTorch", "Transformers", "Streamlit", "Hugging Face"],
-    github: "https://github.com/AnshBhavsar1654/en-gu-transformer",
-    demo: "https://en-gu-transformer-upigwgvkjtmccxwe5dtbzt.streamlit.app/",
-    embedSrc:
-      "https://en-gu-transformer-upigwgvkjtmccxwe5dtbzt.streamlit.app/?embed=true",
-    featured: false,
+      "Machine-learning analytics pipeline processing 638,406 ball-by-ball records across 2,836 T20 matches to quantify match pressure, win probability, and player ratings.",
+    image: "/img/interest-cricket.jpg",
+    tags: ["Python", "scikit-learn", "Pandas", "Next.js"],
+    github: "https://github.com/AnshBhavsar1654/Pressure-Index",
+    demo: "https://cricket-pressure-index.vercel.app/",
+    featured: true,
     metrics: [
-      { value: "BLEU/CHRF", label: "eval reported" },
-      { value: "Live", label: "bilingual demo" },
+      { value: "638k+", label: "balls analyzed" },
+      { value: "0.919", label: "chase ROC-AUC" },
+      { value: "2,836", label: "T20 matches" },
     ],
     highlights: [
-      "Encoder-decoder translation model with multi-head attention, built in PyTorch.",
-      "Evaluated with BLEU and CHRF rather than eyeballed samples.",
-      "Released as a Hugging Face model with a live Streamlit demo.",
+      "Built an ML analytics pipeline on 638,406 ball-by-ball records across 2,836 T20 matches to quantify match pressure and win probability.",
+      "Developed logistic win-probability and gradient-boosted run-expectancy models, achieving 0.919 ROC-AUC on chase predictions.",
+      "Validated player ratings using empirical-Bayes shrinkage and walk-forward backtesting, presented in an interactive Next.js dashboard.",
+    ],
+  },
+  {
+    slug: "en-gu-transformer",
+    title: "English–Gujarati Neural Machine Translation",
+    summary:
+      "Translate English to Gujarati with a 60.5M-parameter Transformer built from scratch in PyTorch, with MLflow tracking and Dockerized FastAPI serving.",
+    image: "/img/project-3.png",
+    tags: ["PyTorch", "SentencePiece", "FastAPI", "MLflow", "Docker"],
+    github: "https://github.com/AnshBhavsar1654/en-gu-transformer",
+    demo: "https://anshbhavsar1654.github.io/en-gu-transformer",
+    featured: false,
+    metrics: [
+      { value: "60.5M", label: "parameters" },
+      { value: "16.68", label: "BLEU score" },
+      { value: "40.48", label: "chrF++ score" },
+    ],
+    highlights: [
+      "Implemented a 60.5M-parameter Transformer encoder-decoder from scratch in PyTorch with SentencePiece and batched beam search.",
+      "Trained on ~976,000 sentence pairs using mixed precision, achieving 16.68 BLEU and 40.48 chrF++ on a 2,000-sentence test set.",
+      "Built a reproducible training and eval pipeline with MLflow tracking, promotion checks, Dockerized FastAPI inference, and CI/CD.",
+    ],
+  },
+  {
+    slug: "cm-outreach-dashboard",
+    title: "CM Outreach Dashboard",
+    summary:
+      "Track Gujarat CM outreach on a live map with shareable district filters, clustering and trend charts.",
+    image: "/img/project-1.jpg",
+    tags: ["React", "Leaflet", "Recharts"],
+    github: "https://github.com/AnshBhavsar1654/CM-Dashboard",
+    demo: "https://cm-dashboard-two.vercel.app/",
+    featured: false,
+    metrics: [
+      { value: "District", label: "deep-linked filters" },
+      { value: "Geo", label: "marker clustering" },
+    ],
+    highlights: [
+      "Maps CM outreach events across Gujarat with marker clustering for dense areas.",
+      "District-level filters are deep-linkable, so any filtered view can be shared as a URL.",
+      "Recharts trend charts sit alongside the map for time-based patterns.",
     ],
   },
   {
@@ -105,7 +126,7 @@ export const projects: Project[] = [
     tags: ["JavaScript", "LocalStorage", "Game"],
     github: "https://github.com/AnshBhavsar1654/Hand-Cricket-Game",
     demo: "https://hand-cricket-game-self.vercel.app/",
-    featured: true,
+    featured: false,
     metrics: [{ value: "0-6", label: "run input range" }],
     highlights: [
       "Classic hand cricket in the browser: pick a number from 0 to 6 each ball and the score updates live.",

@@ -4,9 +4,13 @@ import {
   siElevenlabs,
   siFastapi,
   siGooglechat,
+  siLangchain,
   siN8n,
   siNextdotjs,
+  siPostgresql,
   siPosthog,
+  siPython,
+  siSelenium,
   siSupabase,
   siTypescript,
 } from "simple-icons";
@@ -23,6 +27,10 @@ const technologyIcons: Record<string, string> = {
   n8n: siN8n.path,
   ElevenLabs: siElevenlabs.path,
   "Google Chat": siGooglechat.path,
+  Python: siPython.path,
+  Selenium: siSelenium.path,
+  LangChain: siLangchain.path,
+  PostgreSQL: siPostgresql.path,
 };
 
 const NUMBER = /((?<![A-Za-z])\d+(?:[.,]\d+)*\+?%?(?![A-Za-z]))/g;

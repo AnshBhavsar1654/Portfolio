@@ -4,14 +4,16 @@
 export const skillGroups: { title: string; skills: string[] }[] = [
   {
     title: "Languages",
-    skills: ["Python", "JavaScript", "C++"],
+    skills: ["Python", "TypeScript", "JavaScript", "C++"],
   },
   {
     title: "Frameworks & tools",
     skills: [
       "Next.js",
+      "FastAPI",
       "React",
       "Flask",
+      "PostHog",
       "Streamlit",
       "Leaflet",
       "Vercel",

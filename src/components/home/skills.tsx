@@ -2,6 +2,7 @@ import { ShapesIcon } from "@phosphor-icons/react/dist/ssr/Shapes";
 import {
   siCplusplus,
   siDocker,
+  siFastapi,
   siFlask,
   siHuggingface,
   siJavascript,
@@ -14,12 +15,14 @@ import {
   siOpencv,
   siPandas,
   siPostgresql,
+  siPosthog,
   siPytorch,
   siPython,
   siReact,
   siRedis,
   siScikitlearn,
   siStreamlit,
+  siTypescript,
   siVercel,
 } from "simple-icons";
 import { skillGroups } from "@/content/skills";
@@ -41,10 +44,13 @@ type Brand = { path: string; cls: string };
 // Hugging Face mark because the library is part of the HF ecosystem.
 const BRAND: Record<string, Brand> = {
   "Next.js": { path: siNextdotjs.path, cls: "text-brand-nextdotjs" },
+  FastAPI: { path: siFastapi.path, cls: "text-brand-fastapi" },
   Flask: { path: siFlask.path, cls: "text-brand-flask" },
   React: { path: siReact.path, cls: "text-brand-react" },
   Leaflet: { path: siLeaflet.path, cls: "text-brand-leaflet" },
+  TypeScript: { path: siTypescript.path, cls: "text-brand-typescript" },
   JavaScript: { path: siJavascript.path, cls: "text-brand-javascript" },
+  PostHog: { path: siPosthog.path, cls: "text-brand-posthog" },
   Streamlit: { path: siStreamlit.path, cls: "text-brand-streamlit" },
   Vercel: { path: siVercel.path, cls: "text-brand-vercel" },
   Python: { path: siPython.path, cls: "text-brand-python" },
