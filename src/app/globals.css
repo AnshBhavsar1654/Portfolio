@@ -134,7 +134,7 @@ body {
   border: 1px solid var(--line);
 }
 
-/* Feature panels carry the hard bone rule, like a printed plate. */
+/* Feature panels use the stronger editorial rule. */
 .panel-soft {
   border: var(--rule-w) solid var(--rule);
 }
@@ -158,7 +158,7 @@ body {
    reduced motion at the bottom of this block.
    ------------------------------------------------------------------------ */
 
-/* Accent word: solid cardinal serif italic, one per heading. */
+/* Display emphasis inherits the current landscape accent. */
 .accent-shine {
   color: var(--accent);
   padding-inline: 0.04em 0.14em;
@@ -197,7 +197,7 @@ body {
   animation-play-state: paused;
 }
 
-/* Link underline that sweeps in from the left in cardinal.
+/* Link underline that sweeps in from the left in the accent colour.
    A faint resting line keeps it reading as a link. */
 .link-sweep {
   position: relative;

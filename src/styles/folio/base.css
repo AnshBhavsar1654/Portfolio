@@ -16,6 +16,11 @@ h3 {
   font-weight: 500;
 }
 
+/* Give text-entry controls a distinct edge on the slate surfaces. */
+:where(input, textarea).border-line {
+  border-color: var(--line-strong);
+}
+
 ::selection {
   background: var(--accent);
   color: var(--on-accent);

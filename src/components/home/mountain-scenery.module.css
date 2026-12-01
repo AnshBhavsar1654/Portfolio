@@ -20,8 +20,17 @@
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    var(--dusk-fallback-sky),
-    var(--dusk-fallback-horizon) 57%,
+    color-mix(
+      in srgb,
+      var(--blue-hour-sky) calc(var(--twilight, 0) * 100%),
+      var(--dusk-fallback-sky)
+    ),
+    color-mix(
+        in srgb,
+        var(--blue-hour-horizon) calc(var(--twilight, 0) * 100%),
+        var(--dusk-fallback-horizon)
+      )
+      57%,
     var(--bg)
   );
 }
@@ -42,13 +51,6 @@
   visibility: visible;
 }
 
-.stage .sceneCanvas {
-  filter: blur(calc(var(--scenery-wash, 0) * var(--scenery-reading-blur)));
-  transform: scale(
-    calc(1 + var(--scenery-wash, 0) * var(--scenery-reading-overscan))
-  );
-}
-
 .farRidge {
   fill: var(--dusk-fallback-peak);
 }
@@ -64,14 +66,17 @@
     linear-gradient(
       90deg,
       var(--scenery-ink-dark),
-      var(--scenery-ink-mid) 29%,
-      transparent 68%
+      var(--scenery-ink-mid) 39%,
+      transparent 76%
     ),
     linear-gradient(0deg, var(--scenery-ink-dark), transparent 39%);
 }
 
 .wash {
-  opacity: var(--scenery-wash, 0);
+  opacity: calc(
+    var(--scenery-wash, 0) *
+      (1 - var(--twilight, 0) * var(--scenery-twilight-relief))
+  );
   background: var(--scenery-reading-tint);
 }
 

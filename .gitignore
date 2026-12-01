@@ -13,9 +13,6 @@ public/pdfjs/
 # legacy archive
 _legacy/
 
-# plans (local specs, never pushed)
-plans/
-
 # misc
 .DS_Store
 *.local
@@ -23,3 +20,9 @@ plans/
 .env
 
 reference.png
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
+
+/docs/design/
+/references/
+/plans/

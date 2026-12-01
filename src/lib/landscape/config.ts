@@ -34,3 +34,15 @@ export const cycleMinutes = 1440;
 export const cameraRange = { wide: 27, close: 13 };
 
 export const lakeLevel = 0.18;
+
+// Minutes after noon. Each stop uses the same terrain and camera framing.
+export const eveningStops = [
+  { section: "about", time: 410 },
+  { section: "journey", time: 425 },
+  { section: "work", time: 435 },
+  { section: "skills", time: 445 },
+  { section: "quote", time: 450 },
+  { section: "contact", time: 475 },
+] as const;
+
+export const eveningTransition = { steps: 8, durationMs: 960 };

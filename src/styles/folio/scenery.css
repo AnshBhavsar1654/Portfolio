@@ -1,14 +1,18 @@
 :root {
   /* Localized ink keeps the hero copy legible over the landscape. */
-  --scenery-ink-dark: rgba(19, 16, 17, 0.8);
-  --scenery-ink-mid: rgba(19, 16, 17, 0.59);
-  --scenery-ink-soft: rgba(19, 16, 17, 0.25);
+  --scenery-ink-dark: rgba(16, 18, 24, 0.8);
+  --scenery-ink-mid: rgba(16, 18, 24, 0.7);
+  --scenery-ink-soft: rgba(16, 18, 24, 0.44);
   --scenery-popover-width: 24rem;
-  --scenery-reading-blur: 1.25rem;
-  --scenery-reading-overscan: 0.12;
-  --scenery-reading-tint: rgba(19, 16, 17, 0.4);
-  --scenery-control: rgba(19, 16, 17, 0.95);
-  --scenery-control-border: rgba(241, 235, 221, 0.38);
+  --scenery-reading-tint: rgb(16 18 24 / 67%);
+  --scenery-twilight-relief: 0.35;
+  --scenery-control: rgba(16, 18, 24, 0.95);
+  --scenery-control-border: rgba(240, 233, 221, 0.38);
+}
+
+/* Contain decorative card rotation within the reading area on tablet. */
+main > [data-folio-appearance] {
+  overflow-x: clip;
 }
 
 /* The home footer sits on the same scenery as the reading sections. */
@@ -19,6 +23,8 @@ main:has(> [data-folio-appearance]) + footer {
 :root {
   --dusk-fallback-sky: #27364c;
   --dusk-fallback-horizon: #986354;
+  --blue-hour-horizon: #424e67;
+  --blue-hour-sky: #161f33;
   --dusk-fallback-peak: #66576a;
   --dusk-fallback-ridge: #27324a;
 }

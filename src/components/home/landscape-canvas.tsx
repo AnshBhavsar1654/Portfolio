@@ -40,7 +40,7 @@ export function LandscapeCanvas({
           cleanup = mountLandscape(
             element,
             () => settings.current,
-            () => Boolean(element.closest("[data-blurred]")),
+            () => Boolean(element.closest("[data-reading]")),
             showFallback
           );
           element.dataset.ready = "";

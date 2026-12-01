@@ -14,7 +14,7 @@ import { mono, sans, serif } from "./fonts";
 export const metadata: Metadata = {
   metadataBase: siteUrl,
   title: {
-    default: `${profile.name} | ${profile.tabTitle}`,
+    default: `${profile.name} | ${profile.positioning}`,
     template: "%s | Ansh Bhavsar",
   },
   description:

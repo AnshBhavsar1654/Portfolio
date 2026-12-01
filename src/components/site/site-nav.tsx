@@ -21,6 +21,7 @@ import {
   NAV_PANEL_SECONDS,
 } from "@/components/site/motion-tokens";
 import { CommandPaletteTrigger } from "@/components/site/command-palette";
+import { LogoMark } from "@/components/site/logo-mark";
 import { ResumeTrigger } from "@/components/site/resume-dialog";
 import { useActiveSection } from "@/components/site/use-active-section";
 import { profile } from "@/content/profile";
@@ -82,6 +83,11 @@ const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)";
 
 export function SiteNav() {
+  const pathname = usePathname();
+  return pathname === "/" ? null : <SecondaryNavigation />;
+}
+
+function SecondaryNavigation() {
   const [open, setOpen] = useState(false);
   const [atTop, setAtTop] = useState(false);
   const pathname = usePathname();
@@ -178,15 +184,7 @@ export function SiteNav() {
                 focusRing
               )}
             >
-              <svg
-                aria-hidden
-                viewBox="0 0 64 64"
-                className="size-(--space-5)"
-                fill="currentColor"
-              >
-                <path d="M9 51 25 13h6l16 38h-7l-4-10H20l-4 10zm14-16h11l-5.5-14z" />
-                <circle cx="54" cy="47" r="4" />
-              </svg>
+              <LogoMark />
             </Link>
             <button
               suppressHydrationWarning

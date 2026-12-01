@@ -1,37 +1,27 @@
-/* Folio colour tokens. Ink and cardinal is the default palette.
-   Contrast (WCAG AA, checked):
-   - text-strong on bg 15.9:1, text-body on bg 11.9:1, text-muted on bg 6.9:1
-   - text-muted on surface-2 5.8:1
-   - accent on bg 5.3:1, on surface 4.9:1
-   - accent on surface-2 is 4.4:1: use it there only for display-size text
-     (18px+) or fills, never for small labels
-   - on-accent on accent 5.4:1
-   Adjust token values here, never component code. */
-
+/* Shared palette roles. Home uses the dark mountain palette. */
 :root {
   color-scheme: dark;
-  --bg: #131011;
-  --surface: #1b1718;
-  --surface-2: #262122;
-  --text-strong: #f1ebdd; /* bone */
-  --text-body: #d3ccbe;
-  --text-muted: #a39b8d;
-  --line: #3a3335; /* soft divider */
-  --accent: #e5584f; /* cardinal; the only accent */
-  --accent-hover: #f07a72;
-  --accent-wash: rgba(229, 88, 79, 0.1);
-  --on-accent: #1a0807;
-  /* Card nav glass: translucent surface over a blur. Text on it is checked
-     against the opaque --surface worst case (text-strong 14.6:1). */
-  --surface-glass: rgba(27, 23, 24, 0.72);
-  --signal-positive: #7be0a6; /* "live" dots only; AA as text on --bg */
-
-  /* Contribution graph: empty track plus a cardinal intensity ramp. */
-  --contrib-0: #231e1f;
-  --contrib-1: #4a2522;
-  --contrib-2: #82342f;
-  --contrib-3: #c04740;
-  --contrib-4: #e5584f;
+  --bg: #101218;
+  --surface: #181b22;
+  --surface-2: #23262e;
+  --text-strong: #f0e9dd;
+  --text-body: #cdc6ba;
+  --text-muted: #aaa499;
+  --line: #343843;
+  --line-strong: #71778a;
+  --accent: #eba464;
+  --accent-hover: #f4bd88;
+  --ember: #d4733f;
+  --coral: #e3876f;
+  --accent-wash: rgb(235 164 100 / 12%);
+  --on-accent: #1a1008;
+  --surface-glass: rgb(24 27 34 / 92%);
+  --signal-positive: var(--coral);
+  --contrib-0: var(--surface-2);
+  --contrib-1: #584035;
+  --contrib-2: #996040;
+  --contrib-3: var(--ember);
+  --contrib-4: var(--accent);
 
   /* Desk illustration (hero): drawn from the page's own palette. */
   --desk-bg: var(--surface);
@@ -55,18 +45,40 @@
   --ht-veil: 54%;
 }
 
+[data-folio-appearance="light"],
+main:has(> [data-folio-appearance="light"]) + footer {
+  color-scheme: light;
+  --bg: #f4efe5;
+  --surface: #fffaf2;
+  --surface-2: #e8e2d9;
+  --text-strong: #20242b;
+  --text-body: #383d45;
+  --text-muted: #585a62;
+  --line: #c0b9ae;
+  --line-strong: #797471;
+  --accent: #86501f;
+  --accent-hover: #693a16;
+  --ember: #99491e;
+  --coral: #9b4b3a;
+  --on-accent: #fffaf2;
+  --accent-wash: rgb(134 80 31 / 12%);
+  --surface-glass: rgb(255 250 242 / 94%);
+  --signal-positive: var(--coral);
+  --contrib-0: var(--surface-2);
+  --contrib-1: #d3b299;
+  --contrib-2: #b98057;
+  --contrib-3: var(--ember);
+  --contrib-4: var(--accent);
+}
+
 /* Resolve aliases against the active palette, including nested paper sections. */
 :root,
 [data-folio-appearance="light"],
 main:has(> [data-folio-appearance="light"]) + footer {
-  --rule: var(
-    --text-strong
-  ); /* hard editorial rule weight resolves per palette */
-  --shadow-lift: 6px 6px 0 var(--accent);
-  --shadow-offset: 8px 8px 0 var(--accent);
+  --rule: var(--line-strong);
+  --shadow-lift: 0 1px 0 var(--line);
+  --shadow-offset: 0 2px 0 var(--line);
 
-  /* Brand and tool marks are one flat bone-grey: the page has a single accent,
-     so logos must not bring their own colours. */
   --brand-mark: var(--text-body);
   --brand-github: var(--brand-mark);
   --brand-linkedin: var(--brand-mark);
