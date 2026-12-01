@@ -1,3 +1,4 @@
+import { BookOpen, BriefcaseBusiness } from "lucide-react";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr/ArrowUpRight";
 import { MapPin } from "@phosphor-icons/react/dist/ssr/MapPin";
 import {
@@ -14,7 +15,7 @@ import {
   siSupabase,
   siTypescript,
 } from "simple-icons";
-import { experience } from "@/content/experience";
+import { education, experience, type Experience } from "@/content/experience";
 import styles from "./experience-list.module.css";
 import { ExperienceTimeline } from "./experience-timeline";
 
@@ -67,70 +68,124 @@ function Org({ org, url }: { org: string; url?: string }) {
   );
 }
 
+function WorkEntry({ e }: { e: Experience }) {
+  return (
+    <article className={styles.card}>
+      <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
+        <h3 className={styles.role}>
+          {e.role}
+          <span className={styles.organization}>
+            <Org org={e.org} url={e.url} />
+          </span>
+        </h3>
+        <p className="text-muted font-mono text-xs tabular-nums md:text-right">
+          <span className="block">{e.period}</span>
+          <span className="flex items-center gap-1.5 md:justify-end">
+            <MapPin aria-hidden size={12} weight="fill" />
+            {e.location}
+          </span>
+        </p>
+      </div>
+      <ul className={styles.highlights}>
+        {e.highlights.map((b) => (
+          <li
+            key={b}
+            className="before:bg-accent relative pl-5 before:absolute before:top-[0.7em] before:left-0 before:h-px before:w-3"
+          >
+            {withNumbers(b)}
+          </li>
+        ))}
+      </ul>
+      {e.technologies?.length ? (
+        <ul aria-label="Technologies" className={styles.technologies}>
+          {e.technologies
+            .filter((name) => technologyIcons[name])
+            .map((name) => (
+              <li key={name}>
+                <span
+                  className={styles.technology}
+                  tabIndex={0}
+                  role="img"
+                  aria-label={name}
+                  data-name={name}
+                >
+                  <svg aria-hidden="true" viewBox="0 0 24 24">
+                    <path d={technologyIcons[name]} />
+                  </svg>
+                </span>
+              </li>
+            ))}
+        </ul>
+      ) : null}
+    </article>
+  );
+}
+
 export function ExperienceList() {
+  const entries = [
+    ...experience.map((item) => ({ kind: "work" as const, item })),
+    ...education.map((item) => ({ kind: "education" as const, item })),
+  ].sort((a, b) => b.item.startDate.localeCompare(a.item.startDate));
+
   return (
     <ExperienceTimeline>
-      {experience.map((e) => (
-        <li key={`${e.org}-${e.role}`} className={styles.entry}>
-          <article className={styles.card}>
-            <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
-              <h3 className="text-strong text-2xl leading-snug font-semibold tracking-tight md:text-3xl">
-                {e.role}
-                <span className="accent-serif text-accent mt-1.5 block">
-                  <Org org={e.org} url={e.url} />
-                </span>
-              </h3>
-              <p className="text-muted font-mono text-xs tabular-nums md:text-right">
-                <span className="block">{e.period}</span>
-                <span className="flex items-center gap-1.5 md:justify-end">
-                  <MapPin aria-hidden size={12} weight="fill" />
-                  {e.location}
-                </span>
-              </p>
-            </div>
-            <ul className="text-body mt-5 grid gap-3 text-(length:--text-body-m) leading-(--leading-body)">
-              {e.bullets.map((b) => (
-                <li
-                  key={b}
-                  className="before:bg-accent relative pl-5 before:absolute before:top-[0.7em] before:left-0 before:h-px before:w-3"
-                >
-                  {withNumbers(b)}
-                </li>
-              ))}
-            </ul>
-            {e.technologies?.length ? (
-              <ul aria-label="Technologies" className={styles.technologies}>
-                {e.technologies.map((name) => (
-                  <li key={name}>
-                    {technologyIcons[name] ? (
-                      <span
-                        className={styles.technology}
-                        tabIndex={0}
-                        role="img"
-                        aria-label={name}
-                        data-name={name}
-                      >
-                        <svg aria-hidden="true" viewBox="0 0 24 24">
-                          <path d={technologyIcons[name]} />
-                        </svg>
-                      </span>
-                    ) : (
-                      <span className={styles.technologyName}>{name}</span>
-                    )}
+      {entries.map((entry) => (
+        <li
+          key={`${entry.kind}-${entry.item.startDate}`}
+          id={
+            entry.kind === "education" && entry.item === education[0]
+              ? "education"
+              : undefined
+          }
+          className={styles.entry}
+        >
+          <span className={styles.year}>
+            {entry.item.startDate.slice(0, 4)}
+          </span>
+          <span className={styles.node}>
+            {entry.kind === "work" ? (
+              <BriefcaseBusiness aria-hidden="true" />
+            ) : (
+              <BookOpen aria-hidden="true" />
+            )}
+            <span className="sr-only">
+              {entry.kind === "work" ? "Work" : "Education"}
+            </span>
+          </span>
+          {entry.kind === "work" ? (
+            <WorkEntry e={entry.item} />
+          ) : (
+            <article className={styles.card}>
+              <div className={styles.educationHeader}>
+                <h3 className={styles.degree}>
+                  {entry.item.degree}
+                  <span className={styles.school}>{entry.item.school}</span>
+                </h3>
+                <p className={styles.meta}>
+                  <span>{entry.item.period}</span>
+                  <span>{entry.item.location}</span>
+                </p>
+              </div>
+              {entry.item.description ? (
+                <p className={styles.description}>{entry.item.description}</p>
+              ) : null}
+              <ul className={styles.topics} aria-label="Areas of study">
+                {entry.item.focus.map((focus) => (
+                  <li key={focus} className={styles.topicTag}>
+                    {focus}
                   </li>
                 ))}
               </ul>
-            ) : null}
-            <ul className={styles.topics} aria-label="Areas of work">
-              {e.tags
-                .filter((tag) => !e.technologies?.includes(tag))
-                .map((tag) => (
-                  <li key={tag} className={styles.topicTag}>
-                    {tag}
-                  </li>
+              <dl className={styles.scores}>
+                {entry.item.scores.map((score) => (
+                  <div key={score.label}>
+                    <dt>{score.label}</dt>
+                    <dd>{score.value}</dd>
+                  </div>
                 ))}
-            </ul>
-          </article>
+              </dl>
+            </article>
+          )}
         </li>
       ))}
     </ExperienceTimeline>

@@ -2,7 +2,6 @@ import { ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
 import Link from "next/link";
 import { About } from "@/components/home/about";
 import { ContactBlock } from "@/components/home/contact-block";
-import { EducationList } from "@/components/home/education-list";
 import { ExperienceList } from "@/components/home/experience-list";
 import { Hero } from "@/components/home/hero";
 import { MountainScenery } from "@/components/home/mountain-scenery";
@@ -23,21 +22,11 @@ export default function Home() {
         <About />
       </BackdropSection>
 
-      <BackdropSection id="experience">
-        <SectionHeading
-          label="Experience"
-          title="Where I have"
-          accent="worked."
-        />
+      <BackdropSection id="journey">
+        <span id="experience" />
+        <SectionHeading label="Journey" title="Where I have" accent="grown." />
         <div className="mt-12">
           <ExperienceList />
-        </div>
-      </BackdropSection>
-
-      <BackdropSection id="education">
-        <SectionHeading label="Education" title="Where I" accent="studied." />
-        <div className="mt-12">
-          <EducationList />
         </div>
       </BackdropSection>
 

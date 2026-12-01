@@ -3,7 +3,6 @@
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr/ArrowUpRight";
 import { Briefcase } from "@phosphor-icons/react/dist/ssr/Briefcase";
 import { Code } from "@phosphor-icons/react/dist/ssr/Code";
-import { GraduationCap } from "@phosphor-icons/react/dist/ssr/GraduationCap";
 import { EnvelopeSimple } from "@phosphor-icons/react/dist/ssr/EnvelopeSimple";
 import { Stack } from "@phosphor-icons/react/dist/ssr/Stack";
 import { User } from "@phosphor-icons/react/dist/ssr/User";
@@ -40,8 +39,7 @@ const CARDS: NavCard[] = [
     description: "Who I am and the path so far.",
     links: [
       { label: "About", href: "/#about", id: "about" },
-      { label: "Experience", href: "/#experience", id: "experience" },
-      { label: "Education", href: "/#education", id: "education" },
+      { label: "Journey", href: "/#journey", id: "journey" },
       { label: "Skills", href: "/#skills", id: "skills" },
     ],
   },
@@ -74,8 +72,7 @@ const IDS = CARDS.flatMap((c) => c.links.flatMap((l) => (l.id ? [l.id] : [])));
 // (featured projects, socials) lives in the menu and the palette.
 const BAR_LINKS = [
   { label: "About", id: "about", icon: User },
-  { label: "Experience", id: "experience", icon: Briefcase },
-  { label: "Education", id: "education", icon: GraduationCap },
+  { label: "Journey", id: "journey", icon: Briefcase },
   { label: "Projects", id: "work", icon: Stack },
   { label: "Skills", id: "skills", icon: Code },
   { label: "Contact", id: "contact", icon: EnvelopeSimple },

@@ -230,12 +230,12 @@ function CommandPaletteModal({
       {
         id: "nav-experience",
         section: "Navigation",
-        title: "Experience",
+        title: "Journey",
         subtitle:
           "Serin AI founding role, LLM evals, Pravi & Intech internships",
         keywords: ["work", "jobs", "serin", "pravi", "intech", "internships"],
         icon: <Briefcase size={16} />,
-        onSelect: () => navigateTo("/#experience"),
+        onSelect: () => navigateTo("/#journey"),
       },
       {
         id: "nav-projects",

@@ -2,7 +2,7 @@
 
 :root {
   --layout-max: 1200px;
-  --experience-width: 54rem;
+  --experience-width: var(--layout-max);
   --section-py: 6rem;
   --radius-card: 0;
   --radius-input: 2px;
@@ -57,4 +57,16 @@
 :root {
   --z-cursor: 9999;
   --cursor-size: var(--space-5);
+}
+
+/* Journey rail: year pills sit to the left of the icon nodes. */
+:root {
+  --journey-gutter: 6rem;
+  --journey-rail-x: 4rem;
+  --journey-node-size: 2.25rem;
+  --journey-icon-size: 1.25rem;
+  --journey-year-width: 3.5rem;
+  --journey-card-radius: 0.75rem;
+  --journey-pill-radius: 999px;
+  --journey-year-offset: -0.375rem;
 }
