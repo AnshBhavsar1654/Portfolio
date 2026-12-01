@@ -8,6 +8,14 @@
   );
   --presentation-editorial-size: clamp(var(--text-display-l), 9vw, 9rem);
   --presentation-poster-size: clamp(var(--text-title-m), 6.4vw, 7rem);
+  --presentation-opening-size: var(--text-display-hero);
+  --presentation-opening-drift: 35svh;
+}
+
+@media (width < 42rem) {
+  .presentation {
+    --presentation-opening-size: var(--text-display-hero-compact);
+  }
 }
 
 .hero {
@@ -561,5 +569,268 @@
 
   .header[data-navigation="index"] .wordmark {
     margin-inline-start: 0;
+  }
+}
+
+/* The opening leaves the middle of the viewport to the ridge and lake. */
+.presentation[data-opening] {
+  --scenery-opening-scrim: linear-gradient(
+    to bottom,
+    var(--scenery-ink-dark),
+    color-mix(in srgb, var(--bg) 59%, transparent) 19%,
+    transparent 42%,
+    transparent 76%,
+    var(--scenery-ink-dark)
+  );
+  --scenery-reading-scrim-strength: var(--scenery-wash, 0);
+}
+
+.opening {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  min-block-size: 100svh;
+  padding: clamp(var(--space-8), 10svh, 8rem) var(--presentation-gutter)
+    var(--space-5);
+  color: var(--text-strong);
+  text-align: center;
+}
+
+/* The name is the only large type on the screen. It stays above the
+   summit's tip (about a quarter of the way down the frame). */
+.openingName {
+  font-family: var(--font-serif);
+  font-weight: 360;
+  font-size: var(--presentation-opening-size);
+  line-height: 0.9;
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+  /* A wide, faint ink halo lifts the name off the brightest cloud edges. */
+  text-shadow: 0 0 var(--space-7) var(--scenery-ink-mid);
+}
+
+.plate {
+  grid-row: 3;
+  inline-size: 100%;
+  max-inline-size: var(--layout-max);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: var(--space-4);
+  border-block-start: thin solid var(--presentation-divider);
+  padding-block-start: var(--space-3);
+  font-size: var(--text-body-m);
+  line-height: var(--leading-tight);
+}
+
+.plateRole,
+.plateNow {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.plateRole {
+  justify-items: start;
+  text-align: start;
+}
+
+.plateNow {
+  justify-items: end;
+  text-align: end;
+}
+
+.plateMeta {
+  color: var(--text-body);
+  font-size: var(--text-caption);
+  font-feature-settings: var(--numeric-features);
+}
+
+.openingLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--hit-min);
+  padding-inline: var(--space-3);
+  font-size: var(--text-body-m);
+  color: var(--text-strong);
+}
+
+.openingLink svg {
+  inline-size: var(--space-4);
+  color: var(--accent);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.openingLink:active {
+  transform: scale(var(--press-scale));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .openingLink:hover svg {
+    transform: translateY(var(--space-1));
+  }
+}
+
+.presentation[data-opening] .header {
+  background: var(--surface);
+  border-block-end: thin solid var(--line);
+  pointer-events: auto;
+}
+
+.presentation[data-opening] .header[data-at-top] {
+  background: transparent;
+  border-color: transparent;
+}
+
+.presentation[data-opening] .nav {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+}
+
+.presentation[data-opening]
+  :is(
+    .wordmark,
+    .indexButton,
+    .utilities,
+    .utilities > *,
+    .scenerySlot button,
+    .command kbd
+  ) {
+  background: transparent;
+  border: 0;
+  color: var(--text-strong);
+}
+
+.presentation[data-opening] :is(.indexButton, .navResume, .command) {
+  font-family: var(--font-sans);
+  font-size: var(--text-body-m);
+}
+
+.presentation[data-opening] .command kbd {
+  display: none;
+}
+
+.presentation[data-opening] .indexButton {
+  position: relative;
+  font-weight: 500;
+}
+
+.presentation[data-opening] .header:not([data-at-top]) .indexButton::after {
+  content: "";
+  position: absolute;
+  inset: auto var(--space-3) var(--space-1);
+  border-block-end: thin solid var(--accent);
+}
+
+.presentation[data-opening] .indexPanel {
+  inset-inline: 0;
+  inset-block-start: calc(var(--hit-min) + var(--space-4));
+  margin-inline: auto;
+  inline-size: min(19rem, calc(100% - 2 * var(--space-4)));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .presentation[data-opening]
+    :is(
+      .wordmark,
+      .indexButton,
+      .navResume,
+      .command,
+      .scenerySlot button
+    ):hover {
+    color: var(--accent-hover);
+  }
+}
+
+@media (width < 42rem) {
+  .opening {
+    padding-block-start: clamp(var(--space-8), 12svh, 7rem);
+  }
+
+  .openingName span {
+    display: block;
+  }
+
+  .plate {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "role now"
+      "link link";
+    align-items: start;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .plateRole {
+    grid-area: role;
+  }
+
+  .plateNow {
+    grid-area: now;
+  }
+
+  .plateNow > span:first-child {
+    display: none;
+  }
+
+  .openingLink {
+    grid-area: link;
+    justify-self: center;
+  }
+
+  .presentation[data-opening] .nav {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: var(--space-1);
+    padding-inline: var(--space-2);
+  }
+
+  .presentation[data-opening] .indexButton {
+    font-size: var(--text-body-m);
+  }
+
+  .presentation[data-opening]
+    .utilities
+    :is(.command, .navResume, .scenerySlot button) {
+    min-inline-size: var(--hit-min);
+    padding-inline: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .openingName {
+    --presentation-rise: var(--space-3);
+    animation: hero-entrance var(--dur-slow) var(--ease-out) both;
+  }
+  .plate {
+    --presentation-rise: 0;
+    animation: hero-entrance var(--dur-slow) var(--ease-out)
+      calc(var(--stagger-enter) * 4) both;
+  }
+}
+
+/* Depth on the way out: the name drifts slower than the page while the
+   landscape stays fixed, so the two layers separate as the hero leaves.
+   `translate` keeps it independent of the entrance's `transform`. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .opening {
+      view-timeline-name: --opening;
+    }
+    .openingName {
+      animation:
+        hero-entrance var(--dur-slow) var(--ease-out) both,
+        opening-drift linear both;
+      animation-timeline: auto, --opening;
+      animation-range:
+        normal,
+        exit 0% exit 100%;
+    }
+  }
+}
+
+@keyframes opening-drift {
+  to {
+    translate: 0 var(--presentation-opening-drift);
   }
 }

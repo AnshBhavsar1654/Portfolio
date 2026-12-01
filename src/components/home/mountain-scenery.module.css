@@ -61,7 +61,17 @@
   fill: var(--bg);
 }
 
+.stage::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  content: "";
+  background: var(--scenery-opening-scrim, transparent);
+  opacity: calc(1 - var(--scenery-wash, 0));
+}
+
 .scrim {
+  opacity: var(--scenery-reading-scrim-strength, 1);
   background:
     linear-gradient(
       90deg,

@@ -5,3 +5,4 @@ node_modules
 .claude
 public
 package-lock.json
+.impeccable

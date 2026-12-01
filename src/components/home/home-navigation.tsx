@@ -106,7 +106,7 @@ export function HomeNavigation({
               popoverTarget={panelId}
               aria-label={`Section index, current section ${current}`}
             >
-              <List aria-hidden /> <span>{current}</span>
+              <List aria-hidden /> <span>{atTop ? "Index" : current}</span>
             </button>
             <div
               id={panelId}
