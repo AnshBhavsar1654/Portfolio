@@ -1,27 +1,41 @@
-/* Shared palette roles. Home uses the dark mountain palette. */
+/* Shared palette roles. Home uses the obsidian nocturnal-alpenglow palette. */
 :root {
   color-scheme: dark;
-  --bg: #101218;
-  --surface: #181b22;
-  --surface-2: #23262e;
-  --text-strong: #f0e9dd;
-  --text-body: #cdc6ba;
-  --text-muted: #aaa499;
-  --line: #343843;
-  --line-strong: #71778a;
-  --accent: #eba464;
-  --accent-hover: #f4bd88;
+  --bg: #07090f;
+  --surface: #0f131d;
+  --surface-2: #181e2c;
+  --text-strong: #f2f5fa;
+  --text-body: #b8c1d1;
+  --text-muted: #8c96a9;
+  --line: #232b3d;
+  --line-strong: #5c6882;
+  --accent: #e69b66;
+  --accent-hover: #f3b587;
   --ember: #d4733f;
   --coral: #e3876f;
-  --accent-wash: rgb(235 164 100 / 12%);
-  --on-accent: #1a1008;
-  --surface-glass: rgb(24 27 34 / 92%);
+  --accent-wash: rgb(230 155 102 / 12%);
+  --on-accent: #140c06;
+  --surface-glass: rgb(13 17 27 / 86%);
   --signal-positive: var(--coral);
   --contrib-0: var(--surface-2);
   --contrib-1: #584035;
   --contrib-2: #996040;
   --contrib-3: var(--ember);
   --contrib-4: var(--accent);
+
+  /* Cartography of Light chrome: translucent obsidian rails, chips & elevation ruler. */
+  --rail-bg: rgb(12 16 26 / 58%);
+  --rail-bg-scrolled: rgb(10 13 22 / 84%);
+  --rail-border: rgb(242 245 250 / 14%);
+  --rail-border-strong: rgb(242 245 250 / 28%);
+  --chip-bg: rgb(14 19 30 / 62%);
+  --chip-hover: rgb(242 245 250 / 10%);
+  --btn-bg: rgb(10 14 23 / 54%);
+  --btn-bracket: rgb(242 245 250 / 72%);
+  --ruler-tick: rgb(242 245 250 / 24%);
+  --ruler-tick-major: rgb(242 245 250 / 48%);
+  --ruler-label: rgb(242 245 250 / 46%);
+  --ruler-active: #f2f5fa;
 
   /* Desk illustration (hero): drawn from the page's own palette. */
   --desk-bg: var(--surface);
@@ -69,6 +83,19 @@ main:has(> [data-folio-appearance="light"]) + footer {
   --contrib-2: #b98057;
   --contrib-3: var(--ember);
   --contrib-4: var(--accent);
+
+  --rail-bg: rgb(255 250 242 / 78%);
+  --rail-bg-scrolled: rgb(255 250 242 / 94%);
+  --rail-border: rgb(32 36 43 / 16%);
+  --rail-border-strong: rgb(32 36 43 / 34%);
+  --chip-bg: rgb(255 250 242 / 82%);
+  --chip-hover: rgb(32 36 43 / 8%);
+  --btn-bg: rgb(255 250 242 / 86%);
+  --btn-bracket: rgb(32 36 43 / 72%);
+  --ruler-tick: rgb(32 36 43 / 22%);
+  --ruler-tick-major: rgb(32 36 43 / 48%);
+  --ruler-label: rgb(32 36 43 / 54%);
+  --ruler-active: #20242b;
 }
 
 /* Resolve aliases against the active palette, including nested paper sections. */

@@ -1,38 +1,47 @@
-import { ArrowDown } from "@phosphor-icons/react/dist/ssr/ArrowDown";
-import { LocalTime } from "@/components/site/local-time";
+import { ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
+import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr/ArrowUpRight";
+import { ResumeTrigger } from "@/components/site/resume-dialog";
 import { experience } from "@/content/experience";
 import { profile } from "@/content/profile";
 import styles from "./home-presentation.module.css";
 
-const [firstName, ...surnameParts] = profile.name.split(" ");
 const current = experience.find(({ period }) => /present/i.test(period));
 
-// The opening is a captioned view: the name sits in the sky above the summit,
-// and a plate along the lake edge carries the facts, like a gallery label.
 export function OpeningHero() {
   return (
     <section id="top" className={styles.opening} aria-labelledby="opening-name">
-      <h1 id="opening-name" className={styles.openingName}>
-        <span>{firstName}</span> <span>{surnameParts.join(" ")}</span>
-      </h1>
-      <div className={styles.plate}>
-        <p className={styles.plateRole}>
-          <span>{profile.positioning}</span>
-          <span className={styles.plateMeta}>{profile.location}</span>
+      <div className={styles.openingContent}>
+        <h1 id="opening-name" className={styles.openingPerson}>
+          {profile.name}
+        </h1>
+        <p className={styles.openingHeadline}>
+          {profile.heroHeadline.join(" ")}
         </p>
-        <a className={styles.openingLink} href="#work">
-          View projects <ArrowDown aria-hidden />
-        </a>
-        <p className={styles.plateNow}>
-          {current ? (
-            <span>
-              {current.role}, {current.org}
-            </span>
-          ) : null}
-          <span className={styles.plateMeta}>
-            <LocalTime timeZone={profile.timezone} seconds={false} /> local time
-          </span>
+        {current && (
+          <p className={styles.openingRole}>
+            {current.role}, {current.org}
+          </p>
+        )}
+
+        <p className={styles.openingSummary}>
+          {profile.heroSummaryLead} —{" "}
+          <span className={styles.summaryPrefix}>built in </span>
+          {profile.location}.
         </p>
+
+        <div className={styles.openingActions}>
+          <a className={styles.bracketCta} href="#work">
+            <span>Explore projects</span>
+            <ArrowRight aria-hidden="true" />
+          </a>
+
+          <ResumeTrigger className={styles.openingResume}>
+            <span>Read résumé</span>
+            <ArrowUpRight aria-hidden="true" />
+          </ResumeTrigger>
+
+          <div id="scenery-hero-slot" className={styles.heroScenerySlot} />
+        </div>
       </div>
     </section>
   );

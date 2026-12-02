@@ -10,6 +10,11 @@
   --radius-s: 0.25rem;
   --radius-m: 0.5rem;
   --radius-l: 1rem;
+  --radius-full: 9999px;
+  --bracket-size: 0.4375rem;
+  --ruler-tick-w: 0.375rem;
+  --ruler-tick-major-w: 0.625rem;
+  --ruler-tick-active-w: 1rem;
   --radius-card: var(--radius-m);
   --radius-input: var(--radius-s);
 }
@@ -67,6 +72,9 @@
 :root {
   --z-cursor: 9999;
   --cursor-size: var(--space-5);
+  --opening-pad-bottom: clamp(var(--space-8), 12svh, 8.5rem);
+  --opening-pad-bottom-tablet: clamp(var(--space-8), 11svh, 7.5rem);
+  --opening-pad-bottom-mobile: clamp(var(--space-7), 9.5svh, var(--space-9));
 }
 
 /* Journey rail: year pills sit to the left of the icon nodes. */

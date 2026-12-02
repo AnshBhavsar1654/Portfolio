@@ -9,7 +9,7 @@ import { SmoothCursor } from "@/components/site/smooth-cursor";
 import { SmoothScroll } from "@/components/site/smooth-scroll";
 import { profile } from "@/content/profile";
 import { siteUrl } from "@/lib/site-url";
-import { mono, sans, serif } from "./fonts";
+import { grotesk, mono, sans, serif } from "./fonts";
 
 export const metadata: Metadata = {
   metadataBase: siteUrl,
@@ -58,7 +58,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${sans.variable} ${mono.variable} ${serif.variable}`}
+      data-scroll-behavior="smooth"
+      className={`${sans.variable} ${grotesk.variable} ${mono.variable} ${serif.variable}`}
     >
       <body className="bg-bg text-body font-sans antialiased">
         <script

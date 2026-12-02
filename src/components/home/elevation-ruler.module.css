@@ -1,0 +1,156 @@
+.ruler {
+  position: fixed;
+  inset-block-start: 50%;
+  inset-inline-end: clamp(var(--space-2), 1.6vw, var(--space-5));
+  z-index: 30;
+  transform: translateY(-50%);
+  pointer-events: none;
+  user-select: none;
+}
+
+.track {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  justify-items: end;
+}
+
+.chapter {
+  display: grid;
+  justify-items: end;
+  gap: var(--space-1);
+}
+
+.anchor {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  min-block-size: var(--space-6);
+  padding-inline-start: var(--space-2);
+  color: var(--text-body);
+  font-family: var(--font-mono);
+  font-size: var(--text-caption-s);
+  letter-spacing: var(--tracking-eyebrow);
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-instant) var(--ease-out);
+}
+
+.anchor:active {
+  transform: scale(var(--press-scale));
+}
+
+.label {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out);
+}
+
+.anchor:not([data-active]) .label {
+  opacity: 0;
+}
+
+.anchor[data-active] {
+  color: var(--ruler-active);
+}
+
+.anchor[data-active] .label {
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  opacity: 1;
+}
+
+.anchor:not([data-active]):focus-visible .label {
+  opacity: 1;
+}
+
+.majorTick {
+  display: block;
+  inline-size: var(--ruler-tick-major-w);
+  block-size: var(--rule-w);
+  background: var(--ruler-tick-major);
+  transition:
+    inline-size var(--dur-base) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+
+.anchor[data-active] .majorTick {
+  inline-size: var(--ruler-tick-active-w);
+  background: var(--ruler-active);
+}
+
+.minorGroup {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: end;
+}
+
+.minorTick {
+  display: block;
+  inline-size: var(--ruler-tick-w);
+  block-size: var(--rule-w);
+  background: var(--ruler-tick);
+}
+
+.compactMarker {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .anchor:hover {
+    color: var(--ruler-active);
+  }
+  .anchor:not([data-active]):hover .label {
+    opacity: 1;
+  }
+  .anchor:hover .majorTick {
+    inline-size: var(--ruler-tick-active-w);
+    background: var(--ruler-active);
+  }
+}
+
+@media (width < 48rem) {
+  .ruler {
+    inset-block-start: 27svh;
+    inset-inline-end: 0;
+    transform: none;
+  }
+
+  .track {
+    display: none;
+  }
+
+  .compactMarker {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-1);
+    color: var(--text-body);
+    font-family: var(--font-mono);
+    font-size: var(--text-caption-s);
+  }
+
+  .compactLabel {
+    color: var(--text-body);
+    line-height: 1;
+    transform: translateY(calc(-1 * var(--space-1)));
+  }
+
+  .compactTicks {
+    display: grid;
+    justify-items: end;
+    gap: var(--space-1);
+  }
+
+  .compactMajor {
+    display: block;
+    inline-size: var(--ruler-tick-active-w);
+    block-size: var(--rule-w);
+    background: var(--ruler-active);
+  }
+}

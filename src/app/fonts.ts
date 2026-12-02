@@ -1,4 +1,9 @@
-import { Hanken_Grotesk, IBM_Plex_Mono, Newsreader } from "next/font/google";
+import {
+  Hanken_Grotesk,
+  IBM_Plex_Mono,
+  IBM_Plex_Sans,
+  Newsreader,
+} from "next/font/google";
 
 // Body copy and UI. Hanken Grotesk: calm, slightly humanist, reads well small
 // against the ink ground.
@@ -8,7 +13,16 @@ export const sans = Hanken_Grotesk({
   display: "swap",
 });
 
-// Data: eyebrows, dates, tags, metrics. Plex Mono keeps the printed-ledger feel.
+// Hero display & technical interface voice: IBM Plex Sans Light/Regular gives
+// razor-sharp engineering precision over the nocturnal alpine relief.
+export const grotesk = IBM_Plex_Sans({
+  subsets: ["latin"],
+  weight: ["200", "300", "400", "500", "600"],
+  variable: "--font-grotesk",
+  display: "swap",
+});
+
+// Data: eyebrows, dates, tags, metrics, elevation ruler coordinates.
 export const mono = IBM_Plex_Mono({
   subsets: ["latin"],
   weight: ["400", "500"],
@@ -16,8 +30,7 @@ export const mono = IBM_Plex_Mono({
   display: "swap",
 });
 
-// Display serif: headings, set roman, with one italic accent word per heading.
-// The optical-size axis tightens the shapes at display sizes. Never for body.
+// Display serif: preserved for reading section headings.
 export const serif = Newsreader({
   subsets: ["latin"],
   axes: ["opsz"],

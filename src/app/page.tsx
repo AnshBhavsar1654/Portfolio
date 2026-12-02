@@ -6,13 +6,13 @@ import styles from "@/components/home/home-presentation.module.css";
 
 export default function Home() {
   return (
-    <div
-      className={styles.presentation}
-      data-nav-treatment="index"
-      data-opening
-    >
-      <HomeNavigation />
-      <MountainScenery hero={<OpeningHero />} showScrollCue={false}>
+    <div className={styles.presentation} data-nav-treatment="rail" data-opening>
+      <HomeNavigation treatment="rail" />
+      <MountainScenery
+        hero={<OpeningHero />}
+        showScrollCue={false}
+        showElevationRuler
+      >
         <HomeSections />
       </MountainScenery>
     </div>

@@ -12,6 +12,7 @@ const pdfjsPackage = JSON.parse(
 ) as { version: string };
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: ["127.0.0.1"],
   experimental: {
     agentUpgrade: "security",
   },

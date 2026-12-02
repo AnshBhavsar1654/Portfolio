@@ -19,10 +19,10 @@ const sections = [
 ];
 
 export function HomeNavigation({
-  treatment = "index",
+  treatment = "rail",
   scenerySlotId = "scenery-nav-slot",
 }: {
-  treatment?: "index" | "masthead";
+  treatment?: "rail" | "index" | "masthead";
   scenerySlotId?: string;
 }) {
   const [active, setActive] = useState("top");
@@ -35,7 +35,7 @@ export function HomeNavigation({
     let frame = 0;
     const update = () => {
       frame = 0;
-      setAtTop(window.scrollY <= 1);
+      setAtTop(window.scrollY <= 12);
       const nearest = landmarks.findLast(
         (section) =>
           section && section.getBoundingClientRect().top <= innerHeight * 0.45
@@ -60,8 +60,6 @@ export function HomeNavigation({
 
   const closeIndex = (event: MouseEvent<HTMLAnchorElement>) => {
     panel.current?.hidePopover();
-    // Move focus to the destination on keyboard selection. Native scrolling
-    // and Lenis still handle the anchor movement.
     if (event.detail === 0) {
       const section = document.getElementById(
         event.currentTarget.hash.slice(1)
@@ -70,7 +68,84 @@ export function HomeNavigation({
       section?.focus({ preventScroll: true });
     }
   };
+
   const current = sections.find(({ id }) => id === active)?.label ?? "Home";
+
+  if (treatment === "rail") {
+    return (
+      <header
+        className={styles.railHeader}
+        data-navigation="rail"
+        data-at-top={atTop || undefined}
+      >
+        <nav className={styles.railNav} aria-label="Primary">
+          <a
+            href="#top"
+            className={styles.railWordmark}
+            aria-label={`${profile.name}, home`}
+          >
+            <LogoMark />
+          </a>
+
+          <div className={styles.railPill}>
+            {sections.slice(1).map(({ id, label }) => (
+              <a
+                key={id}
+                href={`#${id}`}
+                className={styles.railLink}
+                aria-current={id === active ? "location" : undefined}
+              >
+                {label.toLowerCase()}
+              </a>
+            ))}
+          </div>
+
+          <div className={styles.railActions}>
+            <a href="#work" className={styles.mobileQuickLink}>
+              projects
+            </a>
+
+            <button
+              className={styles.mobileMenuButton}
+              type="button"
+              popoverTarget={panelId}
+              aria-label={`Open navigation menu, current section ${current}`}
+            >
+              menu
+            </button>
+
+            <CommandPaletteTrigger compact className={styles.railCommand} />
+
+            <ResumeTrigger
+              className={styles.railResume}
+              aria-label="Open résumé"
+            >
+              résumé
+            </ResumeTrigger>
+          </div>
+
+          <div
+            id={panelId}
+            ref={panel}
+            popover="auto"
+            className={styles.railMenuPanel}
+          >
+            {sections.map(({ id, label }) => (
+              <a
+                key={id}
+                href={`#${id}`}
+                aria-current={id === active ? "location" : undefined}
+                onClick={closeIndex}
+              >
+                {label.toLowerCase()}
+              </a>
+            ))}
+          </div>
+        </nav>
+      </header>
+    );
+  }
+
   const masthead = treatment === "masthead";
   return (
     <header

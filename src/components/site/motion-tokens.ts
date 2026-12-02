@@ -25,6 +25,7 @@ export const CURSOR_TURN_SPRING = {
   mass: 1,
 } as const;
 export const CURSOR_PRESS_SCALE = 0.9; // mirrors --press-scale
+export const CURSOR_HOVER_SCALE = 1.14;
 export const CURSOR_TURN_MIN_SPEED = 4; // px moved before the arrow re-aims
 
 // Smooth scroll (components/site/smooth-scroll.tsx): the page eases toward the

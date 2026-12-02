@@ -1,13 +1,14 @@
 :root {
-  /* Localized ink keeps the hero copy legible over the landscape. */
-  --scenery-ink-dark: rgba(16, 18, 24, 0.8);
-  --scenery-ink-mid: rgba(16, 18, 24, 0.7);
-  --scenery-ink-soft: rgba(16, 18, 24, 0.44);
-  --scenery-popover-width: 24rem;
-  --scenery-reading-tint: rgb(16 18 24 / 67%);
-  --scenery-twilight-relief: 0.35;
-  --scenery-control: rgba(16, 18, 24, 0.95);
-  --scenery-control-border: rgba(240, 233, 221, 0.38);
+  /* Localized ink keeps the hero copy legible over the nocturnal landscape. */
+  --scenery-ink-dark: rgb(7 9 15 / 84%);
+  --scenery-ink-mid: rgb(7 9 15 / 62%);
+  --scenery-ink-soft: rgb(7 9 15 / 34%);
+  --scenery-popover-width: 22rem;
+  --scenery-reading-tint: rgb(7 9 15 / 72%);
+  --scenery-twilight-relief: 0.28;
+  --scenery-control: rgb(11 15 24 / 78%);
+  --scenery-control-border: rgb(242 245 250 / 18%);
+  --scenery-blur: 14px;
 }
 
 /* Contain decorative card rotation within the reading area on tablet. */
@@ -21,10 +22,12 @@ main:has(> [data-folio-appearance]) + footer {
 }
 
 :root {
-  --dusk-fallback-sky: #27364c;
-  --dusk-fallback-horizon: #986354;
-  --blue-hour-horizon: #424e67;
-  --blue-hour-sky: #161f33;
-  --dusk-fallback-peak: #66576a;
-  --dusk-fallback-ridge: #27324a;
+  --dusk-fallback-sky: #070b16;
+  --dusk-fallback-horizon: #2d1e26;
+  --blue-hour-horizon: #141c30;
+  --blue-hour-sky: #04070f;
+  --dusk-fallback-peak: #1a2234;
+  --dusk-fallback-ridge: #0d1220;
+  --dusk-fallback-rim: #c97242;
+  --dusk-fallback-contour: rgb(164 190 226 / 22%);
 }

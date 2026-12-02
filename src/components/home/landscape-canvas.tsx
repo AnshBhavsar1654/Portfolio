@@ -8,17 +8,19 @@ export function LandscapeCanvas({
   time = duskTime,
   distance = dusk.distance,
   paused = false,
+  contours = true,
 }: {
   time?: number;
   distance?: number;
   paused?: boolean;
+  contours?: boolean;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const settings = useRef({ time, distance, paused });
+  const settings = useRef({ time, distance, paused, contours });
 
   useEffect(() => {
-    settings.current = { time, distance, paused };
-  }, [time, distance, paused]);
+    settings.current = { time, distance, paused, contours };
+  }, [time, distance, paused, contours]);
 
   useEffect(() => {
     const element = canvas.current;
@@ -74,15 +76,28 @@ export function LandscapeCanvas({
       >
         <path
           className={styles.farRidge}
-          d="M0 338L85 309 151 323 228 278 301 304 369 250 392 263 433 220 472 241 505 212 562 228 611 174 637 190 683 132 708 167 734 156 770 215 802 191 847 225 892 198 960 239V580H0Z"
+          d="M0 326L92 296 178 310 264 274 345 292 430 262 505 278 567 209 588 185 611 203 641 167 657 163 674 174 698 202 732 185 748 176 770 203 796 204 866 232 960 268V580H0Z"
+        />
+        <path
+          className={styles.rimEdge}
+          d="M532 249L567 209 588 185M618 192L641 167 657 163"
+          fill="none"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+        <path
+          className={styles.contourLine}
+          d="M470 360Q570 315 655 340T820 355M495 395Q590 355 680 382T845 395M520 430Q620 398 710 422T870 432"
+          fill="none"
+          strokeWidth="1"
         />
         <path
           className={styles.nearRidge}
-          d="M0 359L83 341 168 363 271 391 339 379 454 405 517 369 591 343 650 335 737 363 811 328 923 343 960 328V580H0Z"
+          d="M0 342L108 386 226 426 368 468 492 496 632 486 764 432 882 362 960 328V580H0Z"
         />
         <path
           className={styles.frontRidge}
-          d="M0 416L112 438 225 483 342 506 422 494 541 521 652 489 737 472 809 435 893 425 960 409V580H0Z"
+          d="M0 404L142 446 296 492 454 530 622 522 778 468 960 392V580H0Z"
         />
       </svg>
     </div>

@@ -1,16 +1,26 @@
-/* Editorial display, comfortable prose and compact data labels. */
+/* Editorial display, precision light-grotesk hero, comfortable prose and compact data labels. */
 
 :root {
+  --text-opening-name: clamp(3.35rem, 5.9vw, 6.25rem);
+  --text-opening-position: clamp(1.5rem, 2.6vw, 2.8rem);
   --text-display-xl: clamp(2.75rem, 7vw, 5.5rem);
   --text-display-l: clamp(2rem, 4.5vw, 3.5rem);
-  /* Opening name only: one line on wide screens, two stacked on phones. */
+  /* Opening name only: preserved for study routes. */
   --text-display-hero: clamp(4.25rem, 7.2vw, 8.75rem);
   --text-display-hero-compact: clamp(3.5rem, 21vw, 6rem);
+  /* Concept 3 Cartography of Light light-grotesk hero display scale. */
+  --text-cartography-hero: clamp(2.5rem, 4.45vw, 4.5rem);
+  --text-cartography-hero-compact: clamp(1.85rem, 8.2vw, 2.45rem);
+  --text-cartography-identity: clamp(0.9375rem, 1.1vw, 1.0625rem);
+  --text-cartography-summary: clamp(0.95rem, 1.08vw, 1.0625rem);
   --text-title-m: 1.375rem;
   --text-body-l: 1.0625rem;
   --text-body-m: 1rem;
+  --text-body-s: 0.875rem;
   --text-caption: 0.75rem;
   --tracking-eyebrow: 0.1em;
+  --tracking-grotesk-display: -0.035em;
+  --leading-grotesk-display: 1.06;
   --leading-display: 1.05;
   --leading-body: 1.65;
 }

@@ -45,11 +45,32 @@ body {
 /* SmoothCursor draws the pointer itself on fine-pointer devices. */
 [data-smooth-cursor],
 [data-smooth-cursor]
-  *:not(:where([popover]:popover-open, [popover]:popover-open *)) {
+  *:not(
+    :where(
+      [popover]:popover-open,
+      [popover]:popover-open *,
+      input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not(
+          [type="submit"]
+        ):not([type="button"]),
+      textarea,
+      [contenteditable="true"]
+    )
+  ) {
   cursor: none !important;
 }
 
-/* Open popovers sit above the custom cursor in the browser's top layer. */
+/* Open popovers and text-entry controls keep native system cursors. */
 [data-smooth-cursor] [popover]:popover-open {
   cursor: auto;
+}
+
+[data-smooth-cursor]
+  :where(
+    input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not(
+        [type="submit"]
+      ):not([type="button"]),
+    textarea,
+    [contenteditable="true"]
+  ) {
+  cursor: text !important;
 }

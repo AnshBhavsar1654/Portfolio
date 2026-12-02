@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowDown } from "@phosphor-icons/react/dist/ssr/ArrowDown";
+import { CircleHalf } from "@phosphor-icons/react/dist/ssr/CircleHalf";
 import { Mountains } from "@phosphor-icons/react/dist/ssr/Mountains";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -10,9 +11,12 @@ import {
   duskTime,
   eveningStops,
   eveningTransition,
+  formatLandscapeTime,
+  landscapePhaseLabel,
 } from "@/lib/landscape/config";
-import { LandscapeControls } from "./landscape-controls";
+import { ElevationRuler } from "./elevation-ruler";
 import { LandscapeCanvas } from "./landscape-canvas";
+import { LandscapeControls } from "./landscape-controls";
 import styles from "./mountain-scenery.module.css";
 
 function scrollBlend(value: number) {
@@ -24,15 +28,21 @@ export function MountainScenery({
   hero,
   children,
   navSlotId = "scenery-nav-slot",
+  heroSlotId = "scenery-hero-slot",
   showScrollCue = true,
+  showElevationRuler = false,
 }: {
   hero: ReactNode;
   children: ReactNode;
   navSlotId?: string;
+  heroSlotId?: string;
   showScrollCue?: boolean;
+  showElevationRuler?: boolean;
 }) {
   const [navSlot, setNavSlot] = useState<HTMLElement | null>(null);
+  const [heroSlot, setHeroSlot] = useState<HTMLElement | null>(null);
   const [paused, setPaused] = useState(false);
+  const [contours, setContours] = useState(true);
   const [time, setTime] = useState(duskTime);
   const [distance, setDistance] = useState(dusk.distance);
   const [editing, setEditing] = useState(false);
@@ -45,16 +55,17 @@ export function MountainScenery({
   const heroRegion = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const frame = requestAnimationFrame(() =>
-      setNavSlot(document.getElementById(navSlotId))
-    );
+    const frame = requestAnimationFrame(() => {
+      setNavSlot(document.getElementById(navSlotId));
+      setHeroSlot(document.getElementById(heroSlotId));
+    });
     return () => cancelAnimationFrame(frame);
-  }, [navSlotId]);
+  }, [navSlotId, heroSlotId]);
 
   useEffect(() => {
     const stage = scene.current;
-    const hero = heroRegion.current;
-    if (!stage || !hero) return;
+    const heroEl = heroRegion.current;
+    if (!stage || !heroEl) return;
     let frame: number | undefined;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const viewport = window.visualViewport;
@@ -71,7 +82,7 @@ export function MountainScenery({
       setSectionTime(active?.time ?? duskTime);
       setReduced(motion.matches);
       const progress = scrollBlend(
-        hero.getBoundingClientRect().bottom / height
+        heroEl.getBoundingClientRect().bottom / height
       );
       const wash = motion.matches ? Number(progress >= 0.5) : progress;
       stage.style.setProperty("--scenery-wash", String(wash));
@@ -80,8 +91,6 @@ export function MountainScenery({
     const schedule = () => {
       frame ??= requestAnimationFrame(update);
     };
-    // Hydration can change the heights above an incoming fragment. Align it
-    // again on layout changes until the visitor takes over navigation.
     const fragment = location.hash;
     let anchor = document.getElementById(fragment.slice(1));
     const release = () => {
@@ -105,7 +114,7 @@ export function MountainScenery({
       schedule();
     };
     const observer = new ResizeObserver(realign);
-    observer.observe(hero);
+    observer.observe(heroEl);
     for (const { element } of stops) observer.observe(element);
     realign();
     window.addEventListener("scroll", schedule, { passive: true });
@@ -151,8 +160,6 @@ export function MountainScenery({
   }, [sectionTime, reduced, paused, editing]);
 
   useEffect(() => {
-    // Open the view as the sky darkens. Noon and dawn in the playground
-    // still need the full reading veil.
     const fromNoon = Math.min(time, cycleMinutes - time);
     const twilight = Math.max(
       0,
@@ -165,13 +172,24 @@ export function MountainScenery({
     scene.current?.style.setProperty("--twilight", String(twilight));
   }, [time]);
 
+  const phaseLabel = landscapePhaseLabel(time);
+  const formattedTime = formatLandscapeTime(time);
+
   return (
     <>
       <div ref={scene} className={styles.stage} aria-hidden="true">
-        <LandscapeCanvas time={time} distance={distance} paused={paused} />
+        <LandscapeCanvas
+          time={time}
+          distance={distance}
+          paused={paused}
+          contours={contours}
+        />
         <div className={styles.scrim} />
         <div className={styles.wash} />
       </div>
+
+      {showElevationRuler ? <ElevationRuler /> : null}
+
       <div ref={heroRegion} className={showScrollCue ? styles.hero : undefined}>
         {hero}
         {showScrollCue && (
@@ -183,55 +201,106 @@ export function MountainScenery({
           </div>
         )}
       </div>
+
+      {/* Desktop bottom-right floating atmosphere pill */}
+      {!navSlot ? (
+        <button
+          type="button"
+          popoverTarget={panelId}
+          className={styles.atmosphereCorner}
+          aria-label={`Landscape atmosphere: ${phaseLabel}, ${formattedTime}. Open controls`}
+        >
+          <CircleHalf aria-hidden="true" weight="fill" />
+          <span>{phaseLabel}</span>
+          <span className={styles.atmosphereDot} aria-hidden="true">
+            ·
+          </span>
+          <span className={styles.atmosphereClock}>{formattedTime}</span>
+        </button>
+      ) : null}
+
+      {/* Mobile inline atmosphere pill next to the primary hero CTA */}
+      {heroSlot &&
+        createPortal(
+          <button
+            type="button"
+            popoverTarget={panelId}
+            className={styles.atmosphereInline}
+            aria-label={`Landscape atmosphere: ${phaseLabel}, ${formattedTime}. Open controls`}
+          >
+            <CircleHalf aria-hidden="true" weight="fill" />
+            <span>{phaseLabel}</span>
+          </button>,
+          heroSlot
+        )}
+
+      {/* Legacy nav slot support for /dev/hero-lab */}
       {navSlot &&
         createPortal(
-          <>
-            <button
-              type="button"
-              popoverTarget={panelId}
-              className={styles.sceneryIcon}
-              aria-label="Open landscape playground"
-              title="Open landscape playground"
-            >
-              <Mountains aria-hidden />
-            </button>
-            <div
-              id={panelId}
-              popover="auto"
-              onToggle={(event) => {
-                const open = event.newState === "open";
-                setEditing(open);
-                if (!open && !paused) {
-                  initialized.current = false;
-                  setDistance(dusk.distance);
-                }
-              }}
-              className={styles.sceneryPopover}
-              role="region"
-              aria-label="Landscape settings"
-              data-lenis-prevent
-            >
-              <LandscapeControls
-                time={time}
-                setTime={(value) => {
-                  currentTime.current = value;
-                  setTime(value);
-                }}
-                distance={distance}
-                setDistance={setDistance}
-              />
-              <button
-                type="button"
-                className={styles.motionToggle}
-                aria-pressed={paused}
-                onClick={() => setPaused((value) => !value)}
-              >
-                Pause scenery motion
-              </button>
-            </div>
-          </>,
+          <button
+            type="button"
+            popoverTarget={panelId}
+            className={styles.sceneryIcon}
+            aria-label="Open landscape playground"
+            title="Open landscape playground"
+          >
+            <Mountains aria-hidden />
+          </button>,
           navSlot
         )}
+
+      {/* Single shared popover for landscape time, camera, contours, and motion */}
+      <div
+        id={panelId}
+        popover="auto"
+        onToggle={(event) => {
+          const open = event.newState === "open";
+          setEditing(open);
+          if (!open && !paused) {
+            initialized.current = false;
+            setDistance(dusk.distance);
+          }
+        }}
+        className={styles.sceneryPopover}
+        role="region"
+        aria-label="Landscape atmosphere controls"
+        data-lenis-prevent
+      >
+        <div className={styles.popoverHeader}>
+          <span className={styles.popoverTitle}>Atmosphere</span>
+          <span className={styles.popoverReadout}>
+            {phaseLabel} · {formattedTime}
+          </span>
+        </div>
+        <LandscapeControls
+          time={time}
+          setTime={(value) => {
+            currentTime.current = value;
+            setTime(value);
+          }}
+          distance={distance}
+          setDistance={setDistance}
+        />
+        <div className={styles.popoverToggles}>
+          <button
+            type="button"
+            className={styles.motionToggle}
+            aria-pressed={contours}
+            onClick={() => setContours((value) => !value)}
+          >
+            Elevation contours
+          </button>
+          <button
+            type="button"
+            className={styles.motionToggle}
+            aria-pressed={paused}
+            onClick={() => setPaused((value) => !value)}
+          >
+            {paused ? "Resume motion" : "Pause motion"}
+          </button>
+        </div>
+      </div>
+
       <div data-folio-appearance="dark">{children}</div>
     </>
   );

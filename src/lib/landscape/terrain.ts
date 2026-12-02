@@ -1,10 +1,14 @@
 import { BufferAttribute, PlaneGeometry, Vector3 } from "three";
-import { lakeLevel, type LandscapeConfig } from "./config";
+import type { LandscapeConfig } from "./config";
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const saturate = (n: number) => Math.max(0, Math.min(1, n));
+const smoothstep = (e0: number, e1: number, x: number) => {
+  const t = saturate((x - e0) / (e1 - e0));
+  return t * t * (3 - 2 * t);
+};
 
-function noise(x: number, z: number, seed: number) {
+function valueNoise(x: number, z: number, seed: number) {
   const i = Math.floor(x);
   const j = Math.floor(z);
   const hash = (a: number, b: number) => {
@@ -15,12 +19,59 @@ function noise(x: number, z: number, seed: number) {
     h = Math.imul(h ^ (h >>> 13), 1274126177);
     return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
   };
-  const fade = (t: number) => t * t * (3 - 2 * t);
+  const fx = x - i;
+  const fz = z - j;
+  const ux = fx * fx * fx * (fx * (fx * 6 - 15) + 10);
+  const uz = fz * fz * fz * (fz * (fz * 6 - 15) + 10);
   return mix(
-    mix(hash(i, j), hash(i + 1, j), fade(x - i)),
-    mix(hash(i, j + 1), hash(i + 1, j + 1), fade(x - i)),
-    fade(z - j)
+    mix(hash(i, j), hash(i + 1, j), ux),
+    mix(hash(i, j + 1), hash(i + 1, j + 1), ux),
+    uz
   );
+}
+
+// Sharp ridged multifractal: builds knife-edge alpine arêtes, concave couloirs,
+// and rugged Dolomite-like granite crags.
+function ridgedFbm(
+  x: number,
+  z: number,
+  seed: number,
+  octaves: number
+): number {
+  let sum = 0;
+  let amp = 0.54;
+  let weight = 1;
+  let px = x;
+  let pz = z;
+  for (let o = 0; o < octaves; o++) {
+    const n = valueNoise(px, pz, seed + o * 19);
+    let r = 1 - Math.abs(n * 2 - 1);
+    r = r * r * weight;
+    weight = saturate(r * 1.9);
+    sum += r * amp;
+    const nx = px * 1.66 - pz * 1.24 + 13.7;
+    const nz = px * 1.24 + pz * 1.66 - 9.3;
+    px = nx;
+    pz = nz;
+    amp *= 0.49;
+  }
+  return sum;
+}
+
+function fbm(x: number, z: number, seed: number, octaves: number): number {
+  let sum = 0;
+  let amp = 0.5;
+  let px = x;
+  let pz = z;
+  for (let o = 0; o < octaves; o++) {
+    sum += valueNoise(px, pz, seed + o * 31) * amp;
+    const nx = px * 1.62 + pz * 1.18 + 7.1;
+    const nz = -px * 1.18 + pz * 1.62 + 11.4;
+    px = nx;
+    pz = nz;
+    amp *= 0.5;
+  }
+  return sum;
 }
 
 export function sunDirection(config: LandscapeConfig) {
@@ -30,153 +81,280 @@ export function sunDirection(config: LandscapeConfig) {
     Math.sin(azimuth) * Math.cos(elevation),
     Math.sin(elevation),
     Math.cos(azimuth) * Math.cos(elevation)
-  );
+  ).normalize();
 }
 
-// Heights along the watershed and its major tributaries. Each segment
-// falls away at a different rate on its windward and leeward sides.
 type Crest = readonly [number, number, number];
-const watershed: Crest[] = [
-  [-28, -26, 0.19],
-  [-20, -22, 0.34],
-  [-16, -22, 0.29],
-  [-13, -19, 0.49],
-  [-11, -18, 0.53],
-  [-8.6, -15, 0.68],
-  [-7.9, -15, 0.61],
-  [-6.8, -15.8, 0.65],
-  [-5, -14.7, 0.57],
-  [-3.7, -15, 0.65],
-  [-2.3, -13, 0.7],
-  [-1.2, -10.7, 0.83],
-  [-0.55, -10.2, 0.79],
-  [0, -9.4, 1],
-  [0.6, -9.7, 0.91],
-  [1.5, -10.4, 0.69],
-  [3, -11.5, 0.59],
-  [4.8, -13, 0.7],
-  [6.7, -13.9, 0.56],
-  [8.4, -15.6, 0.58],
-  [10, -17, 0.47],
-  [14, -18, 0.43],
-  [19, -20, 0.35],
-  [28, -25, 0.19],
+
+// A broken crest with a western shoulder and a recessed eastern summit.
+const mainSpine: Crest[] = [
+  [-24, -25.0, 0.18],
+  [-16.5, -22.5, 0.25],
+  [-10.0, -20.0, 0.34],
+  [-5.2, -18.2, 0.44],
+  [-1.2, -18.4, 0.64],
+  [1.8, -18.8, 0.82],
+  [4.0, -16.8, 0.76],
+  [6.0, -15.8, 0.86],
+  [8.2, -16.4, 0.84],
+  [10.5, -18.4, 0.68],
+  [14.1, -20.8, 0.82],
+  [16.8, -20.2, 0.6],
+  [23.0, -22.5, 0.33],
+  [33.0, -26.0, 0.19],
 ];
+
+// Sweeping curved glacial spurs radiating from the summit horn—carving deep
+// concave bowls between them so topographic contour lines bend organically.
 const spurs: Crest[][] = [
-  [watershed[13], [-1.65, -6.3, 0.74], [-3.45, -3.6, 0.54], [-5.8, 1, 0.19]],
-  [watershed[14], [2.8, -6.3, 0.53], [3.8, -4, 0.32], [5.9, 0.3, 0.14]],
-  [watershed[10], [-4.6, -9.3, 0.51], [-5.7, -6.1, 0.43], [-8.1, -3.9, 0.19]],
-  [watershed[5], [-9.4, -12.4, 0.56], [-11.3, -8.2, 0.42], [-14.2, -6.2, 0.21]],
-  [watershed[17], [5.8, -9.8, 0.55], [7.2, -6.9, 0.35], [10.2, -4, 0.13]],
+  // Dominant front-left knife arête (catches razor-thin molten rim alpenglow)
+  [
+    mainSpine[7],
+    [4.4, -10.6, 0.68],
+    [1.8, -6.8, 0.44],
+    [-1.4, -2.8, 0.22],
+    [-5.0, 1.2, 0.08],
+  ],
+  // Sweeping front-right glacial ridge dropping into the right basin
+  [
+    mainSpine[8],
+    [8.2, -10.2, 0.62],
+    [11.4, -6.0, 0.41],
+    [15.2, -1.8, 0.22],
+    [19.5, 2.0, 0.11],
+  ],
+  // Central-right curved spur forming a nested amphitheater bowl for contours
+  [mainSpine[8], [7.2, -11.4, 0.54], [5.6, -7.8, 0.34], [3.8, -4.0, 0.17]],
+  // Western shoulder buttress
+  [mainSpine[4], [-2.6, -12.4, 0.42], [-5.4, -8.4, 0.26], [-9.2, -4.2, 0.12]],
+  // Eastern secondary peak spur
+  [mainSpine[10], [14.8, -13.4, 0.49], [17.6, -8.6, 0.3], [21.2, -4.2, 0.15]],
 ];
-const ridgeSegments = [watershed, ...spurs].flatMap((crest, index) =>
-  crest.slice(1).map((end, i) => ({ start: crest[i], end, spine: index === 0 }))
+
+const ridgeSegments = [mainSpine, ...spurs].flatMap((crest, idx) =>
+  crest.slice(1).map((end, i) => ({
+    start: crest[i],
+    end,
+    isSpine: idx === 0,
+  }))
 );
 
-function terrainHeight(x: number, z: number, c: LandscapeConfig) {
-  const n = (a: number, b: number) => noise(a, b, c.seed);
-  const wx = x + (n(x * 0.28, z * 0.24) - 0.5) * c.warp * 2.7;
-  const wz = z + (n(x * 0.25 + 31, z * 0.24) - 0.5) * c.warp * 2.1;
-  const rx = (wx - c.summit) / c.width;
-  let main = 0;
+// Low distant mountain range silhouetted cleanly against the tight ember horizon.
+const farSpine: Crest[] = [
+  [-52, -46, 0.28],
+  [-40, -43, 0.4],
+  [-30, -41, 0.34],
+  [-21, -38, 0.56],
+  [-13, -41, 0.46],
+  [-6.5, -39, 0.32],
+  [0.5, -41, 0.38],
+  [9.5, -42, 0.42],
+  [22.0, -44, 0.39],
+  [36.0, -45, 0.35],
+  [52.0, -48, 0.26],
+];
+
+const farSegments = farSpine
+  .slice(1)
+  .map((end, i) => ({ start: farSpine[i], end }));
+
+type TerrainSample = {
+  height: number;
+  heroMask: number;
+  foregroundMask: number;
+};
+
+function sampleTerrain(
+  x: number,
+  z: number,
+  c: LandscapeConfig
+): TerrainSample {
+  const s = c.seed;
+  // Multi-scale domain warping gives every ridge organic geological fracture.
+  const warpX =
+    (fbm(x * 0.08, z * 0.08, s + 3, 3) - 0.5) * 4.6 * c.warp +
+    (fbm(x * 0.24, z * 0.24, s + 17, 2) - 0.5) * 1.2 * c.warp;
+  const warpZ =
+    (fbm(x * 0.08 + 21, z * 0.08 - 14, s + 7, 3) - 0.5) * 4.0 * c.warp +
+    (fbm(x * 0.24 - 9, z * 0.24 + 13, s + 29, 2) - 0.5) * 1.1 * c.warp;
+  const wx = x + warpX;
+  const wz = z + warpZ;
+
+  // 1. Hero Massif with sharp concave glacial faces.
+  let hero = 0;
+  const rx = (wx - (c.summit - 6.0)) / c.width;
   for (const {
     start: [ax, az, ah],
     end: [bx, bz, bh],
-    spine,
+    isSpine,
   } of ridgeSegments) {
-    const dx = bx - ax,
-      dz = bz - az;
-    const t = saturate(((rx - ax) * dx + (wz - az) * dz) / (dx * dx + dz * dz));
-    const vx = rx - mix(ax, bx, t),
-      vz = wz - mix(az, bz, t);
+    const dx = bx - ax;
+    const dz = bz - az;
+    const lenSq = dx * dx + dz * dz;
+    const t = saturate(((rx - ax) * dx + (wz - az) * dz) / lenSq);
+    const vx = rx - mix(ax, bx, t);
+    const vz = wz - mix(az, bz, t);
     const side = vx * dz - vz * dx;
-    const falloff = side < 0 ? (spine ? 1.06 : 1.24) : spine ? 1.28 : 1.55;
-    const distance = Math.hypot(vx, vz);
-    const relief = c.height * mix(ah, bh, t);
-    main = Math.max(main, relief - Math.pow(distance, 0.89) * falloff);
+    const spread = side < 0 ? (isSpine ? 0.165 : 0.21) : isSpine ? 0.19 : 0.24;
+    const dist = Math.hypot(vx, vz);
+    const peak = c.height * mix(ah, bh, t);
+    const profile =
+      peak *
+      (0.76 * Math.exp(-dist * spread) + 0.24 / (1 + dist * spread * 1.55));
+    if (profile > hero) hero = profile;
   }
-  const spine = 0.68 * Math.exp(-((wz + 13) ** 2) / 63);
-  const distanceFromValley = Math.abs(wx - (1.8 + Math.sin(z * 0.22) * 2.1));
-  const valley = 1 - Math.exp(-(distanceFromValley ** 2) / (12 * c.valley));
-  const foothills =
-    (0.72 + n(wx * 0.19, wz * 0.26) * 1.45 + n(wx * 0.54, wz * 0.57) * 0.51) *
-    valley *
-    (0.62 + 0.38 * Math.sin(wz * 0.72 + wx * 0.18));
-  const gullies = Math.abs(n(wx * 1.18 + wz * 0.47, wz * 0.52) * 2 - 1);
-  const ribs = 1 - Math.abs(n(wx * 1.93 - wz * 0.79, wz * 0.84) * 2 - 1);
-  const eroded =
-    (-(gullies ** 2) * 0.77 + ribs ** 3 * 0.32) *
-    c.erosion *
-    saturate(main / 2.1);
-  const rough =
-    (n(wx * 1.8, wz * 2.1) - 0.5) * 0.53 + (n(wx * 4, wz * 4.25) - 0.5) * 0.19;
-  const alpine = -0.85 + spine + main + foothills + eroded + rough * c.detail;
 
-  // Cut a broad lake into the near valley. Seeded shelves and headlands
-  // leave an irregular shoreline where the heightfield meets the water.
-  const coast = -1.8 + 0.8 * Math.sin(x * 0.39) + n(x * 0.52, 7) * 1.3;
-  const shore = (coast - z) * 0.24;
-  const islands = n(x * 0.37, z * 0.88) * 0.25;
-  const basin = lakeLevel + Math.max(-0.65, shore) + islands - 0.12;
-  const shoreSpan = saturate((z - coast + 2.8) / 4.1);
-  const lakeBed = mix(
-    alpine,
-    basin,
-    shoreSpan * shoreSpan * (3 - 2 * shoreSpan)
+  // Sculpted glacial amphitheater hollows & diagonal rock flutes.
+  const crags = ridgedFbm(wx * 0.19, wz * 0.19, s + 41, 4);
+  const flutes = ridgedFbm(
+    wx * 0.46 + wz * 0.22,
+    wz * 0.38 - wx * 0.18,
+    s + 83,
+    4
   );
-  const rightBank =
-    2.35 *
-    Math.exp(-((x - 13.2 + 0.36 * (z + 0.8)) ** 2) / 8 - (z + 2.3) ** 2 / 26);
-  const leftBank =
-    0.96 * Math.exp(-((x + 11.8 - 0.22 * z) ** 2) / 12 - (z + 2.1) ** 2 / 16);
-  return lakeBed + rightBank + leftBank;
+  const fineRock = (ridgedFbm(wx * 1.05, wz * 1.05, s + 113, 3) - 0.45) * 0.55;
+  const heroRelief =
+    hero +
+    (crags - 0.44) * 1.85 * c.erosion * smoothstep(1.2, 8.2, hero) +
+    (flutes - 0.5) * 0.88 * c.detail * smoothstep(2.0, 9.5, hero) +
+    fineRock * c.detail * smoothstep(1.0, 6.0, hero);
+
+  // 2. Distant receding silhouettes across the smoldering left-center horizon.
+  let distant = 0;
+  for (const {
+    start: [ax, az, ah],
+    end: [bx, bz, bh],
+  } of farSegments) {
+    const dx = bx - ax;
+    const dz = bz - az;
+    const t = saturate(((wx - ax) * dx + (wz - az) * dz) / (dx * dx + dz * dz));
+    const dist = Math.hypot(wx - mix(ax, bx, t), wz - mix(az, bz, t));
+    const h = c.height * 0.88 * mix(ah, bh, t) * Math.exp(-dist * 0.13);
+    if (h > distant) distant = h;
+  }
+  const distantDetail =
+    (ridgedFbm(wx * 0.14, wz * 0.14, s + 151, 3) - 0.38) *
+    1.25 *
+    smoothstep(1.0, 4.8, distant);
+  const farHeight = distant + distantDetail;
+
+  // 3. Smooth velvety obsidian foreground ridges framing lower-left & lower-right.
+  const fgNoise = (ridgedFbm(x * 0.095, z * 0.095, s + 211, 3) - 0.45) * 1.18;
+  const leftSlope =
+    4.25 *
+    Math.exp(-((wx + 17.5 - 0.68 * (z - 5)) ** 2) / 170) *
+    Math.exp(-((wz - 5.4) ** 2) / 48);
+  const leftShoulder =
+    2.8 *
+    Math.exp(-((x + 7.2 + 0.32 * (z - 9.5)) ** 2) / 115) *
+    Math.exp(-((z - 10.2) ** 2) / 48);
+  const rightSlope =
+    4.4 *
+    Math.exp(-((wx - 21.5 + 0.4 * (z - 4)) ** 2) / 140) *
+    Math.exp(-((z - 6.2) ** 2) / 52);
+  const frontSill =
+    1.65 *
+    smoothstep(3.8, 13.8, z) *
+    (0.72 + 0.28 * Math.cos((x - 5.2) * 0.14));
+  const foreground =
+    Math.max(leftSlope, leftShoulder, rightSlope, frontSill) +
+    fgNoise *
+      smoothstep(0.6, 4.2, Math.max(leftSlope, leftShoulder, rightSlope));
+
+  const baseFloor = 0.2 + fbm(wx * 0.075, wz * 0.075, s + 5, 2) * 0.55;
+  const backAndHero = Math.max(heroRelief, farHeight, baseFloor);
+  const height = Math.max(backAndHero, foreground);
+
+  const heroMask =
+    smoothstep(1.6, 4.4, hero) *
+    (1 - smoothstep(0.0, 2.0, foreground - heroRelief + 0.7)) *
+    (1 - smoothstep(-24, -34, z));
+  const foregroundMask =
+    smoothstep(0.15, 2.4, foreground - backAndHero + 1.0) *
+    smoothstep(-2.5, 5.2, z);
+
+  return { height, heroMask, foregroundMask };
 }
 
 export function makeTerrain(config: LandscapeConfig, compact: boolean) {
-  const width = 70,
-    depth = 61,
-    centerZ = -12;
-  const columns = Math.round((compact ? 295 : 415) * config.quality);
-  const rows = Math.round((compact ? 235 : 320) * config.quality);
+  const width = 112;
+  const depth = 94;
+  const centerZ = -19;
+  const columns = Math.round((compact ? 300 : 460) * config.quality);
+  const rows = Math.round((compact ? 240 : 360) * config.quality);
+
   const mesh = new PlaneGeometry(width, depth, columns, rows);
   mesh.rotateX(-Math.PI / 2);
   mesh.translate(0, 0, centerZ);
-  const positions = mesh.attributes.position;
-  const heights = new Float32Array(positions.count);
-  for (let i = 0; i < positions.count; i++) {
-    const height = terrainHeight(positions.getX(i), positions.getZ(i), config);
-    positions.setY(i, height);
-    heights[i] = height;
-  }
-  mesh.computeVertexNormals();
 
-  const sunlight = sunDirection(config);
-  const shadows = heights.map((height, i) => {
+  const positions = mesh.attributes.position;
+  const count = positions.count;
+  const heights = new Float32Array(count);
+  const layerMasks = new Float32Array(count * 2);
+
+  for (let i = 0; i < count; i++) {
     const x = positions.getX(i);
     const z = positions.getZ(i);
+    const sample = sampleTerrain(x, z, config);
+    positions.setY(i, sample.height);
+    heights[i] = sample.height;
+    layerMasks[i * 2] = sample.heroMask;
+    layerMasks[i * 2 + 1] = sample.foregroundMask;
+  }
+
+  mesh.computeVertexNormals();
+
+  // Compute local ridge curvature (convex knife-edges vs concave valleys/crevices).
+  const stride = columns + 1;
+  const curvature = new Float32Array(count);
+  for (let r = 0; r <= rows; r++) {
+    for (let col = 0; col <= columns; col++) {
+      const i = r * stride + col;
+      const h = heights[i];
+      const hL = heights[r * stride + Math.max(0, col - 1)];
+      const hR = heights[r * stride + Math.min(columns, col + 1)];
+      const hU = heights[Math.max(0, r - 1) * stride + col];
+      const hD = heights[Math.min(rows, r + 1) * stride + col];
+      const laplacian = h - 0.25 * (hL + hR + hU + hD);
+      curvature[i] = saturate(0.5 + laplacian * 3.4);
+    }
+  }
+
+  // Raymarched horizon occlusion along the hero last-light sunset direction.
+  const sunlight = sunDirection(config);
+  const shadows = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    const x = positions.getX(i);
+    const z = positions.getZ(i);
+    const height = heights[i];
     let occlusion = 0;
-    for (let step = 0.36; step < 26; step *= 1.32) {
+    for (let step = 0.42; step < 40; step *= 1.26) {
       const col = ((x + step * sunlight.x + width / 2) / width) * columns;
       const row =
         ((z + step * sunlight.z - centerZ + depth / 2) / depth) * rows;
       if (col < 0 || col >= columns || row < 0 || row >= rows) break;
-      const a = Math.floor(col),
-        b = Math.floor(row),
-        at = b * (columns + 1) + a;
-      const below = mix(
+      const a = Math.floor(col);
+      const b = Math.floor(row);
+      const at = b * stride + a;
+      const sampleH = mix(
         mix(heights[at], heights[at + 1], col - a),
-        mix(heights[at + columns + 1], heights[at + columns + 2], col - a),
+        mix(heights[at + stride], heights[at + stride + 1], col - a),
         row - b
       );
       occlusion = Math.max(
         occlusion,
         saturate(
-          (below - height - step * sunlight.y - 0.045) / (0.11 + step * 0.033)
+          (sampleH - height - step * sunlight.y - 0.04) / (0.12 + step * 0.032)
         )
       );
+      if (occlusion >= 0.99) break;
     }
-    return 1 - occlusion;
-  });
+    shadows[i] = 1 - occlusion;
+  }
+
   mesh.setAttribute("sunVisibility", new BufferAttribute(shadows, 1));
+  mesh.setAttribute("ridgeCurvature", new BufferAttribute(curvature, 1));
+  mesh.setAttribute("layerMask", new BufferAttribute(layerMasks, 2));
+
   return mesh;
 }
