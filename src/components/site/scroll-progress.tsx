@@ -16,6 +16,7 @@ export function ScrollProgress() {
   return (
     <motion.div
       aria-hidden
+      data-site-scroll-progress
       style={{ scaleX }}
       className="bg-accent fixed inset-x-0 top-0 z-50 h-0.5 origin-left"
     />

@@ -90,7 +90,7 @@
 
 .wash {
   opacity: calc(
-    var(--scenery-wash, 0) *
+    var(--scenery-wash, 0) * var(--scenery-wash-strength, 1) *
       (1 - var(--twilight, 0) * var(--scenery-twilight-relief))
   );
   background: var(--scenery-reading-tint);

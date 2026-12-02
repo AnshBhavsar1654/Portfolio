@@ -1,76 +1,70 @@
-import { ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
-import Link from "next/link";
-import { About } from "@/components/home/about";
-import { ContactBlock } from "@/components/home/contact-block";
-import { ExperienceList } from "@/components/home/experience-list";
-import { QuoteBlock } from "@/components/home/quote-block";
-import { Skills } from "@/components/home/skills";
-import { WorkList } from "@/components/home/work-list";
-import { BackdropSection } from "@/components/site/backdrop-section";
+import type { ReactNode } from "react";
+import { About } from "./about";
 import { BackdropStage } from "@/components/site/backdrop-stage";
-import { SectionHeading } from "@/components/site/section";
-import { profile } from "@/content/profile";
+import { ContactBlock } from "./contact-block";
+import { QuoteInterlude, TechnicalToolkit } from "./editorial-sections";
+import editorial from "./editorial-sections.module.css";
+import styles from "./home-sections.module.css";
+import { JourneyOverview } from "./journey";
+import { SelectedWork } from "./selected-work";
+
+function Chapter({
+  id,
+  title,
+  className,
+  children,
+}: {
+  id: string;
+  title?: string;
+  className: string;
+  children: ReactNode;
+}) {
+  const label = title ? `${id}-heading` : undefined;
+  return (
+    <section
+      id={id}
+      className={`${styles.chapter} ${className}`}
+      aria-labelledby={label}
+    >
+      <div className={styles.frame}>
+        {title && (
+          <h2 id={label} className={styles.heading}>
+            {title}
+          </h2>
+        )}
+        {children}
+      </div>
+    </section>
+  );
+}
 
 export function HomeSections() {
   return (
     <>
       <BackdropStage />
-
-      <BackdropSection id="about">
+      <Chapter id="about" className={styles.about}>
         <About />
-      </BackdropSection>
-
-      <BackdropSection id="journey">
+      </Chapter>
+      <Chapter id="journey" title="Journey" className={styles.journey}>
         <span id="experience" />
-        <SectionHeading label="Journey" title="Where I have" accent="grown." />
-        <div className="mt-12">
-          <ExperienceList />
-        </div>
-      </BackdropSection>
-
-      <BackdropSection id="work">
-        <SectionHeading label="Projects" title="What I have" accent="built." />
-        <div className="mt-12">
-          <WorkList limit={3} />
-          <div className="mt-8 flex justify-end">
-            <Link
-              href="/work"
-              className="link-sweep text-accent hover:text-accent-hover group inline-flex items-center gap-2 py-2 text-sm font-medium"
-            >
-              All projects
-              <ArrowRight
-                aria-hidden
-                size={16}
-                weight="bold"
-                className="transition-transform duration-(--dur-base) ease-(--ease-base) group-hover:translate-x-1"
-              />
-            </Link>
-          </div>
-        </div>
-      </BackdropSection>
-
-      <BackdropSection id="skills">
-        <SectionHeading label="Skills" title="Tools I" accent="reach for." />
-        <div className="mt-12">
-          <Skills />
-        </div>
-      </BackdropSection>
-
-      <BackdropSection id="quote" print>
-        <QuoteBlock />
-      </BackdropSection>
-
-      <BackdropSection id="contact">
-        <SectionHeading
-          label="Contact"
-          title="Have a project?"
-          accent="Or a role?"
-          body={profile.contact.availability}
-        />
-        <div className="mt-12">
-          <ContactBlock />
-        </div>
-      </BackdropSection>
+        <JourneyOverview />
+      </Chapter>
+      <Chapter id="work" title="Selected work" className={editorial.work}>
+        <SelectedWork />
+      </Chapter>
+      <Chapter
+        id="skills"
+        title="Technical toolkit"
+        className={editorial.toolkit}
+      >
+        <TechnicalToolkit />
+      </Chapter>
+      <Chapter id="quote" className={editorial.interlude}>
+        <QuoteInterlude />
+      </Chapter>
+      <Chapter id="contact" title="Let’s talk" className={editorial.closing}>
+        <ContactBlock />
+      </Chapter>
     </>
   );
 }

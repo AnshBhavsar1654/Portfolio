@@ -102,6 +102,18 @@
   display: none;
 }
 
+:global([data-home-page]:has([data-reading]))
+  .chapter:has(~ .chapter [aria-current])
+  :is(.majorTick, .minorTick) {
+  background: var(--ruler-active);
+  opacity: 0.58;
+}
+
+:global([data-home-page]:has([data-reading])) .anchor {
+  min-block-size: var(--hit-min);
+  min-inline-size: var(--hit-min);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .anchor:hover {
     color: var(--ruler-active);
@@ -152,5 +164,14 @@
     inline-size: var(--ruler-tick-active-w);
     block-size: var(--rule-w);
     background: var(--ruler-active);
+  }
+
+  :global([data-home-page]:has([data-reading])) .ruler {
+    inset-block-start: calc(var(--nav-h) + var(--space-2));
+  }
+
+  :global([data-home-page]:has([data-reading])) .compactMarker {
+    padding: var(--space-2) var(--space-1) var(--space-1) var(--space-2);
+    background: var(--bg);
   }
 }

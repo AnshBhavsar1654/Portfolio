@@ -1,4 +1,12 @@
-export type Experience = {
+type JourneyOverview = {
+  slug: string;
+  summary: string;
+  image: string;
+};
+
+const serinLogo = "/img/journey/serin.webp";
+
+export type Experience = JourneyOverview & {
   org: string;
   role: string;
   period: string;
@@ -14,6 +22,10 @@ export type Experience = {
 
 export const experience: Experience[] = [
   {
+    slug: "serin-founding-engineer",
+    summary:
+      "I built cost tracking, configurable reminder calls, keyboard-first search, and production monitoring for an AI hiring platform.",
+    image: serinLogo,
     org: "Serin AI",
     role: "Founding Engineer",
     period: "Jul 2026 - Present",
@@ -41,6 +53,10 @@ export const experience: Experience[] = [
     technologies: ["Next.js", "TypeScript", "FastAPI", "PostHog"],
   },
   {
+    slug: "serin-llm-engineering-intern",
+    summary:
+      "I built an LLM evaluation framework for hiring workflows, improved prompt evaluation scores by 35%, and prototyped a voice agent for interview reminders.",
+    image: serinLogo,
     org: "Serin AI",
     role: "LLM Engineering Intern",
     period: "Dec 2025 - Jun 2026",
@@ -66,6 +82,10 @@ export const experience: Experience[] = [
     technologies: ["Python", "FastAPI"],
   },
   {
+    slug: "pravi-technical-intern",
+    summary:
+      "I automated the collection and structuring of Gujarati news and prototyped a retrieval system for questions about government schemes.",
+    image: "/img/journey/pravi.webp",
     org: "Pravi",
     role: "Technical Intern",
     period: "Aug 2025 - Oct 2025",
@@ -86,6 +106,10 @@ export const experience: Experience[] = [
     technologies: ["Python", "Selenium", "LangChain"],
   },
   {
+    slug: "intech-ai-ml-intern",
+    summary:
+      "I built an AI system that matches résumés to job descriptions, benchmarked models for deployment, and automated interview coordination.",
+    image: "/img/journey/intech.webp",
     org: "Intech Creative Services",
     role: "AI/ML Intern",
     period: "May 2025 - Jul 2025",
@@ -107,7 +131,7 @@ export const experience: Experience[] = [
   },
 ];
 
-export type Education = {
+export type Education = JourneyOverview & {
   school: string;
   degree: string;
   period: string;
@@ -121,6 +145,10 @@ export type Education = {
 
 export const education: Education[] = [
   {
+    slug: "nirma-university",
+    summary:
+      "I studied computer science with a minor in Adaptive AI, focusing on algorithms, systems, and applied machine learning.",
+    image: "/img/journey/nirma-campus.jpg",
     school: "Nirma University",
     degree: "B.Tech in Computer Science, Minor in Adaptive AI",
     period: "Sept 2022 - May 2026",
@@ -130,6 +158,10 @@ export const education: Education[] = [
     focus: ["Algorithms", "Systems", "ML / DL", "Hackathons", "Applied AI"],
   },
   {
+    slug: "hillwoods-school",
+    summary:
+      "I studied physics, chemistry, and mathematics alongside leadership roles, extracurricular activities, and inter-school sports.",
+    image: "/img/journey/hillwoods.webp",
     school: "Hillwoods School",
     degree: "Higher Secondary (PCM)",
     period: "2020 - 2022",
@@ -142,3 +174,21 @@ export const education: Education[] = [
     focus: ["Leadership roles", "Extracurriculars", "Inter-school sport"],
   },
 ];
+
+export const journey = [
+  ...experience.map((entry) => ({
+    ...entry,
+    kind: "work" as const,
+    title: entry.role,
+    institution: entry.org,
+  })),
+  ...education.map((entry, index) => ({
+    ...entry,
+    kind: "education" as const,
+    title: entry.degree,
+    institution: entry.school,
+    educationStart: index === 0,
+  })),
+].sort((a, b) => b.startDate.localeCompare(a.startDate));
+
+export type JourneyEntry = (typeof journey)[number];

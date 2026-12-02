@@ -1,0 +1,108 @@
+.homepage[data-opening] {
+  --scenery-wash-strength: 0.32;
+  --scenery-reading-scrim-strength: calc(var(--scenery-wash, 0) * 0.5);
+  --home-gutter: clamp(var(--space-5), 7vw, var(--space-10));
+  --home-reading-ink: color-mix(in srgb, var(--bg) 96%, transparent);
+}
+
+body:has(.homepage [data-reading]) > [data-site-scroll-progress] {
+  visibility: hidden;
+}
+
+main:has(> .homepage) + footer {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--bg) 60%, transparent),
+    var(--bg)
+  );
+}
+
+.chapter {
+  position: relative;
+  isolation: isolate;
+  scroll-margin-block-start: var(--space-8);
+  padding-inline: var(--home-gutter);
+  padding-block: var(--space-9);
+}
+
+.chapter::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: var(--chapter-ink, none);
+}
+
+.frame {
+  max-inline-size: var(--layout-max);
+  margin-inline: auto;
+}
+
+.heading {
+  margin-block-end: var(--space-6);
+  color: var(--text-strong);
+  font-family: var(--font-serif);
+  font-size: var(--text-display-l);
+  font-weight: 450;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.about {
+  --chapter-ink: radial-gradient(
+    ellipse 88% 67% at 0% 46%,
+    var(--home-reading-ink) 34%,
+    transparent 100%
+  );
+  padding-block: clamp(var(--space-8), 13svh, var(--space-10)) var(--space-10);
+}
+
+.about :global(.about-layout) {
+  gap: var(--space-8);
+}
+
+.about :global(.about-layout) > :first-child {
+  max-inline-size: 49ch;
+}
+
+.about :global(.about-layout) h2 {
+  max-inline-size: 23ch;
+  font-size: var(--text-display-l);
+}
+
+.about :global(.about-interests) {
+  inline-size: min(100%, 31rem);
+  justify-self: end;
+}
+
+.journey {
+  --chapter-ink: linear-gradient(
+    90deg,
+    var(--home-reading-ink) 42%,
+    transparent 89%
+  );
+  padding-block-start: var(--space-8);
+}
+
+@media (width < 64rem) {
+  .about :global(.about-interests) {
+    justify-self: start;
+  }
+}
+
+@media (width < 48rem) {
+  .chapter {
+    padding-block: var(--space-8);
+  }
+
+  .about {
+    --chapter-ink: linear-gradient(
+      transparent,
+      var(--home-reading-ink) var(--space-8),
+      var(--home-reading-ink) 84%,
+      transparent
+    );
+  }
+}

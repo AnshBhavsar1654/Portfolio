@@ -121,6 +121,32 @@ function WorkEntry({ e }: { e: Experience }) {
   );
 }
 
+export function ExperienceMarker({
+  kind,
+  startDate,
+}: {
+  kind: "work" | "education";
+  startDate: string;
+}) {
+  return (
+    <>
+      <span className={styles.year} data-experience-year>
+        {startDate.slice(0, 4)}
+      </span>
+      <span className={styles.node}>
+        {kind === "work" ? (
+          <BriefcaseBusiness aria-hidden="true" />
+        ) : (
+          <BookOpen aria-hidden="true" />
+        )}
+        <span className="sr-only">
+          {kind === "work" ? "Work" : "Education"}
+        </span>
+      </span>
+    </>
+  );
+}
+
 export function ExperienceList() {
   const entries = [
     ...experience.map((item) => ({ kind: "work" as const, item })),
@@ -139,19 +165,10 @@ export function ExperienceList() {
           }
           className={styles.entry}
         >
-          <span className={styles.year}>
-            {entry.item.startDate.slice(0, 4)}
-          </span>
-          <span className={styles.node}>
-            {entry.kind === "work" ? (
-              <BriefcaseBusiness aria-hidden="true" />
-            ) : (
-              <BookOpen aria-hidden="true" />
-            )}
-            <span className="sr-only">
-              {entry.kind === "work" ? "Work" : "Education"}
-            </span>
-          </span>
+          <ExperienceMarker
+            kind={entry.kind}
+            startDate={entry.item.startDate}
+          />
           {entry.kind === "work" ? (
             <WorkEntry e={entry.item} />
           ) : (
