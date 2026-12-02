@@ -31,7 +31,9 @@ export function ContactBlock() {
     <>
       <div className={styles.contact}>
         <div>
-          <p>{profile.contact.availability}</p>
+          <p className="text-body leading-(--leading-body)">
+            {profile.contact.availability}
+          </p>
           <CopyEmail />
           <ul className={styles.connectLinks}>
             <li>

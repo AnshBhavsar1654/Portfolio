@@ -10,7 +10,7 @@ import { projects, type Project } from "@/content/projects";
 // links sit above it so each still has its own target.
 
 const resourceLink =
-  "text-muted hover:text-strong relative z-10 inline-flex min-h-(--hit-min) items-center gap-1.5 text-sm whitespace-nowrap underline-offset-4 transition-colors duration-(--dur-fast) hover:underline";
+  "text-body hover:text-strong relative z-10 inline-flex min-h-(--hit-min) items-center gap-1.5 text-sm whitespace-nowrap underline-offset-4 transition-colors duration-(--dur-fast) hover:underline";
 
 function ProjectCard({ p }: { p: Project }) {
   const previewHref = p.demo ?? p.site;
@@ -69,7 +69,7 @@ function ProjectCard({ p }: { p: Project }) {
       </div>
 
       <div className="flex flex-1 flex-col p-5 md:p-6">
-        <h3 className="font-display text-strong text-xl leading-snug font-medium tracking-tight md:text-[length:var(--text-title-m)]">
+        <h3 className="font-display text-strong text-xl leading-(--leading-tight) font-medium tracking-(--tracking-tight) md:text-[length:var(--text-title-m)]">
           <Link
             href={`/work/${p.slug}`}
             className="after:absolute after:inset-0 after:content-['']"
@@ -77,17 +77,17 @@ function ProjectCard({ p }: { p: Project }) {
             {p.title}
           </Link>
         </h3>
-        <p className="text-body mt-2.5 line-clamp-3 text-sm leading-relaxed">
+        <p className="text-body mt-2.5 line-clamp-3 text-sm leading-(--leading-body)">
           {p.summary}
         </p>
-        <p className="text-muted mt-3 font-mono text-[11px]">
+        <p className="text-muted mt-3 font-mono text-[length:var(--text-caption-s)]">
           {p.tags.join(" · ")}
         </p>
 
         <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pt-4">
           <span
             aria-hidden
-            className="text-accent inline-flex min-h-(--hit-min) items-center gap-1.5 text-sm font-semibold underline-offset-4 group-hover/card:underline"
+            className="text-accent group-hover/card:text-accent-hover inline-flex min-h-(--hit-min) items-center gap-1.5 text-sm font-semibold underline-offset-4 group-hover/card:underline"
           >
             View details
             <ArrowRight aria-hidden size={15} />

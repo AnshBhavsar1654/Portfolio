@@ -237,13 +237,13 @@ function ResumeDialog({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8 }}
             transition={{ duration, ease: EASE_BASE }}
-            className="resume-dialog-shell bg-surface border-line flex h-full w-full flex-col overflow-hidden border shadow-(--shadow-lift)"
+            className="resume-dialog-shell bg-surface border-line flex h-full w-full flex-col overflow-hidden border shadow-(--shadow-lift) md:rounded-(--radius-m)"
           >
             <header className="resume-dialog-header border-line flex items-center gap-(--space-2) border-b px-(--space-3) py-(--space-2) sm:gap-(--space-4) sm:px-(--space-5) sm:py-(--space-3)">
               <div className="min-w-0 flex-1">
                 <p
                   id="resume-dialog-title"
-                  className="text-strong truncate font-serif text-lg tracking-tight sm:text-xl"
+                  className="font-display text-strong truncate text-lg font-medium tracking-(--tracking-tight) sm:text-xl"
                 >
                   <span className="hidden sm:inline">{profile.name} — </span>
                   Resume
@@ -255,7 +255,7 @@ function ResumeDialog({
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Open resume in a new tab"
-                  className="text-body hover:bg-surface-2 hover:text-strong focus-visible:outline-accent inline-flex min-h-(--hit-min) items-center justify-center gap-(--space-2) px-(--space-2) text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:px-(--space-3)"
+                  className="text-body hover:bg-surface-2 hover:text-strong focus-visible:outline-accent inline-flex min-h-(--hit-min) items-center justify-center gap-(--space-2) rounded-(--radius-s) px-(--space-2) text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:px-(--space-3)"
                 >
                   <ArrowSquareOut aria-hidden size={16} />
                   <span className="hidden sm:inline">Open PDF</span>
@@ -264,7 +264,7 @@ function ResumeDialog({
                   href={profile.resume}
                   download
                   aria-label="Download resume"
-                  className="bg-strong text-bg focus-visible:outline-accent inline-flex min-h-(--hit-min) items-center justify-center gap-(--space-2) px-(--space-3) text-sm font-semibold transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 sm:px-(--space-5)"
+                  className="bg-accent text-on-accent hover:bg-accent-hover focus-visible:outline-accent inline-flex min-h-(--hit-min) items-center justify-center gap-(--space-2) rounded-(--radius-s) px-(--space-3) text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:px-(--space-5)"
                 >
                   <DownloadSimple aria-hidden size={16} />
                   <span>Download</span>
@@ -274,7 +274,7 @@ function ResumeDialog({
                   type="button"
                   onClick={onClose}
                   aria-label="Close resume"
-                  className="text-strong hover:bg-surface-2 focus-visible:outline-accent flex size-(--hit-min) items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-(--press-scale)"
+                  className="text-strong hover:bg-surface-2 focus-visible:outline-accent flex size-(--hit-min) items-center justify-center rounded-(--radius-s) transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-(--press-scale)"
                 >
                   <X aria-hidden size={18} />
                 </button>

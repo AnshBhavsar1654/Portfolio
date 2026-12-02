@@ -1,27 +1,36 @@
-/* Shared palette roles. Home uses the obsidian nocturnal-alpenglow palette. */
+/* Shared palette roles. Home preserves dark obsidian surfaces with Earthy Minimalism
+   60-30-10 foreground hierarchy: Limestone (~60%), Muted Sage (~30%), Terracotta (~10%). */
 :root {
   color-scheme: dark;
   --bg: #07090f;
   --surface: #0f131d;
   --surface-2: #181e2c;
-  --text-strong: #f2f5fa;
-  --text-body: #b8c1d1;
-  --text-muted: #8c96a9;
+
+  /* Semantic foreground scale (Earthy Minimalism) */
+  --fg-primary: #eae4d8; /* Limestone: headings, titles, primary prose */
+  --fg-secondary: #a3aaa0; /* Muted Sage: descriptions, supporting copy */
+  --fg-muted: #8e968b; /* Stepped Sage: metadata, tags, captions (>= 5.3:1 on surface-2) */
+  --fg-accent: #d68a70; /* Terracotta: interactive actions, selective emphasis */
+  --fg-accent-hover: #e3a38d;
+  --brand-dark-mark-bg: var(--fg-primary);
+
+  --text-strong: var(--fg-primary);
+  --text-body: var(--fg-secondary);
+  --text-muted: var(--fg-muted);
   --line: #232b3d;
   --line-strong: #5c6882;
-  --accent: #e69b66;
-  --accent-hover: #f3b587;
-  --ember: #d4733f;
+  --accent: var(--fg-accent);
+  --accent-hover: var(--fg-accent-hover);
   --coral: #e3876f;
-  --accent-wash: rgb(230 155 102 / 12%);
-  --on-accent: #140c06;
+  --accent-wash: rgb(214 138 112 / 12%);
+  --on-accent: #140b08;
   --surface-glass: rgb(13 17 27 / 86%);
   --signal-positive: var(--coral);
   --contrib-0: var(--surface-2);
   --contrib-1: #584035;
   --contrib-2: #996040;
-  --contrib-3: var(--ember);
-  --contrib-4: var(--accent);
+  --contrib-3: #d4733f;
+  --contrib-4: #e69b66;
 
   /* Cartography of Light chrome: translucent obsidian rails, chips & elevation ruler. */
   --rail-bg: rgb(12 16 26 / 58%);
@@ -31,24 +40,24 @@
   --chip-bg: rgb(14 19 30 / 62%);
   --chip-hover: rgb(242 245 250 / 10%);
   --btn-bg: rgb(10 14 23 / 54%);
-  --btn-bracket: rgb(242 245 250 / 72%);
+  --btn-bracket: rgb(234 228 216 / 72%);
   --ruler-tick: rgb(242 245 250 / 24%);
   --ruler-tick-major: rgb(242 245 250 / 48%);
-  --ruler-label: rgb(242 245 250 / 46%);
-  --ruler-active: #f2f5fa;
+  --ruler-label: var(--fg-muted);
+  --ruler-active: var(--fg-primary);
 
-  /* Desk illustration (hero): drawn from the page's own palette. */
+  /* Desk illustration palette stays independent of foreground text. */
   --desk-bg: var(--surface);
   --desk-dot: var(--surface-2);
-  --desk-line: var(--text-body);
-  --desk-dim: var(--text-muted);
-  --desk-glow: var(--accent);
+  --desk-line: #b8c1d1;
+  --desk-dim: #8c96a9;
+  --desk-glow: #e69b66;
   --desk-green: var(--signal-positive);
   --desk-blue: #8aa4c0;
   --desk-pink: #e0866a;
   --desk-plant: #86a36f;
   --desk-wood: #b5864f;
-  --desk-moon: var(--text-strong);
+  --desk-moon: #f2f5fa;
 
   /* A faint neutral dot screen over muted natural-color portraits. */
   --ht-ink: #e4dfd6;
@@ -65,24 +74,28 @@ main:has(> [data-folio-appearance="light"]) + footer {
   --bg: #f4efe5;
   --surface: #fffaf2;
   --surface-2: #e8e2d9;
-  --text-strong: #20242b;
-  --text-body: #383d45;
-  --text-muted: #585a62;
+  --fg-primary: #20242b;
+  --fg-secondary: #383d45;
+  --fg-muted: #585a62;
+  --fg-accent: #9e4f34;
+  --fg-accent-hover: #7d3c26;
+  --text-strong: var(--fg-primary);
+  --text-body: var(--fg-secondary);
+  --text-muted: var(--fg-muted);
   --line: #c0b9ae;
   --line-strong: #797471;
-  --accent: #86501f;
-  --accent-hover: #693a16;
-  --ember: #99491e;
+  --accent: var(--fg-accent);
+  --accent-hover: var(--fg-accent-hover);
   --coral: #9b4b3a;
   --on-accent: #fffaf2;
-  --accent-wash: rgb(134 80 31 / 12%);
+  --accent-wash: rgb(158 79 52 / 12%);
   --surface-glass: rgb(255 250 242 / 94%);
   --signal-positive: var(--coral);
   --contrib-0: var(--surface-2);
   --contrib-1: #d3b299;
   --contrib-2: #b98057;
-  --contrib-3: var(--ember);
-  --contrib-4: var(--accent);
+  --contrib-3: #99491e;
+  --contrib-4: #86501f;
 
   --rail-bg: rgb(255 250 242 / 78%);
   --rail-bg-scrolled: rgb(255 250 242 / 94%);
@@ -94,8 +107,8 @@ main:has(> [data-folio-appearance="light"]) + footer {
   --btn-bracket: rgb(32 36 43 / 72%);
   --ruler-tick: rgb(32 36 43 / 22%);
   --ruler-tick-major: rgb(32 36 43 / 48%);
-  --ruler-label: rgb(32 36 43 / 54%);
-  --ruler-active: #20242b;
+  --ruler-label: var(--fg-muted);
+  --ruler-active: var(--fg-primary);
 }
 
 /* Resolve aliases against the active palette, including nested paper sections. */
@@ -106,6 +119,7 @@ main:has(> [data-folio-appearance="light"]) + footer {
   --shadow-lift: 0 1px 0 var(--line);
   --shadow-offset: 0 2px 0 var(--line);
 
+  /* Navigation & social chrome remain neutral within the 60-30-10 palette. */
   --brand-mark: var(--text-body);
   --brand-github: var(--brand-mark);
   --brand-linkedin: var(--brand-mark);
@@ -115,29 +129,37 @@ main:has(> [data-folio-appearance="light"]) + footer {
   --brand-leetcode: var(--brand-mark);
   --brand-huggingface-link: var(--brand-mark);
   --brand-x: var(--brand-mark);
-  --brand-nextdotjs: var(--brand-mark);
-  --brand-flask: var(--brand-mark);
-  --brand-react: var(--brand-mark);
-  --brand-leaflet: var(--brand-mark);
-  --brand-javascript: var(--brand-mark);
-  --brand-streamlit: var(--brand-mark);
-  --brand-vercel: var(--brand-mark);
-  --brand-python: var(--brand-mark);
-  --brand-pytorch: var(--brand-mark);
-  --brand-scikitlearn: var(--brand-mark);
-  --brand-huggingface: var(--brand-mark);
-  --brand-opencv: var(--brand-mark);
-  --brand-redis: var(--brand-mark);
-  --brand-numpy: var(--brand-mark);
-  --brand-pandas: var(--brand-mark);
-  --brand-tableau: var(--brand-mark);
-  --brand-docker: var(--brand-mark);
-  --brand-mlflow: var(--brand-mark);
-  --brand-cplusplus: var(--brand-mark);
-  --brand-typescript: var(--brand-mark);
-  --brand-fastapi: var(--brand-mark);
-  --brand-posthog: var(--brand-mark);
-  --brand-postgresql: var(--brand-mark);
-  --brand-langchain: var(--brand-mark);
-  --brand-langgraph: var(--brand-mark);
+
+  /* Simple Icons colors, with reversed monochrome variants for Next.js and Vercel. */
+  --brand-nextdotjs: #ffffff;
+  --brand-fastapi: #009688;
+  --brand-flask: #3babc3;
+  --brand-react: #61dafb;
+  --brand-leaflet: #199900;
+  --brand-typescript: #3178c6;
+  --brand-javascript: #f7df1e;
+  --brand-posthog: #000000;
+  --brand-streamlit: #ff4b4b;
+  --brand-vercel: #ffffff;
+  --brand-python: #3776ab;
+  --brand-pytorch: #ee4c2c;
+  --brand-scikitlearn: #f7931e;
+  --brand-huggingface: #ffd21e;
+  --brand-opencv: #5c3ee8;
+  --brand-redis: #ff4438;
+  --brand-numpy: #013243;
+  --brand-cplusplus: #00599c;
+  --brand-postgresql: #4169e1;
+  --brand-langchain: #7fc8ff;
+  --brand-langgraph: #7fc8ff;
+  --brand-pandas: #150458;
+  --brand-docker: #2496ed;
+  --brand-mlflow: #0194e2;
+  --brand-tableau: #e97627;
+}
+
+[data-folio-appearance="light"] {
+  --brand-dark-mark-bg: transparent;
+  --brand-nextdotjs: #000000;
+  --brand-vercel: #000000;
 }

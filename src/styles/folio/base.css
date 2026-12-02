@@ -9,11 +9,13 @@ body {
 }
 
 /* The display serif unifies headings across the portfolio. */
-h1,
-h2,
-h3 {
-  font-family: var(--font-serif);
-  font-weight: 500;
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 500;
+  }
 }
 
 /* Give text-entry controls a distinct edge on the slate surfaces. */

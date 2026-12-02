@@ -141,7 +141,7 @@ export function ContributionGraph({
 
   const header = (
     <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-      <h3 className="text-strong text-xl font-semibold tracking-tight">
+      <h3 className="font-display text-strong text-xl leading-(--leading-tight) font-medium tracking-(--tracking-tight)">
         {title}
       </h3>
       <a
@@ -242,7 +242,7 @@ export function ContributionGraph({
   );
 
   return (
-    <figure className="glass border-line border p-8 md:p-10">
+    <figure className="glass border-line rounded-(--radius-m) border p-8 md:p-10">
       <ActivityViews
         header={header}
         grid={grid}

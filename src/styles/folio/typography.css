@@ -30,7 +30,8 @@
 :root {
   --numeric-features: "tnum" 1, "lnum" 1;
   --text-caption-s: 0.6875rem; /* mono micro-labels only; never body copy */
-  --tracking-display: -0.04em; /* large serif display */
+  --tracking-display: -0.04em; /* large opening hero display */
+  --tracking-heading: -0.025em; /* section & page display headings */
   --tracking-tight: -0.01em;
   --leading-tight: 1.25; /* titles */
   --measure-body: 68ch; /* max line length for prose */

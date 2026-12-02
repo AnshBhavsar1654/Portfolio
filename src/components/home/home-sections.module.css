@@ -45,8 +45,8 @@ main:has(> .homepage) + footer {
   font-family: var(--font-serif);
   font-size: var(--text-display-l);
   font-weight: 450;
-  line-height: 1.05;
-  letter-spacing: -0.025em;
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-heading);
   text-wrap: balance;
 }
 

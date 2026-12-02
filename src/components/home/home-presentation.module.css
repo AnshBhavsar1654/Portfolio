@@ -632,6 +632,7 @@
   flex: none;
   inline-size: var(--space-4);
   block-size: var(--space-4);
+  color: var(--accent);
 }
 
 .openingHeadline {
@@ -798,7 +799,7 @@
 }
 
 .railLink[aria-current] {
-  color: var(--text-strong);
+  color: var(--accent);
   background: var(--chip-hover);
 }
 
@@ -864,8 +865,10 @@
   font-family: var(--font-grotesk);
   font-size: var(--text-body-s);
   font-weight: 400;
+  letter-spacing: 0.01em;
   cursor: pointer;
   transition:
+    color var(--dur-fast) var(--ease-out),
     background-color var(--dur-fast) var(--ease-out),
     border-color var(--dur-fast) var(--ease-out),
     transform var(--dur-instant) var(--ease-out);
@@ -913,7 +916,7 @@
 
 .railMenuPanel > a[aria-current] {
   background: var(--chip-hover);
-  color: var(--text-strong);
+  color: var(--accent);
 }
 
 .railMenuSocials {
@@ -937,7 +940,8 @@
 
 @media (hover: hover) and (pointer: fine) {
   .bracketCta:hover {
-    border-color: var(--text-strong);
+    border-color: var(--accent-hover);
+    color: var(--accent-hover);
     background: var(--chip-hover);
   }
   .bracketCta:hover svg {
@@ -954,12 +958,13 @@
     background: var(--chip-hover);
   }
   .railSocialLink:hover {
-    color: var(--text-strong);
+    color: var(--accent);
     background: var(--chip-hover);
   }
   .railResume:hover {
     background: var(--chip-hover);
-    border-color: var(--text-strong);
+    color: var(--accent-hover);
+    border-color: var(--accent);
   }
   .railWordmark:hover {
     opacity: 0.78;
@@ -1021,15 +1026,17 @@
     border: 0;
     background: transparent;
     color: var(--text-body);
-    font-family: var(--font-mono);
-    font-size: var(--text-caption);
+    font-family: var(--font-grotesk);
+    font-size: var(--text-body-s);
+    font-weight: 400;
+    letter-spacing: 0.01em;
     cursor: pointer;
   }
 
   .railResume {
     padding-inline: var(--space-3);
-    font-family: var(--font-mono);
-    font-size: var(--text-caption);
+    font-family: var(--font-grotesk);
+    font-size: var(--text-body-s);
   }
 
   .opening {

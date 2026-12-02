@@ -533,7 +533,7 @@ function CommandPaletteModal({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.98, y: -6 }}
         transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
-        className="border-line bg-surface relative z-10 flex w-full max-w-2xl flex-col overflow-hidden border shadow-2xl"
+        className="border-line bg-surface relative z-10 flex w-full max-w-2xl flex-col overflow-hidden rounded-(--radius-m) border shadow-2xl"
         onKeyDown={handleKeyDown}
       >
         {/* Header: Search Input */}
@@ -572,7 +572,7 @@ function CommandPaletteModal({
               <X size={16} />
             </button>
           ) : (
-            <kbd className="border-line bg-surface-2 text-muted hidden rounded border px-2 py-0.5 font-mono text-[11px] sm:inline-block">
+            <kbd className="border-line bg-surface-2 text-muted hidden rounded-(--radius-s) border px-2 py-0.5 font-mono text-[length:var(--text-caption-s)] sm:inline-block">
               ESC
             </kbd>
           )}
@@ -606,7 +606,7 @@ function CommandPaletteModal({
           ) : (
             groupedItems.map((group) => (
               <div key={group.section} className="mb-2 last:mb-0">
-                <div className="text-muted px-4 py-1.5 font-mono text-[11px] tracking-wider uppercase">
+                <div className="text-muted px-4 py-1.5 font-mono text-[length:var(--text-caption-s)] tracking-(--tracking-eyebrow) uppercase">
                   {group.section}
                 </div>
                 {group.items.map((item) => {
@@ -624,7 +624,7 @@ function CommandPaletteModal({
                       onClick={() => item.onSelect()}
                       onMouseEnter={() => setSelectedIndex(itemIndex)}
                       className={cn(
-                        "mx-2 flex cursor-pointer items-center justify-between px-3 py-2.5 transition-colors",
+                        "mx-2 flex cursor-pointer items-center justify-between rounded-(--radius-s) px-3 py-2.5 transition-colors",
                         isSelected
                           ? "bg-accent-wash text-strong border-accent border-l-2"
                           : "text-body hover:bg-surface-2 hover:text-strong"
@@ -644,7 +644,7 @@ function CommandPaletteModal({
                             {item.title}
                           </span>
                           {item.subtitle ? (
-                            <span className="text-muted block truncate font-mono text-[11px]">
+                            <span className="text-muted block truncate font-mono text-[length:var(--text-caption-s)]">
                               {item.subtitle}
                             </span>
                           ) : null}
@@ -653,7 +653,7 @@ function CommandPaletteModal({
 
                       <div className="ml-3 flex shrink-0 items-center gap-2">
                         {item.badge ? (
-                          <span className="border-accent/30 bg-accent-wash text-accent rounded border px-1.5 py-0.5 font-mono text-(length:--text-caption-s)">
+                          <span className="border-accent/30 bg-accent-wash text-accent rounded-(--radius-s) border px-1.5 py-0.5 font-mono text-(length:--text-caption-s)">
                             {item.badge}
                           </span>
                         ) : null}
@@ -685,31 +685,31 @@ function CommandPaletteModal({
         </div>
 
         {/* Footer keyboard hints */}
-        <div className="border-line bg-surface-2/80 text-muted flex flex-wrap items-center justify-between border-t px-4 py-2 font-mono text-[11px]">
+        <div className="border-line bg-surface-2/80 text-muted flex flex-wrap items-center justify-between border-t px-4 py-2 font-mono text-[length:var(--text-caption-s)]">
           <div className="flex items-center gap-4">
             <span className="inline-flex items-center gap-1">
-              <kbd className="border-line bg-surface py-0.2 rounded border px-1">
+              <kbd className="border-line bg-surface py-0.2 rounded-(--radius-s) border px-1">
                 ↑
               </kbd>
-              <kbd className="border-line bg-surface py-0.2 rounded border px-1">
+              <kbd className="border-line bg-surface py-0.2 rounded-(--radius-s) border px-1">
                 ↓
               </kbd>{" "}
               Navigate
             </span>
             <span className="inline-flex items-center gap-1">
-              <kbd className="border-line bg-surface py-0.2 rounded border px-1.5">
+              <kbd className="border-line bg-surface py-0.2 rounded-(--radius-s) border px-1.5">
                 ↵
               </kbd>{" "}
               Select
             </span>
             <span className="inline-flex items-center gap-1">
-              <kbd className="border-line bg-surface py-0.2 rounded border px-1.5">
+              <kbd className="border-line bg-surface py-0.2 rounded-(--radius-s) border px-1.5">
                 ESC
               </kbd>{" "}
               Close
             </span>
           </div>
-          <div className="hidden opacity-60 sm:block">
+          <div className="hidden sm:block">
             {isMac ? "⌘K" : "Ctrl+K"} anywhere
           </div>
         </div>

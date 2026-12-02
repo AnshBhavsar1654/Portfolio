@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Projects" };
 export default function WorkPage() {
   return (
     <Section first className="pt-28 md:pt-32">
-      <h1 className="font-display text-strong text-[length:var(--text-display-l)] leading-[1.05] font-[450] tracking-[-0.025em] text-balance">
+      <h1 className="font-display text-strong text-[length:var(--text-display-l)] leading-(--leading-display) font-[450] tracking-(--tracking-heading) text-balance">
         All projects
       </h1>
       <div className="mt-6">

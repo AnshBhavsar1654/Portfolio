@@ -14,7 +14,7 @@ export default function ContactPage() {
         accent="conversation."
         body={profile.contact.availability}
       />
-      <div className="mt-12">
+      <div className="mt-10">
         <ContactBlock />
       </div>
     </Section>

@@ -188,7 +188,7 @@ export function ResumeViewer() {
               href={profile.resume}
               target="_blank"
               rel="noopener noreferrer"
-              className="border-line text-strong hover:bg-surface-2 inline-flex items-center gap-2 border px-4 py-2 font-mono text-xs uppercase transition-colors"
+              className="border-line text-strong hover:bg-surface-2 inline-flex min-h-(--hit-min) items-center gap-2 rounded-(--radius-s) border px-4 py-2 text-sm font-medium transition-colors"
             >
               <ArrowSquareOut aria-hidden size={16} />
               Open PDF
@@ -196,7 +196,7 @@ export function ResumeViewer() {
             <a
               href={profile.resume}
               download
-              className="bg-strong text-bg inline-flex items-center gap-2 px-4 py-2 font-mono text-xs uppercase transition-opacity hover:opacity-85"
+              className="bg-accent text-on-accent hover:bg-accent-hover inline-flex min-h-(--hit-min) items-center gap-2 rounded-(--radius-s) px-4 py-2 text-sm font-medium transition-colors"
             >
               <DownloadSimple aria-hidden size={16} />
               Download

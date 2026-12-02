@@ -82,7 +82,7 @@
 
 .anchor[data-active] .majorTick {
   inline-size: var(--ruler-tick-active-w);
-  background: var(--ruler-active);
+  background: var(--accent);
 }
 
 .minorGroup {
@@ -148,7 +148,7 @@
   }
 
   .compactLabel {
-    color: var(--text-body);
+    color: var(--ruler-active);
     line-height: 1;
     transform: translateY(calc(-1 * var(--space-1)));
   }
@@ -163,7 +163,7 @@
     display: block;
     inline-size: var(--ruler-tick-active-w);
     block-size: var(--rule-w);
-    background: var(--ruler-active);
+    background: var(--accent);
   }
 
   :global([data-home-page]:has([data-reading])) .ruler {

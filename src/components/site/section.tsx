@@ -58,17 +58,17 @@ export function SectionHeading({
           <span>{label}</span>
         </p>
       ) : null}
-      <Heading className="text-strong max-w-[20ch] text-4xl leading-[1.02] font-semibold tracking-tighter text-balance md:text-6xl">
+      <Heading className="font-display text-strong max-w-[20ch] text-[length:var(--text-display-l)] leading-(--leading-display) font-[450] tracking-(--tracking-heading) text-balance">
         {title}
         {accent ? (
-          <span className="accent-serif accent-shine text-[1.12em]">
+          <span className="accent-serif accent-shine text-[1.08em]">
             {" "}
             {accent}
           </span>
         ) : null}
       </Heading>
       {body ? (
-        <p className="text-body mt-5 max-w-[56ch] text-base leading-relaxed">
+        <p className="text-body mt-5 max-w-[56ch] text-base leading-(--leading-body)">
           {body}
         </p>
       ) : null}

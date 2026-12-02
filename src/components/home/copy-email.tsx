@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { profile } from "@/content/profile";
+import { cn } from "@/lib/cn";
 
 // Large email CTA with copy button; aria-live announces "Copied".
 export function CopyEmail() {
@@ -24,7 +25,7 @@ export function CopyEmail() {
         href={`mailto:${profile.email}`}
         // XL is small enough for the full email to sit on one line on every
         // phone; break-all stays as the safety valve for anything narrower.
-        className="text-strong hover:text-accent font-serif text-2xl font-normal tracking-tight break-all md:text-4xl"
+        className="font-display text-strong hover:text-accent text-2xl font-normal tracking-(--tracking-tight) break-all transition-colors md:text-4xl"
       >
         {profile.email}
       </a>
@@ -33,7 +34,12 @@ export function CopyEmail() {
           suppressHydrationWarning
           type="button"
           onClick={copy}
-          className="border-line text-muted hover:text-strong border px-4 py-2 font-mono text-xs transition-colors"
+          className={cn(
+            "min-h-(--hit-min) rounded-(--radius-s) border px-4 py-2 text-sm font-medium transition-colors",
+            copied
+              ? "border-accent bg-accent-wash text-accent"
+              : "border-line text-body hover:border-accent hover:text-accent"
+          )}
         >
           {copied ? "Copied" : "Copy email"}
         </button>

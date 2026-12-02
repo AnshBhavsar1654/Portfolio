@@ -557,7 +557,7 @@ export function Contribution3D({
       {tip ? (
         <p
           aria-hidden
-          className="glass border-line text-strong pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-[calc(100%+0.75rem)] border px-2.5 py-1.5 font-mono text-[11px] whitespace-nowrap shadow-sm"
+          className="glass border-line text-strong pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-[calc(100%+0.75rem)] rounded-(--radius-s) border px-2.5 py-1.5 font-mono text-[length:var(--text-caption-s)] whitespace-nowrap shadow-sm"
           style={{ left: tip.x, top: tip.y }}
         >
           {tip.text}

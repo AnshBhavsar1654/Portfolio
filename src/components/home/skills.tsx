@@ -38,7 +38,7 @@ import { cn } from "@/lib/cn";
 const TABLEAU_PATH =
   "M11.25 7h1.5v4.25H17v1.5h-4.25V17h-1.5v-4.25H7v-1.5h4.25ZM11.5 .5h1v2h2v1h-2v2h-1v-2h-2v-1h2ZM11.5 18.5h1v2h2v1h-2v2h-1v-2h-2v-1h2ZM.5 11.5h2v-2h1v2h2v1h-2v2h-1v-2h-2ZM18.5 11.5h2v-2h1v2h2v1h-2v2h-1v-2h-2Z";
 
-type Brand = { path: string; cls: string };
+type Brand = { path: string; cls: string; needsLightBacking?: boolean };
 
 // Brand marks with their official-colour tokens. "Transformers" shares the
 // Hugging Face mark because the library is part of the HF ecosystem.
@@ -50,21 +50,41 @@ const BRAND: Record<string, Brand> = {
   Leaflet: { path: siLeaflet.path, cls: "text-brand-leaflet" },
   TypeScript: { path: siTypescript.path, cls: "text-brand-typescript" },
   JavaScript: { path: siJavascript.path, cls: "text-brand-javascript" },
-  PostHog: { path: siPosthog.path, cls: "text-brand-posthog" },
+  PostHog: {
+    path: siPosthog.path,
+    cls: "text-brand-posthog",
+    needsLightBacking: true,
+  },
   Streamlit: { path: siStreamlit.path, cls: "text-brand-streamlit" },
   Vercel: { path: siVercel.path, cls: "text-brand-vercel" },
   Python: { path: siPython.path, cls: "text-brand-python" },
   PyTorch: { path: siPytorch.path, cls: "text-brand-pytorch" },
   "Scikit-Learn": { path: siScikitlearn.path, cls: "text-brand-scikitlearn" },
   Transformers: { path: siHuggingface.path, cls: "text-brand-huggingface" },
-  OpenCV: { path: siOpencv.path, cls: "text-brand-opencv" },
+  OpenCV: {
+    path: siOpencv.path,
+    cls: "text-brand-opencv",
+    needsLightBacking: true,
+  },
   Redis: { path: siRedis.path, cls: "text-brand-redis" },
-  NumPy: { path: siNumpy.path, cls: "text-brand-numpy" },
-  "C++": { path: siCplusplus.path, cls: "text-brand-cplusplus" },
+  NumPy: {
+    path: siNumpy.path,
+    cls: "text-brand-numpy",
+    needsLightBacking: true,
+  },
+  "C++": {
+    path: siCplusplus.path,
+    cls: "text-brand-cplusplus",
+    needsLightBacking: true,
+  },
   PostgreSQL: { path: siPostgresql.path, cls: "text-brand-postgresql" },
   LangChain: { path: siLangchain.path, cls: "text-brand-langchain" },
   LangGraph: { path: siLanggraph.path, cls: "text-brand-langgraph" },
-  Pandas: { path: siPandas.path, cls: "text-brand-pandas" },
+  Pandas: {
+    path: siPandas.path,
+    cls: "text-brand-pandas",
+    needsLightBacking: true,
+  },
   Docker: { path: siDocker.path, cls: "text-brand-docker" },
   MLflow: { path: siMlflow.path, cls: "text-brand-mlflow" },
   // Tableau is not in simple-icons: hand-drawn mark of its plus-sign grid.
@@ -73,18 +93,26 @@ const BRAND: Record<string, Brand> = {
 
 function SkillMark({ name }: { name: string }) {
   const brand = BRAND[name];
-  if (brand) {
-    return (
-      <svg
-        aria-hidden
-        viewBox="0 0 24 24"
-        className={cn("size-7 shrink-0 fill-current", brand.cls)}
-      >
-        <path d={brand.path} />
-      </svg>
-    );
-  }
-  return <ShapesIcon aria-hidden className="text-muted size-7 shrink-0" />;
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "grid size-9 shrink-0 place-items-center rounded-(--radius-s)",
+        brand?.needsLightBacking && "bg-(--brand-dark-mark-bg)"
+      )}
+    >
+      {brand ? (
+        <svg
+          viewBox="0 0 24 24"
+          className={cn("size-7 fill-current", brand.cls)}
+        >
+          <path d={brand.path} />
+        </svg>
+      ) : (
+        <ShapesIcon className="text-muted size-7" />
+      )}
+    </span>
+  );
 }
 
 export function Skills() {
@@ -94,10 +122,10 @@ export function Skills() {
       {all.map((s) => (
         <li
           key={s}
-          className="border-line bg-surface text-body flex min-h-24 flex-col items-center justify-center gap-3 border px-2 py-4 text-center"
+          className="border-line bg-surface text-body flex min-h-24 flex-col items-center justify-center gap-3 rounded-(--radius-s) border px-2 py-4 text-center"
         >
           <SkillMark name={s} />
-          <span className="text-xs leading-tight">{s}</span>
+          <span className="text-body font-mono text-xs leading-tight">{s}</span>
         </li>
       ))}
     </ul>

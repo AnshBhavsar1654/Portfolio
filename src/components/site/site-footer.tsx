@@ -16,7 +16,7 @@ export function SiteFooter() {
             className="flex flex-wrap gap-x-6 gap-y-2 text-sm"
           >
             <a
-              className="text-muted hover:text-strong group inline-flex items-center gap-1.5"
+              className="text-body hover:text-strong group inline-flex min-h-(--hit-min) items-center gap-1.5 transition-colors"
               href="#top"
             >
               <ArrowUp

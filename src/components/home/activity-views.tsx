@@ -100,7 +100,7 @@ export function ActivityViews({
         <div
           role="group"
           aria-label="Chart view"
-          className="border-line bg-bg/40 flex items-center gap-0.5 border p-0.5"
+          className="border-line bg-bg/40 flex items-center gap-0.5 rounded-(--radius-m) border p-0.5"
         >
           {options.map(({ id, label: name, Icon }) => (
             <button
@@ -110,15 +110,15 @@ export function ActivityViews({
               aria-pressed={mode === id}
               onClick={() => setMode(id)}
               className={cn(
-                "relative grid size-8 place-items-center transition-colors duration-(--dur-base)",
-                mode === id ? "text-bg" : "text-muted hover:text-strong"
+                "relative grid size-(--hit-min) place-items-center rounded-(--radius-s) transition-colors duration-(--dur-base)",
+                mode === id ? "text-on-accent" : "text-muted hover:text-strong"
               )}
             >
               {mode === id ? (
                 <motion.span
                   layoutId={pillId}
                   aria-hidden
-                  className="bg-strong absolute inset-0"
+                  className="bg-accent absolute inset-0 rounded-(--radius-s)"
                   transition={swap}
                 />
               ) : null}
@@ -131,7 +131,7 @@ export function ActivityViews({
       <dl className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
         {stats.map((s) => (
           <div key={s.label} className="flex items-baseline gap-1.5">
-            <dt className="text-muted font-mono text-[10px] tracking-(--tracking-eyebrow) uppercase">
+            <dt className="text-muted font-mono text-[length:var(--text-caption-s)] tracking-(--tracking-eyebrow) uppercase">
               {s.label}
             </dt>
             <dd className="text-strong order-first text-sm font-semibold tabular-nums">
@@ -169,7 +169,7 @@ export function ActivityViews({
                   dayUnit={dayUnit}
                   label={label}
                 />
-                <p className="text-muted mt-1 font-mono text-[10px] tracking-(--tracking-eyebrow) uppercase">
+                <p className="text-muted mt-1 font-mono text-[length:var(--text-caption-s)] tracking-(--tracking-eyebrow) uppercase">
                   Drag to orbit · double-click to reset
                 </p>
               </div>

@@ -24,10 +24,10 @@ export function WorkFilter() {
           onClick={() => setTag(null)}
           aria-pressed={tag === null}
           className={cn(
-            "rounded-(--radius-s) border px-3 py-1.5 font-mono text-xs transition-colors",
+            "min-h-(--hit-min) rounded-(--radius-s) border px-3 py-1.5 font-mono text-xs transition-colors",
             tag === null
               ? "border-accent bg-accent-wash text-accent"
-              : "border-line text-muted hover:text-strong"
+              : "border-line text-body hover:text-strong hover:border-(--line-strong)"
           )}
         >
           All
@@ -40,10 +40,10 @@ export function WorkFilter() {
             onClick={() => setTag(tag === t ? null : t)}
             aria-pressed={tag === t}
             className={cn(
-              "rounded-(--radius-s) border px-3 py-1.5 font-mono text-xs transition-colors",
+              "min-h-(--hit-min) rounded-(--radius-s) border px-3 py-1.5 font-mono text-xs transition-colors",
               tag === t
                 ? "border-accent bg-accent-wash text-accent"
-                : "border-line text-muted hover:text-strong"
+                : "border-line text-body hover:text-strong hover:border-(--line-strong)"
             )}
           >
             {t}

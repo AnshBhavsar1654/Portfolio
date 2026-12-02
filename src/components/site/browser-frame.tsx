@@ -75,7 +75,7 @@ export function BrowserFrame({
           </span>
         </div>
 
-        <div className="border-line bg-surface text-body group-hover/browser:text-strong mx-auto flex h-[26px] w-full max-w-76 min-w-0 items-center justify-center gap-1.5 rounded-md border px-3 font-mono text-[11px] leading-none transition-colors duration-(--dur-fast) group-hover/browser:border-(--line-strong)">
+        <div className="border-line bg-surface text-body group-hover/browser:text-strong mx-auto flex h-[26px] w-full max-w-76 min-w-0 items-center justify-center gap-1.5 rounded-md border px-3 font-mono text-[length:var(--text-caption-s)] leading-none transition-colors duration-(--dur-fast) group-hover/browser:border-(--line-strong)">
           <LockSimple
             aria-hidden
             size={11}

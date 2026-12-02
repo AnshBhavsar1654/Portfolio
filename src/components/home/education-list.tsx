@@ -34,11 +34,11 @@ export function EducationList() {
               </h3>
               <p className="text-body mt-2 text-base md:text-lg">{s.degree}</p>
               {s.description ? (
-                <p className="text-body mt-4 max-w-[62ch] text-[15px] leading-relaxed">
+                <p className="text-body mt-4 max-w-[62ch] text-base leading-(--leading-body)">
                   {s.description}
                 </p>
               ) : null}
-              <ul className="text-muted mt-5 flex flex-wrap gap-y-2 font-mono text-[11px]">
+              <ul className="text-muted mt-5 flex flex-wrap gap-y-2 font-mono text-[length:var(--text-caption-s)]">
                 {s.focus.map((f, fi) => (
                   <li
                     key={f}
@@ -63,7 +63,7 @@ export function EducationList() {
                   >
                     {sc.value}
                   </dd>
-                  <dt className="text-muted mt-2 font-mono text-[11px]">
+                  <dt className="text-muted mt-2 font-mono text-[length:var(--text-caption-s)]">
                     {sc.label}
                   </dt>
                 </div>

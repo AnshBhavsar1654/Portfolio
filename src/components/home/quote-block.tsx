@@ -1,4 +1,4 @@
-﻿import { quotes } from "@/content/quote";
+import { quotes } from "@/content/quote";
 
 export function QuoteBlock() {
   return (
@@ -11,7 +11,7 @@ export function QuoteBlock() {
             </p>
           </blockquote>
           <figcaption className="text-body flex items-center justify-center gap-2 font-mono text-xs tracking-(--tracking-eyebrow) uppercase">
-            <span aria-hidden className="h-px w-4 bg-current" />
+            <span aria-hidden className="bg-accent h-px w-4" />
             {quote.author}
           </figcaption>
         </figure>
