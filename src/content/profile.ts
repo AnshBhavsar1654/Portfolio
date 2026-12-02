@@ -4,7 +4,8 @@ export const profile = {
   // Hero positioning line and short bio. The long form lives in `about`.
   positioning: "AI Engineer and Developer",
   heroHeadline: ["Engineering AI systems", "& full-stack products."] as const,
-  heroSummaryLead: "AI agents, voice workflows, and automated LLM evals",
+  heroSummaryLead:
+    "I wanted this portfolio to feel like me, so I brought in the mountains I love.",
   heroBio:
     "I build AI agents, voice workflows and automated evals for LLM systems, plus the full-stack products around them.",
   location: "Ahmedabad, India",
@@ -17,7 +18,6 @@ export const profile = {
   about: [
     "I’m Ansh, a developer from Ahmedabad who enjoys building things and exploring new technologies.",
     "At Serin AI, I work on full-stack features, voice agents and LLM evaluations. Outside work, I like building projects, travelling, playing cricket and following football.",
-    "I wanted this portfolio to feel like me, so I brought in the mountains I love.",
   ],
   contact: {
     availability:

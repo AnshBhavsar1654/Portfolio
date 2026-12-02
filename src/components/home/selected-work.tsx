@@ -1,4 +1,6 @@
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
+import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr/ArrowUpRight";
+import { GithubLogo } from "@phosphor-icons/react/dist/ssr/GithubLogo";
 import Link from "next/link";
 import { selectedProjects } from "@/content/selected-work";
 import { ProjectBrowser } from "./project-browser";
@@ -30,12 +32,14 @@ function ProjectContent({ project }: { project: SelectedProject }) {
           </Link>
           {project.github && (
             <a href={project.github}>
+              <GithubLogo aria-hidden />
               Source code<span className="sr-only"> for {project.title}</span>
             </a>
           )}
           {url && (
             <a href={url}>
               {project.demo ? "Open live app" : "Visit project site"}
+              <ArrowUpRight aria-hidden />
               <span className="sr-only"> for {project.title}</span>
             </a>
           )}

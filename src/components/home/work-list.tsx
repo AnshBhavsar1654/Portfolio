@@ -1,3 +1,4 @@
+import { ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr/ArrowUpRight";
 import { GithubLogo } from "@phosphor-icons/react/dist/ssr/GithubLogo";
 import Image from "next/image";
@@ -9,15 +10,28 @@ import { projects, type Project } from "@/content/projects";
 // links sit above it so each still has its own target.
 
 const resourceLink =
-  "border-line text-body hover:bg-surface-2 hover:text-strong relative z-10 inline-flex min-h-(--hit-min) items-center gap-2 border px-3 text-sm whitespace-nowrap transition-colors duration-(--dur-fast)";
+  "text-muted hover:text-strong relative z-10 inline-flex min-h-(--hit-min) items-center gap-1.5 text-sm whitespace-nowrap underline-offset-4 transition-colors duration-(--dur-fast) hover:underline";
 
 function ProjectCard({ p }: { p: Project }) {
   const previewHref = p.demo ?? p.site;
 
   return (
-    <article className="bg-surface border-line hover:border-rule relative flex h-full flex-col overflow-hidden border transition-colors duration-(--dur-fast)">
+    <article className="group/card bg-surface border-line hover:border-rule relative flex h-full flex-col overflow-hidden rounded-(--radius-m) border transition-colors duration-(--dur-fast)">
       <div className="aspect-[1203/753]">
-        <BrowserFrame url={siteName(previewHref ?? p.github ?? p.title)}>
+        <BrowserFrame
+          variant="embedded"
+          url={siteName(previewHref ?? p.github ?? p.title)}
+          rightSlot={
+            previewHref ? (
+              <ArrowUpRight
+                aria-hidden
+                size={13}
+                weight="bold"
+                className="text-muted group-hover/browser:text-accent transition-transform duration-(--dur-fast) group-hover/browser:translate-x-0.5 group-hover/browser:-translate-y-0.5"
+              />
+            ) : undefined
+          }
+        >
           {previewHref ? (
             <a
               href={previewHref}
@@ -54,8 +68,8 @@ function ProjectCard({ p }: { p: Project }) {
         </BrowserFrame>
       </div>
 
-      <div className="flex flex-1 flex-col p-6 md:p-7">
-        <h3 className="font-display text-strong text-2xl leading-tight tracking-tight md:text-3xl">
+      <div className="flex flex-1 flex-col p-5 md:p-6">
+        <h3 className="font-display text-strong text-xl leading-snug font-medium tracking-tight md:text-[length:var(--text-title-m)]">
           <Link
             href={`/work/${p.slug}`}
             className="after:absolute after:inset-0 after:content-['']"
@@ -63,47 +77,56 @@ function ProjectCard({ p }: { p: Project }) {
             {p.title}
           </Link>
         </h3>
-        <p className="text-body mt-3 line-clamp-3 text-sm leading-relaxed">
+        <p className="text-body mt-2.5 line-clamp-3 text-sm leading-relaxed">
           {p.summary}
         </p>
-        <p className="text-muted mt-4 font-mono text-[11px]">
+        <p className="text-muted mt-3 font-mono text-[11px]">
           {p.tags.join(" · ")}
         </p>
 
-        <div className="mt-auto flex flex-wrap gap-2 pt-6">
-          {p.github ? (
-            <a
-              href={p.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={resourceLink}
-            >
-              <GithubLogo aria-hidden size={16} />
-              GitHub
-            </a>
-          ) : null}
-          {p.demo ? (
-            <a
-              href={p.demo}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={resourceLink}
-            >
-              Live demo
-              <ArrowUpRight aria-hidden size={16} />
-            </a>
-          ) : null}
-          {p.site ? (
-            <a
-              href={p.site}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={resourceLink}
-            >
-              Website
-              <ArrowUpRight aria-hidden size={16} />
-            </a>
-          ) : null}
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pt-4">
+          <span
+            aria-hidden
+            className="text-accent inline-flex min-h-(--hit-min) items-center gap-1.5 text-sm font-semibold underline-offset-4 group-hover/card:underline"
+          >
+            View details
+            <ArrowRight aria-hidden size={15} />
+          </span>
+          <div className="flex flex-wrap items-center gap-4">
+            {p.github ? (
+              <a
+                href={p.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={resourceLink}
+              >
+                <GithubLogo aria-hidden size={15} />
+                GitHub
+              </a>
+            ) : null}
+            {p.demo ? (
+              <a
+                href={p.demo}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={resourceLink}
+              >
+                Live demo
+                <ArrowUpRight aria-hidden size={14} />
+              </a>
+            ) : null}
+            {p.site ? (
+              <a
+                href={p.site}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={resourceLink}
+              >
+                Website
+                <ArrowUpRight aria-hidden size={14} />
+              </a>
+            ) : null}
+          </div>
         </div>
       </div>
     </article>

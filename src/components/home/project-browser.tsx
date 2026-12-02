@@ -1,9 +1,9 @@
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr/ArrowUpRight";
-import { siteName } from "@/components/site/browser-frame";
+import { BrowserFrame, siteName } from "@/components/site/browser-frame";
 import styles from "./editorial-sections.module.css";
 
-// Browser window for a project: the live site renders as a scaled-down,
-// non-interactive page and the open tab links to the real thing.
+// Safari browser window for a selected project: renders the live site in a
+// scaled desktop viewport and opens the live app when clicked.
 export function ProjectBrowser({
   href,
   embedSrc,
@@ -13,21 +13,27 @@ export function ProjectBrowser({
   embedSrc?: string;
   title: string;
 }) {
+  const host = siteName(href);
+
   return (
     <figure className={styles.browser}>
-      <div className={styles.browserBar}>
-        <span aria-hidden className={styles.browserDots}>
-          <span />
-          <span />
-          <span />
+      <BrowserFrame
+        url={host}
+        href={href}
+        linkLabel={`Open ${title} live site (${host})`}
+        viewportClassName={styles.browserScreen}
+        rightSlot={
+          <ArrowUpRight
+            aria-hidden
+            size={14}
+            weight="bold"
+            className={styles.browserLaunchIcon}
+          />
+        }
+      >
+        <span aria-hidden className={styles.browserBackdrop}>
+          {host}
         </span>
-        <a className={styles.browserTab} href={href}>
-          <span>{siteName(href)}</span>
-          <ArrowUpRight aria-hidden />
-          <span className="sr-only"> (opens {title} live site)</span>
-        </a>
-      </div>
-      <div className={styles.browserScreen}>
         <iframe
           src={embedSrc ?? href}
           title={`${title} live preview`}
@@ -35,7 +41,11 @@ export function ProjectBrowser({
           loading="lazy"
           tabIndex={-1}
         />
-      </div>
+        <span aria-hidden className={styles.browserHint}>
+          <span>Open live site</span>
+          <ArrowUpRight size={12} weight="bold" />
+        </span>
+      </BrowserFrame>
     </figure>
   );
 }

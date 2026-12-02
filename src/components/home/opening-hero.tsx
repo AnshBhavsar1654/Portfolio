@@ -1,11 +1,9 @@
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr/ArrowUpRight";
+import { MapPin } from "@phosphor-icons/react/dist/ssr/MapPin";
 import { ResumeTrigger } from "@/components/site/resume-dialog";
-import { experience } from "@/content/experience";
 import { profile } from "@/content/profile";
 import styles from "./home-presentation.module.css";
-
-const current = experience.find(({ period }) => /present/i.test(period));
 
 export function OpeningHero() {
   return (
@@ -17,17 +15,12 @@ export function OpeningHero() {
         <p className={styles.openingHeadline}>
           {profile.heroHeadline.join(" ")}
         </p>
-        {current && (
-          <p className={styles.openingRole}>
-            {current.role}, {current.org}
-          </p>
-        )}
-
-        <p className={styles.openingSummary}>
-          {profile.heroSummaryLead} —{" "}
-          <span className={styles.summaryPrefix}>built in </span>
-          {profile.location}.
+        <p className={styles.openingRole}>
+          <MapPin aria-hidden="true" weight="fill" />
+          <span>{profile.location}</span>
         </p>
+
+        <p className={styles.openingSummary}>{profile.heroSummaryLead}</p>
 
         <div className={styles.openingActions}>
           <a className={styles.bracketCta} href="#work">

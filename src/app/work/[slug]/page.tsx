@@ -38,36 +38,38 @@ export default async function Page({
     <Section first className="pt-28 md:pt-36">
       <Link
         href="/work"
-        className="text-muted hover:text-strong inline-flex items-center gap-1.5 text-sm transition-colors"
+        className="text-accent inline-flex min-h-(--hit-min) items-center gap-2 font-semibold underline-offset-4 hover:underline"
       >
-        <ArrowLeft size={14} /> All projects
+        <ArrowLeft aria-hidden size={16} /> All projects
       </Link>
-      <h1 className="text-strong mt-6 max-w-[18ch] text-5xl leading-[1.04] font-semibold tracking-tighter text-balance md:text-7xl">
+      <h1 className="font-display text-strong mt-5 max-w-[20ch] text-[length:var(--text-display-l)] leading-(--leading-tight) font-medium tracking-tight text-balance">
         {p.title}
       </h1>
-      <p className="text-body mt-6 max-w-[58ch] text-lg leading-relaxed">
+      <p className="text-body mt-4 max-w-[59ch] text-base leading-(--leading-body)">
         {p.summary}
       </p>
 
-      <dl className="mt-14 grid gap-x-8 gap-y-8 sm:grid-cols-3">
+      <dl className="mt-10 grid gap-x-8 gap-y-6 sm:grid-cols-3">
         {p.metrics.map((m) => (
           <div key={m.label} className="border-line border-t pt-4">
-            <dd className="text-strong text-4xl font-semibold tracking-tighter break-words md:text-5xl">
+            <dd className="text-strong font-mono text-xl font-medium tracking-tight break-words tabular-nums md:text-2xl">
               {m.value}
             </dd>
-            <dt className="text-muted mt-2 font-mono text-xs">{m.label}</dt>
+            <dt className="text-muted mt-1.5 font-mono text-xs">{m.label}</dt>
           </div>
         ))}
       </dl>
 
-      <div className="mt-16 grid gap-12 lg:grid-cols-12 lg:gap-16">
+      <div className="mt-12 grid gap-10 lg:grid-cols-12 lg:gap-14">
         <div className="lg:col-span-7">
-          <h2 className="text-strong text-sm font-semibold">Highlights</h2>
+          <h2 className="font-display text-strong text-[length:var(--text-title-m)] font-medium">
+            Highlights
+          </h2>
           <ul className="divide-line mt-4 divide-y">
             {p.highlights.map((h) => (
               <li
                 key={h}
-                className="text-body py-4 text-lg leading-snug first:pt-0"
+                className="text-body py-3.5 text-base leading-relaxed first:pt-0"
               >
                 {h}
               </li>
@@ -75,12 +77,14 @@ export default async function Page({
           </ul>
         </div>
         <div className="lg:col-span-5">
-          <h2 className="text-strong text-sm font-semibold">Built with</h2>
+          <h2 className="font-display text-strong text-[length:var(--text-title-m)] font-medium">
+            Built with
+          </h2>
           <ul className="mt-4 flex flex-wrap gap-1.5">
             {p.tags.map((t) => (
               <li
                 key={t}
-                className="bg-surface-2 text-muted px-2.5 py-1 font-mono text-xs"
+                className="bg-surface-2 text-muted rounded-(--radius-s) px-2.5 py-1 font-mono text-xs"
               >
                 {t}
               </li>

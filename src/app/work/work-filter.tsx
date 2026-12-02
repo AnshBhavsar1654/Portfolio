@@ -24,7 +24,7 @@ export function WorkFilter() {
           onClick={() => setTag(null)}
           aria-pressed={tag === null}
           className={cn(
-            "border px-3 py-1.5 font-mono text-xs transition-colors",
+            "rounded-(--radius-s) border px-3 py-1.5 font-mono text-xs transition-colors",
             tag === null
               ? "border-accent bg-accent-wash text-accent"
               : "border-line text-muted hover:text-strong"
@@ -40,7 +40,7 @@ export function WorkFilter() {
             onClick={() => setTag(tag === t ? null : t)}
             aria-pressed={tag === t}
             className={cn(
-              "border px-3 py-1.5 font-mono text-xs transition-colors",
+              "rounded-(--radius-s) border px-3 py-1.5 font-mono text-xs transition-colors",
               tag === t
                 ? "border-accent bg-accent-wash text-accent"
                 : "border-line text-muted hover:text-strong"
@@ -50,7 +50,7 @@ export function WorkFilter() {
           </button>
         ))}
       </div>
-      <div className="mt-8">
+      <div className="mt-7">
         <WorkList items={filtered ?? projects} />
       </div>
     </div>

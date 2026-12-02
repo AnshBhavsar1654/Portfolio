@@ -36,7 +36,7 @@
   --radius-nav-inner: var(
     --radius-m
   ); /* card nav: CTA and cards nested inside it */
-  --nav-max: 42rem; /* scrolled pill: six icon tabs, one open label, three controls */
+  --nav-max: 47rem; /* scrolled pill: icon tabs, quick social links, and utility controls */
   --nav-h: 4rem; /* card nav bar height */
   --nav-blur: 0.75rem;
   --nav-card-min-h: 11rem; /* card nav: each card's minimum height */

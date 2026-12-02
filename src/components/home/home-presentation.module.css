@@ -620,9 +620,18 @@
 }
 
 .openingRole {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   margin: var(--space-3) 0 0;
   font: 500 var(--text-body-s)/var(--leading-tight) var(--font-grotesk);
   color: var(--text-strong);
+}
+
+.openingRole svg {
+  flex: none;
+  inline-size: var(--space-4);
+  block-size: var(--space-4);
 }
 
 .openingHeadline {
@@ -801,6 +810,29 @@
   gap: var(--space-2);
 }
 
+.railSocials {
+  display: inline-flex;
+  align-items: center;
+}
+
+.railSocialLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 2.25rem;
+  min-block-size: var(--hit-min);
+  border-radius: var(--radius-full);
+  color: var(--text-body);
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-instant) var(--ease-out);
+}
+
+.railSocialLink:active {
+  transform: scale(var(--press-scale));
+}
+
 .railCommand {
   border: 0 !important;
   background: transparent !important;
@@ -868,7 +900,7 @@
   animation: index-entrance var(--dur-fast) var(--ease-out);
 }
 
-.railMenuPanel a {
+.railMenuPanel > a {
   display: flex;
   align-items: center;
   min-block-size: var(--hit-min);
@@ -879,9 +911,28 @@
   font-size: var(--text-body-s);
 }
 
-.railMenuPanel a[aria-current] {
+.railMenuPanel > a[aria-current] {
   background: var(--chip-hover);
   color: var(--text-strong);
+}
+
+.railMenuSocials {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  margin-block-start: var(--space-1);
+  padding-block-start: var(--space-1);
+  border-block-start: var(--rule-w) solid var(--rail-border);
+}
+
+.railMenuSocials a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--hit-min);
+  min-block-size: var(--hit-min);
+  border-radius: var(--radius-s);
+  color: var(--text-body);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -902,6 +953,10 @@
     color: var(--text-strong);
     background: var(--chip-hover);
   }
+  .railSocialLink:hover {
+    color: var(--text-strong);
+    background: var(--chip-hover);
+  }
   .railResume:hover {
     background: var(--chip-hover);
     border-color: var(--text-strong);
@@ -909,7 +964,8 @@
   .railWordmark:hover {
     opacity: 0.78;
   }
-  .railMenuPanel a:hover {
+  .railMenuPanel > a:hover,
+  .railMenuSocials a:hover {
     background: var(--chip-hover);
     color: var(--text-strong);
   }
@@ -950,6 +1006,7 @@
   }
 
   .railPill,
+  .railSocials,
   .railCommand {
     display: none !important;
   }

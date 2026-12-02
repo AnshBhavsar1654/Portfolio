@@ -4,6 +4,13 @@
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black 18%,
+    black 82%,
+    transparent
+  );
 }
 
 .stage::after {

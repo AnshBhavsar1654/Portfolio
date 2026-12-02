@@ -62,7 +62,7 @@ export function HomeSections() {
       <Chapter id="quote" className={editorial.interlude}>
         <QuoteInterlude />
       </Chapter>
-      <Chapter id="contact" title="Let’s talk" className={editorial.closing}>
+      <Chapter id="contact" title="Let’s connect" className={editorial.closing}>
         <ContactBlock />
       </Chapter>
     </>

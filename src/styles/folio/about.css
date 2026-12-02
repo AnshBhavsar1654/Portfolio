@@ -31,7 +31,7 @@
   text-wrap: pretty;
 }
 
-.about-bio p:last-child {
+.about-bio p + p:last-child {
   border-inline-start: thin solid var(--accent);
   padding-inline-start: var(--space-3);
   color: var(--text-strong);
