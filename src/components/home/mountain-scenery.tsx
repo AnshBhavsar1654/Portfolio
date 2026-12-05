@@ -1,8 +1,6 @@
 "use client";
 
-import { ArrowDown } from "@phosphor-icons/react/dist/ssr/ArrowDown";
 import { CircleHalf } from "@phosphor-icons/react/dist/ssr/CircleHalf";
-import { Mountains } from "@phosphor-icons/react/dist/ssr/Mountains";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -27,19 +25,10 @@ function scrollBlend(value: number) {
 export function MountainScenery({
   hero,
   children,
-  navSlotId = "scenery-nav-slot",
-  heroSlotId = "scenery-hero-slot",
-  showScrollCue = true,
-  showElevationRuler = false,
 }: {
   hero: ReactNode;
   children: ReactNode;
-  navSlotId?: string;
-  heroSlotId?: string;
-  showScrollCue?: boolean;
-  showElevationRuler?: boolean;
 }) {
-  const [navSlot, setNavSlot] = useState<HTMLElement | null>(null);
   const [heroSlot, setHeroSlot] = useState<HTMLElement | null>(null);
   const [paused, setPaused] = useState(false);
   const [contours, setContours] = useState(true);
@@ -56,11 +45,10 @@ export function MountainScenery({
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      setNavSlot(document.getElementById(navSlotId));
-      setHeroSlot(document.getElementById(heroSlotId));
+      setHeroSlot(document.getElementById("scenery-hero-slot"));
     });
     return () => cancelAnimationFrame(frame);
-  }, [navSlotId, heroSlotId]);
+  }, []);
 
   useEffect(() => {
     const stage = scene.current;
@@ -188,36 +176,23 @@ export function MountainScenery({
         <div className={styles.wash} />
       </div>
 
-      {showElevationRuler ? <ElevationRuler /> : null}
-
-      <div ref={heroRegion} className={showScrollCue ? styles.hero : undefined}>
-        {hero}
-        {showScrollCue && (
-          <div className={styles.tools}>
-            <a href="#about" className={styles.explore}>
-              <ArrowDown aria-hidden />
-              Scroll to explore
-            </a>
-          </div>
-        )}
-      </div>
+      <ElevationRuler />
+      <div ref={heroRegion}>{hero}</div>
 
       {/* Desktop bottom-right floating atmosphere pill */}
-      {!navSlot ? (
-        <button
-          type="button"
-          popoverTarget={panelId}
-          className={styles.atmosphereCorner}
-          aria-label={`Landscape atmosphere: ${phaseLabel}, ${formattedTime}. Open controls`}
-        >
-          <CircleHalf aria-hidden="true" weight="fill" />
-          <span>{phaseLabel}</span>
-          <span className={styles.atmosphereDot} aria-hidden="true">
-            ·
-          </span>
-          <span className={styles.atmosphereClock}>{formattedTime}</span>
-        </button>
-      ) : null}
+      <button
+        type="button"
+        popoverTarget={panelId}
+        className={styles.atmosphereCorner}
+        aria-label={`Landscape atmosphere: ${phaseLabel}, ${formattedTime}. Open controls`}
+      >
+        <CircleHalf aria-hidden="true" weight="fill" />
+        <span>{phaseLabel}</span>
+        <span className={styles.atmosphereDot} aria-hidden="true">
+          ·
+        </span>
+        <span className={styles.atmosphereClock}>{formattedTime}</span>
+      </button>
 
       {/* Mobile inline atmosphere pill next to the primary hero CTA */}
       {heroSlot &&
@@ -232,21 +207,6 @@ export function MountainScenery({
             <span>{phaseLabel}</span>
           </button>,
           heroSlot
-        )}
-
-      {/* Legacy nav slot support for /dev/hero-lab */}
-      {navSlot &&
-        createPortal(
-          <button
-            type="button"
-            popoverTarget={panelId}
-            className={styles.sceneryIcon}
-            aria-label="Open landscape playground"
-            title="Open landscape playground"
-          >
-            <Mountains aria-hidden />
-          </button>,
-          navSlot
         )}
 
       {/* Single shared popover for landscape time, camera, contours, and motion */}

@@ -27,7 +27,7 @@ const presentation = {
   },
 };
 
-export type SelectedProjectId = keyof typeof presentation;
+type SelectedProjectId = keyof typeof presentation;
 
 function isSelectedProject(slug: string): slug is SelectedProjectId {
   return Object.hasOwn(presentation, slug);
@@ -51,25 +51,3 @@ export const selectedProjects = projects.flatMap((project) => {
       ]
     : [];
 });
-
-export const translationSample = {
-  input: "What is your name?",
-  output: "તમારું નામ શું છે?",
-  steps: ["SentencePiece", "Encoder", "Decoder", "Beam search"],
-};
-
-// Ball-by-ball model estimates from web/public/matches/1.json in Pressure Index.
-export const pressureSample = {
-  match: "England vs West Indies",
-  date: "22 January 2022",
-  team: "England",
-  probability: [
-    0.516, 0.507, 0.497, 0.488, 0.479, 0.531, 0.37, 0.365, 0.359, 0.354, 0.39,
-    0.242, 0.108, 0.107, 0.106, 0.105, 0.105, 0.105,
-  ],
-  events: [
-    { after: 5, name: "Roy wicket" },
-    { after: 10, name: "Banton wicket" },
-    { after: 11, name: "Ali wicket" },
-  ],
-};

@@ -39,7 +39,7 @@ body {
   }
 }
 
-/* Decorative bleed (badges, wordmark, ticker) must never create a scrollbar. */
+/* Keep decorative bleed from creating a horizontal scrollbar. */
 body {
   overflow-x: clip;
 }

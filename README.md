@@ -1,47 +1,40 @@
-# Ansh Bhavsar — Portfolio
+﻿# Ansh Bhavsar Portfolio
 
-Personal portfolio: calm, editorial, evidence-first. Next.js 16 (App Router),
-React 19, TypeScript, Tailwind v4, `motion`.
+Personal portfolio built with Next.js App Router, React, TypeScript, Tailwind CSS,
+Motion, and Three.js.
 
-## Run
+## Development
 
-```bash
-npm install
+```sh
+npm ci
 npm run dev
+npm run ci
 ```
 
-## Checks
+`npm run ci` checks formatting, lint, types, and the production build. The npm
+install, dev, and build scripts copy the PDF.js runtime and worker into
+`public/pdfjs/`.
 
-```bash
-npm run ci   # format:check → lint → typecheck → build
-```
-
-## Site URL
-
-Live at https://anshbhavsar.vercel.app. No domain is hard-coded anywhere.
-`NEXT_PUBLIC_SITE_URL` wins; otherwise the site falls back to the Vercel
-production URL, then `http://localhost:3000`. Documented in `.env`.
-
-```bash
-# .env / Vercel env (Production)
-NEXT_PUBLIC_SITE_URL=https://anshbhavsar.vercel.app
-```
-
-## Structure
-
-- `src/content/*` — the only place facts about Ansh live (profile, projects,
-  experience, skills). Never hard-code a number, date, employer,
-  link or domain in a component. Never add a phone number.
-- `src/styles/folio/*.css` — design tokens (colours, motion, typography,
-  spacing, base). No raw hex/px/ms in components.
-- `src/components/site/*` — shell: nav, footer, theme toggle, section
-  primitives, reveal, count-up.
-- `src/components/home/*` — home sections: hero, about, experience list,
-  work list, skills, contact form.
-- `plans/` — local implementation specs (gitignored, never pushed).
+Set `NEXT_PUBLIC_SITE_URL` to the canonical production URL. When it is unset,
+the app uses `VERCEL_PROJECT_PRODUCTION_URL`, then `http://localhost:3000`.
 
 ## Routes
 
-`/` (Hero → About → Experience → Work → Skills → Contact),
-`/work`, `/work/[slug]`, `/contact`, `/resume` (→ `/Ansh_Resume.pdf`).
-`/projects/*` redirects to `/work/*`.
+- `/` opens the mountain hero, About, Journey, selected work, toolkit, quotes, and contact.
+- `/work` lists projects with filters. `/work/[slug]` shows an individual project.
+- `/journey/[slug]` shows a role or education entry. `/contact` opens the contact form.
+- `/resume` redirects to the PDF. Résumé links also open the in-page viewer.
+- `/projects` and `/projects/[slug]` redirect to their `/work` equivalents.
+- `/api/barcelona-match` provides the About section's match data.
+
+## Source layout
+
+- `src/app/` contains routes, metadata, the application shell, and font loading.
+- `src/content/` contains portfolio copy and data.
+- `src/components/home/` contains the hero, navigation rail, and homepage sections.
+- `src/components/site/` contains shared UI, including the command palette and résumé viewer.
+- `src/lib/landscape/` contains the procedural mountain renderer and scene presets.
+- `src/styles/folio/` contains the shared palette, typography, spacing, and motion tokens.
+
+Use the homepage's Atmosphere controls to check lighting, camera framing,
+contours, and motion. The renderer includes an SVG fallback for browsers without WebGL.

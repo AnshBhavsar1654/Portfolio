@@ -5,6 +5,6 @@ import { HomeNavigation } from "@/components/home/home-navigation";
 
 export function SiteNav() {
   const pathname = usePathname();
-  if (pathname === "/" || pathname.startsWith("/dev/")) return null;
-  return <HomeNavigation treatment="rail" mode="site" />;
+  if (pathname === "/") return null;
+  return <HomeNavigation mode="site" />;
 }

@@ -13,11 +13,10 @@ export const sans = Hanken_Grotesk({
   display: "swap",
 });
 
-// Hero display & technical interface voice: IBM Plex Sans Light/Regular gives
-// razor-sharp engineering precision over the nocturnal alpine relief.
+// Hero copy and rail navigation use IBM Plex Sans.
 export const grotesk = IBM_Plex_Sans({
   subsets: ["latin"],
-  weight: ["200", "300", "400", "500", "600"],
+  weight: ["400", "500"],
   variable: "--font-grotesk",
   display: "swap",
 });

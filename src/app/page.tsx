@@ -10,17 +10,12 @@ export default function Home() {
   return (
     <div
       className={`${presentation.presentation} ${styles.homepage} ${editorial.editorial}`}
-      data-nav-treatment="rail"
       data-opening
       data-home-page
       data-lenis-prevent-wheel
     >
-      <HomeNavigation treatment="rail" />
-      <MountainScenery
-        hero={<OpeningHero />}
-        showScrollCue={false}
-        showElevationRuler
-      >
+      <HomeNavigation />
+      <MountainScenery hero={<OpeningHero />}>
         <HomeSections />
       </MountainScenery>
     </div>

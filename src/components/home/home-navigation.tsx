@@ -1,8 +1,6 @@
 "use client";
 
 import { EnvelopeSimple } from "@phosphor-icons/react/dist/ssr/EnvelopeSimple";
-import { FileText } from "@phosphor-icons/react/dist/ssr/FileText";
-import { List } from "@phosphor-icons/react/dist/ssr/List";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
@@ -50,15 +48,7 @@ function activeFromPathname(pathname: string) {
   return "";
 }
 
-export function HomeNavigation({
-  treatment = "rail",
-  scenerySlotId = "scenery-nav-slot",
-  mode = "home",
-}: {
-  treatment?: "rail" | "index" | "masthead";
-  scenerySlotId?: string;
-  mode?: "home" | "site";
-}) {
+export function HomeNavigation({ mode = "home" }: { mode?: "home" | "site" }) {
   const pathname = usePathname();
   const [scrollActive, setScrollActive] = useState("top");
   const [atTop, setAtTop] = useState(true);
@@ -118,223 +108,146 @@ export function HomeNavigation({
 
   const current = sections.find(({ id }) => id === active)?.label ?? "Home";
 
-  if (treatment === "rail") {
-    return (
-      <header
-        className={styles.railHeader}
-        data-navigation="rail"
-        data-at-top={atTop || undefined}
-      >
-        <nav className={styles.railNav} aria-label="Primary">
+  return (
+    <header className={styles.railHeader} data-at-top={atTop || undefined}>
+      <nav className={styles.railNav} aria-label="Primary">
+        {mode === "site" ? (
+          <Link
+            href="/"
+            className={styles.railWordmark}
+            aria-label={`${profile.name}, home`}
+          >
+            <LogoMark />
+          </Link>
+        ) : (
+          <a
+            href="#top"
+            className={styles.railWordmark}
+            aria-label={`${profile.name}, home`}
+          >
+            <LogoMark />
+          </a>
+        )}
+
+        <div className={styles.railPill}>
+          {sections.slice(1).map(({ id, label }) =>
+            mode === "site" ? (
+              <Link
+                key={id}
+                href={sectionHref(id)}
+                className={styles.railLink}
+                aria-current={id === active ? "location" : undefined}
+              >
+                {label.toLowerCase()}
+              </Link>
+            ) : (
+              <a
+                key={id}
+                href={sectionHref(id)}
+                className={styles.railLink}
+                aria-current={id === active ? "location" : undefined}
+              >
+                {label.toLowerCase()}
+              </a>
+            )
+          )}
+        </div>
+
+        <div className={styles.railActions}>
           {mode === "site" ? (
-            <Link
-              href="/"
-              className={styles.railWordmark}
-              aria-label={`${profile.name}, home`}
-            >
-              <LogoMark />
+            <Link href="/#work" className={styles.mobileQuickLink}>
+              projects
             </Link>
           ) : (
-            <a
-              href="#top"
-              className={styles.railWordmark}
-              aria-label={`${profile.name}, home`}
-            >
-              <LogoMark />
+            <a href="#work" className={styles.mobileQuickLink}>
+              projects
             </a>
           )}
 
-          <div className={styles.railPill}>
-            {sections.slice(1).map(({ id, label }) =>
-              mode === "site" ? (
-                <Link
-                  key={id}
-                  href={sectionHref(id)}
-                  className={styles.railLink}
-                  aria-current={id === active ? "location" : undefined}
-                >
-                  {label.toLowerCase()}
-                </Link>
-              ) : (
-                <a
-                  key={id}
-                  href={sectionHref(id)}
-                  className={styles.railLink}
-                  aria-current={id === active ? "location" : undefined}
-                >
-                  {label.toLowerCase()}
-                </a>
-              )
-            )}
-          </div>
-
-          <div className={styles.railActions}>
-            {mode === "site" ? (
-              <Link href="/#work" className={styles.mobileQuickLink}>
-                projects
-              </Link>
-            ) : (
-              <a href="#work" className={styles.mobileQuickLink}>
-                projects
-              </a>
-            )}
-
-            <button
-              className={styles.mobileMenuButton}
-              type="button"
-              popoverTarget={panelId}
-              aria-label={`Open navigation menu, current section ${current}`}
-            >
-              menu
-            </button>
-
-            <div className={styles.railSocials}>
-              {NAV_SOCIALS.map(({ label, href, brand, external }) => (
-                <a
-                  key={label}
-                  href={href}
-                  aria-label={label}
-                  title={label}
-                  className={styles.railSocialLink}
-                  {...(external
-                    ? { target: "_blank", rel: "noopener noreferrer" }
-                    : {})}
-                >
-                  {brand ? (
-                    <BrandIcon name={brand} size={17} />
-                  ) : (
-                    <EnvelopeSimple aria-hidden size={17} />
-                  )}
-                </a>
-              ))}
-            </div>
-
-            <CommandPaletteTrigger compact className={styles.railCommand} />
-
-            <ResumeTrigger
-              className={styles.railResume}
-              aria-label="Open résumé"
-            >
-              résumé
-            </ResumeTrigger>
-          </div>
-
-          <div
-            id={panelId}
-            ref={panel}
-            popover="auto"
-            className={styles.railMenuPanel}
+          <button
+            className={styles.mobileMenuButton}
+            type="button"
+            popoverTarget={panelId}
+            aria-label={`Open navigation menu, current section ${current}`}
           >
-            {sections.map(({ id, label }) =>
-              mode === "site" ? (
-                <Link
-                  key={id}
-                  href={sectionHref(id)}
-                  aria-current={id === active ? "location" : undefined}
-                  onClick={closeIndex}
-                >
-                  {label.toLowerCase()}
-                </Link>
-              ) : (
-                <a
-                  key={id}
-                  href={sectionHref(id)}
-                  aria-current={id === active ? "location" : undefined}
-                  onClick={closeIndex}
-                >
-                  {label.toLowerCase()}
-                </a>
-              )
-            )}
-            <div className={styles.railMenuSocials}>
-              {NAV_SOCIALS.map(({ label, href, brand, external }) => (
-                <a
-                  key={label}
-                  href={href}
-                  aria-label={label}
-                  title={label}
-                  onClick={() => panel.current?.hidePopover()}
-                  {...(external
-                    ? { target: "_blank", rel: "noopener noreferrer" }
-                    : {})}
-                >
-                  {brand ? (
-                    <BrandIcon name={brand} size={18} />
-                  ) : (
-                    <EnvelopeSimple aria-hidden size={18} />
-                  )}
-                </a>
-              ))}
-            </div>
-          </div>
-        </nav>
-      </header>
-    );
-  }
+            menu
+          </button>
 
-  const masthead = treatment === "masthead";
-  return (
-    <header
-      className={styles.header}
-      data-navigation={treatment}
-      data-at-top={atTop || undefined}
-    >
-      <nav className={styles.nav} aria-label="Primary">
-        <a
-          href="#top"
-          className={styles.wordmark}
-          aria-label={`${profile.name}, home`}
-        >
-          <LogoMark />
-        </a>
-        {masthead ? (
-          <div className={styles.links}>
-            {sections.slice(1).map(({ id, label }) => (
+          <div className={styles.railSocials}>
+            {NAV_SOCIALS.map(({ label, href, brand, external }) => (
               <a
-                key={id}
-                href={`#${id}`}
-                aria-current={id === active ? "location" : undefined}
+                key={label}
+                href={href}
+                aria-label={label}
+                title={label}
+                className={styles.railSocialLink}
+                {...(external
+                  ? { target: "_blank", rel: "noopener noreferrer" }
+                  : {})}
               >
-                {label}
+                {brand ? (
+                  <BrandIcon name={brand} size={17} />
+                ) : (
+                  <EnvelopeSimple aria-hidden size={17} />
+                )}
               </a>
             ))}
           </div>
-        ) : (
-          <>
-            <button
-              className={styles.indexButton}
-              type="button"
-              popoverTarget={panelId}
-              aria-label={`Section index, current section ${current}`}
-            >
-              <List aria-hidden /> <span>{atTop ? "Index" : current}</span>
-            </button>
-            <div
-              id={panelId}
-              ref={panel}
-              popover="auto"
-              className={styles.indexPanel}
-            >
-              {sections.map(({ id, label }) => (
-                <a
-                  key={id}
-                  href={`#${id}`}
-                  aria-current={id === active ? "location" : undefined}
-                  onClick={closeIndex}
-                >
-                  {label}
-                </a>
-              ))}
-            </div>
-          </>
-        )}
-        <div className={styles.utilities}>
-          <div id={scenerySlotId} className={styles.scenerySlot} />
-          <CommandPaletteTrigger compact className={styles.command} />
-          <ResumeTrigger className={styles.navResume} aria-label="Open résumé">
-            <FileText aria-hidden />
-            <span>Résumé</span>
+
+          <CommandPaletteTrigger compact className={styles.railCommand} />
+
+          <ResumeTrigger className={styles.railResume} aria-label="Open résumé">
+            résumé
           </ResumeTrigger>
+        </div>
+
+        <div
+          id={panelId}
+          ref={panel}
+          popover="auto"
+          className={styles.railMenuPanel}
+        >
+          {sections.map(({ id, label }) =>
+            mode === "site" ? (
+              <Link
+                key={id}
+                href={sectionHref(id)}
+                aria-current={id === active ? "location" : undefined}
+                onClick={closeIndex}
+              >
+                {label.toLowerCase()}
+              </Link>
+            ) : (
+              <a
+                key={id}
+                href={sectionHref(id)}
+                aria-current={id === active ? "location" : undefined}
+                onClick={closeIndex}
+              >
+                {label.toLowerCase()}
+              </a>
+            )
+          )}
+          <div className={styles.railMenuSocials}>
+            {NAV_SOCIALS.map(({ label, href, brand, external }) => (
+              <a
+                key={label}
+                href={href}
+                aria-label={label}
+                title={label}
+                onClick={() => panel.current?.hidePopover()}
+                {...(external
+                  ? { target: "_blank", rel: "noopener noreferrer" }
+                  : {})}
+              >
+                {brand ? (
+                  <BrandIcon name={brand} size={18} />
+                ) : (
+                  <EnvelopeSimple aria-hidden size={18} />
+                )}
+              </a>
+            ))}
+          </div>
         </div>
       </nav>
     </header>

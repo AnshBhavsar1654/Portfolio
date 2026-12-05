@@ -15,7 +15,7 @@ export function OpeningHero() {
         <p className={styles.openingHeadline}>
           {profile.heroHeadline.join(" ")}
         </p>
-        <p className={styles.openingRole}>
+        <p className={styles.openingLocation}>
           <MapPin aria-hidden="true" weight="fill" />
           <span>{profile.location}</span>
         </p>
@@ -23,7 +23,7 @@ export function OpeningHero() {
         <p className={styles.openingSummary}>{profile.heroSummaryLead}</p>
 
         <div className={styles.openingActions}>
-          <a className={styles.bracketCta} href="#work">
+          <a className={styles.openingPrimary} href="#work">
             <span>Explore projects</span>
             <ArrowRight aria-hidden="true" />
           </a>

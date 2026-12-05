@@ -6,6 +6,7 @@ node_modules/
 out/
 build/
 next-env.d.ts
+*.tsbuildinfo
 
 # generated PDF.js runtime (scripts/sync-pdfjs.mjs)
 public/pdfjs/

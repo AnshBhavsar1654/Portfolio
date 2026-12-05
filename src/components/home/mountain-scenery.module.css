@@ -96,60 +96,6 @@
   background: var(--scenery-reading-tint);
 }
 
-.hero {
-  position: relative;
-}
-
-.tools {
-  position: absolute;
-  z-index: 20;
-  inset-inline-start: max(
-    var(--space-4),
-    calc((100% - var(--layout-max)) / 2 + var(--space-4))
-  );
-  inset-block-end: var(--space-5);
-}
-
-.explore,
-.sceneryIcon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  min-height: var(--hit-min);
-  color: var(--text-strong);
-}
-
-.explore {
-  padding: var(--space-2) var(--space-3);
-  border: thin solid var(--scenery-control-border);
-  background: var(--scenery-control);
-  font-size: var(--text-caption);
-}
-
-.explore svg,
-.sceneryIcon svg {
-  width: var(--space-4);
-  height: var(--space-4);
-}
-
-.sceneryIcon {
-  width: var(--hit-min);
-  border: thin solid var(--line);
-  border-radius: var(--radius-nav-inner);
-  color: var(--text-muted);
-  cursor: pointer;
-  transition:
-    transform var(--dur-instant) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out);
-}
-
-.sceneryIcon:active {
-  transform: scale(var(--press-scale));
-}
-
-/* Concept 3 floating bottom-right atmosphere trigger pill */
 .atmosphereCorner,
 .atmosphereInline {
   display: inline-flex;
@@ -206,13 +152,6 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .sceneryIcon:hover {
-    color: var(--text-strong);
-    background: var(--surface-2);
-  }
-  .explore:hover {
-    border-color: var(--text-strong);
-  }
   .atmosphereCorner:hover,
   .atmosphereInline:hover {
     color: var(--text-strong);
@@ -227,12 +166,6 @@
   }
   .atmosphereInline {
     display: inline-flex;
-  }
-  .hero {
-    padding-block-end: calc(var(--hit-min) + var(--space-6));
-  }
-  .tools {
-    inset-block-end: var(--space-4);
   }
   .scrim {
     background:

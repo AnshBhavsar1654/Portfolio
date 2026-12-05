@@ -38,9 +38,6 @@ export const duskTime = 405;
 export const cycleMinutes = 1440;
 export const cameraRange = { wide: 29, close: 15 };
 
-// Preserved export for compatibility; Concept 3 replaces the lake with misty valleys.
-export const lakeLevel = -2.0;
-
 // Minutes after noon. Scrolling carries the evening from last-light rim alpenglow
 // into deep starlit twilight.
 export const eveningStops = [

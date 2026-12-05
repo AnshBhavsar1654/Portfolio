@@ -12,28 +12,17 @@
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
-  --color-surface-glass: var(--surface-glass);
-  --color-fg-primary: var(--fg-primary);
-  --color-fg-secondary: var(--fg-secondary);
-  --color-fg-muted: var(--fg-muted);
-  --color-fg-accent: var(--fg-accent);
   --color-strong: var(--text-strong);
   --color-body: var(--text-body);
   --color-muted: var(--text-muted);
   --color-line: var(--line);
   --color-rule: var(--rule);
   --color-accent: var(--accent);
-  --color-signal: var(--signal-positive);
   --color-accent-hover: var(--accent-hover);
   --color-accent-wash: var(--accent-wash);
   --color-on-accent: var(--on-accent);
   --color-brand-github: var(--brand-github);
-  --color-brand-linkedin: var(--brand-linkedin);
-  --color-brand-instagram: var(--brand-instagram);
-  --color-brand-youtube: var(--brand-youtube);
-  --color-brand-gmail: var(--brand-gmail);
   --color-brand-leetcode: var(--brand-leetcode);
-  --color-brand-x: var(--brand-x);
   --color-brand-nextdotjs: var(--brand-nextdotjs);
   --color-brand-fastapi: var(--brand-fastapi);
   --color-brand-flask: var(--brand-flask);
@@ -48,7 +37,6 @@
   --color-brand-pytorch: var(--brand-pytorch);
   --color-brand-scikitlearn: var(--brand-scikitlearn);
   --color-brand-huggingface: var(--brand-huggingface);
-  --color-brand-huggingface-link: var(--brand-huggingface-link);
   --color-brand-opencv: var(--brand-opencv);
   --color-brand-redis: var(--brand-redis);
   --color-brand-numpy: var(--brand-numpy);
@@ -80,51 +68,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-::selection {
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-/* Disclosure height animation: grid-rows trick, transform-free but cheap. */
-.disclosure {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows var(--dur-slow) var(--ease-out-soft);
-}
-
-.disclosure[data-open="true"] {
-  grid-template-rows: 1fr;
-}
-
-.disclosure > div {
-  overflow: hidden;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .disclosure {
-    transition: none;
-  }
-}
-
-/* Stacked cards (jobs, projects). Each card pins under the nav a step lower
-   than the one before, so the next card slides over it and the earlier
-   card's top edge stays visible; scrolling up unpins them in reverse. Pure
-   CSS sticky, no scroll handlers. Only on screens tall and wide enough for a
-   whole card: a pinned card taller than the viewport would hide its own
-   bottom. Covered cards go opaque so text never shows through the glass. */
-@media (min-width: 768px) and (min-height: 640px) {
-  .stack-card {
-    position: sticky;
-    top: calc(var(--stack-top) + var(--stack-i, 0) * var(--stack-step));
-  }
-
-  .stack-card.glass,
-  .stack-card .glass,
-  .stack-card .panel-soft {
-    background: var(--surface);
-  }
-}
-
 /* Heading emphasis: serif italic, one word per heading. */
 .accent-serif {
   font-family: var(--font-display);
@@ -133,17 +76,9 @@ body {
   letter-spacing: -0.01em;
 }
 
-/* Solid ink surfaces. .glass and .panel-soft keep their names (many
-   components use them) but are now flat printed panels: no blur, no sheen. */
-.glass,
-.panel-soft {
+.glass {
   background: var(--surface);
-  border: 1px solid var(--line);
-}
-
-/* Feature panels use the stronger editorial rule. */
-.panel-soft {
-  border: var(--rule-w) solid var(--rule);
+  border: var(--rule-w) solid var(--line);
 }
 
 /* Soft page-coloured halo so text stays readable over a halftone backdrop. */
@@ -155,130 +90,14 @@ body {
 }
 
 /* Cards, forms and filled buttons have their own background: no halo. */
-.halo :is(.glass, .panel-soft, article, form, button, .bg-accent, .bg-strong) {
+.halo :is(.glass, article, form, button, .bg-accent, .bg-strong) {
   text-shadow: none;
 }
-
-/* ---------------------------------------------------------------------------
-   Motion kit: ticker, link sweep, fills.
-   All timing comes from folio/motion.css; loops are switched off under
-   reduced motion at the bottom of this block.
-   ------------------------------------------------------------------------ */
 
 /* Display emphasis inherits the current landscape accent. */
 .accent-shine {
   color: var(--accent);
   padding-inline: 0.04em 0.14em;
-}
-
-/* Infinite ticker. The track holds the list twice, so sliding it by half
-   lands exactly where it started. Edges fade out; hover pauses the row. */
-@keyframes marquee-x {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.marquee {
-  overflow: hidden;
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 8%,
-    #000 92%,
-    transparent
-  );
-}
-
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee-x var(--dur-marquee) linear infinite;
-}
-
-.marquee[data-reverse] .marquee-track {
-  animation-direction: reverse;
-}
-
-.marquee:hover .marquee-track {
-  animation-play-state: paused;
-}
-
-/* Link underline that sweeps in from the left in the accent colour.
-   A faint resting line keeps it reading as a link. */
-.link-sweep {
-  position: relative;
-}
-
-.link-sweep::before,
-.link-sweep::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0.45rem;
-  height: 1px;
-}
-
-.link-sweep::before {
-  background: var(--line);
-}
-
-.link-sweep::after {
-  background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform var(--dur-slow) var(--ease-base);
-}
-
-.link-sweep:hover::after,
-.link-sweep:focus-visible::after {
-  transform: scaleX(1);
-}
-
-/* Pill that floods with ink from its leading dot on hover. */
-.btn-fill {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  transition: color var(--dur-slow) var(--ease-base);
-}
-
-.btn-fill::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--text-strong);
-  clip-path: circle(0% at var(--fill-x, 1.5rem) 50%);
-  transition: clip-path var(--dur-slow) var(--ease-base);
-}
-
-.btn-fill:hover,
-.btn-fill:focus-visible {
-  color: var(--bg);
-}
-
-.btn-fill:hover::before,
-.btn-fill:focus-visible::before {
-  clip-path: circle(150% at var(--fill-x, 1.5rem) 50%);
-}
-
-.btn-fill-dot {
-  transition:
-    opacity var(--dur-base) var(--ease-base),
-    scale var(--dur-base) var(--ease-base);
-}
-
-.btn-fill:hover .btn-fill-dot,
-.btn-fill:focus-visible .btn-fill-dot {
-  opacity: 0;
-  scale: 3;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .marquee-track {
-    animation: none;
-  }
 }
 
 /* Flat contribution grid entrance. The client wrapper arms the grid (cells
