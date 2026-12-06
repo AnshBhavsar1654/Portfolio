@@ -13,6 +13,11 @@
     6.5vw,
     5.25rem
   ); /* journey chapter titles */
+  --text-display-project: clamp(
+    2.5rem,
+    4.5vw,
+    4rem
+  ); /* project titles beside the gallery */
   --text-metric: clamp(2rem, 3.5vw, 2.5rem); /* margin-note figures */
   --text-lead-serif: clamp(1.25rem, 2vw, 1.5rem); /* serif lead paragraphs */
   --text-title-m: 1.375rem;

@@ -33,7 +33,7 @@ export function ProjectGallery({
               alt={item.alt}
               fill
               priority={index === 0}
-              sizes="(max-width: 75rem) 100vw, 75rem"
+              sizes="(max-width: 64rem) 100vw, 42rem"
               data-active={index === active || undefined}
               aria-hidden={index === active ? undefined : true}
             />

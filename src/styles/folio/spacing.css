@@ -13,6 +13,7 @@
   --ruler-tick-w: 0.375rem;
   --ruler-tick-major-w: 0.625rem;
   --ruler-tick-active-w: 1rem;
+  --ruler-camp-scale: 1.6667; /* major tick width / minor tick width */
   --radius-card: var(--radius-m);
 }
 
@@ -33,6 +34,7 @@
 
 :root {
   --ht-photo-cell: 4px;
+  --quote-ridge-h: 32%; /* ridgeline height in the quote backdrop */
 }
 
 /* Spacing scale (4px base). Components pick from this; no ad-hoc rem/px. */
@@ -84,6 +86,7 @@
 /* Project pages: reading column, margin-note column and gallery thumbnails. */
 :root {
   --project-main: 46rem;
+  --project-hero-split: 5fr 6fr; /* hero text : gallery */
   --project-aside: 12rem;
   --project-thumb: 7.5rem;
   --project-frame-dot: 0.5rem;

@@ -29,7 +29,7 @@ import { skillGroups } from "@/content/skills";
 import { cn } from "@/lib/cn";
 
 // Logo wall: one flat grid of square tiles, no group headings. Each tile is
-// the real brand mark in its official colour (a neutral Phosphor glyph for
+// the real brand mark (ink at rest, official colour on hover) (a neutral Phosphor glyph for
 // concepts simple-icons doesn't cover) over its name in mono. The order
 // follows skillGroups so what leads the work comes first, but nothing is
 // labelled or ranked. Official colours live as --brand-* token pairs in
@@ -91,26 +91,36 @@ const BRAND: Record<string, Brand> = {
   Tableau: { path: TABLEAU_PATH, cls: "text-brand-tableau" },
 };
 
+// Marks rest in the notebook's ink so the wall stays within the scene's
+// palette. On hover the official brand colour fades in over the ink layer.
 function SkillMark({ name }: { name: string }) {
   const brand = BRAND[name];
+  if (!brand) {
+    return (
+      <span aria-hidden className="grid size-9 shrink-0 place-items-center">
+        <ShapesIcon className="text-muted size-7" />
+      </span>
+    );
+  }
+  const glyph = (cls: string) => (
+    <svg viewBox="0 0 24 24" className={cn("size-7 fill-current", cls)}>
+      <path d={brand.path} />
+    </svg>
+  );
   return (
     <span
       aria-hidden
-      className={cn(
-        "grid size-9 shrink-0 place-items-center rounded-(--radius-s)",
-        brand?.needsLightBacking && "bg-(--brand-dark-mark-bg)"
-      )}
+      className="grid size-9 shrink-0 *:col-start-1 *:row-start-1 *:grid *:size-full *:place-items-center *:rounded-(--radius-s)"
     >
-      {brand ? (
-        <svg
-          viewBox="0 0 24 24"
-          className={cn("size-7 fill-current", brand.cls)}
-        >
-          <path d={brand.path} />
-        </svg>
-      ) : (
-        <ShapesIcon className="text-muted size-7" />
-      )}
+      <span>{glyph("text-muted")}</span>
+      <span
+        className={cn(
+          "opacity-0 transition-opacity duration-(--dur-fast) ease-(--ease-out) [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100",
+          brand.needsLightBacking && "bg-(--brand-dark-mark-bg)"
+        )}
+      >
+        {glyph(brand.cls)}
+      </span>
     </span>
   );
 }
@@ -122,7 +132,7 @@ export function Skills() {
       {all.map((s) => (
         <li
           key={s}
-          className="border-line bg-surface text-body flex min-h-24 flex-col items-center justify-center gap-3 rounded-(--radius-s) border px-2 py-4 text-center"
+          className="group border-line bg-surface text-body flex min-h-24 flex-col items-center justify-center gap-3 rounded-(--radius-s) border px-2 py-4 text-center"
         >
           <SkillMark name={s} />
           <span className="text-body font-mono text-xs leading-tight">{s}</span>

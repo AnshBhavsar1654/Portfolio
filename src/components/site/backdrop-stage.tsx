@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { HalftoneImage } from "@/components/site/halftone-image";
 import { art } from "@/content/art";
+import { silhouette } from "@/lib/landscape/silhouette";
 import { quotes } from "@/content/quote";
 import styles from "./quote-backdrop.module.css";
 
@@ -64,6 +65,23 @@ export function BackdropStage() {
           </div>
         );
       })}
+      {/* The range rises in front of the portraits, so the quotes hang in
+          the night sky above the same mountains as the rest of the page. */}
+      <svg
+        viewBox={silhouette.bandViewBox}
+        preserveAspectRatio="xMidYMin slice"
+        className={styles.ridge}
+      >
+        <path className={styles.ridgeFar} d={silhouette.farRidge} />
+        <path
+          className={styles.ridgeRim}
+          d={silhouette.rimEdge}
+          fill="none"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        />
+        <path className={styles.ridgeNear} d={silhouette.nearRidge} />
+      </svg>
     </div>
   );
 }

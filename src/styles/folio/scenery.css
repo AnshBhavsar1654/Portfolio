@@ -28,6 +28,13 @@ main:has(> [data-folio-appearance]) + footer {
   --dusk-fallback-ridge: #0d1220;
   --dusk-fallback-rim: #c97242;
   --dusk-fallback-contour: rgb(164 190 226 / 22%);
+  /* Inner-page horizon: the range after sunset, a last ember on the summit. */
+  --horizon-glow: rgb(201 114 66 / 16%);
+  --horizon-rim: rgb(201 114 66 / 70%);
+  --horizon-h: 34rem;
+  --horizon-ground-h: 16rem;
+  --horizon-ridge-h: 62%;
+  --horizon-peak-x: 68%;
   /* Dusk grade for photos placed over the dark ground. */
   --media-dusk-filter: saturate(0.8) brightness(0.78) sepia(0.12);
   /* Lighter grade for interface screenshots, so bright UIs do not flash. */

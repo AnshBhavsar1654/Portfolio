@@ -55,6 +55,11 @@
   --ht-photo-opacity: 0.62;
   --ht-dot-opacity: 0.28;
   --ht-veil: 54%;
+
+  /* Ridgeline in front of the quote portraits, matching the blue-hour scene. */
+  --quote-ridge-far: rgb(18 26 43 / 78%);
+  --quote-ridge-near: rgb(8 12 22 / 92%);
+  --quote-ridge-rim: rgb(201 114 66 / 55%);
 }
 
 [data-folio-appearance="light"],
@@ -94,6 +99,9 @@ main:has(> [data-folio-appearance="light"]) + footer {
   --ruler-tick: rgb(32 36 43 / 22%);
   --ruler-tick-major: rgb(32 36 43 / 48%);
   --ruler-active: var(--fg-primary);
+  --quote-ridge-far: rgb(226 218 205 / 78%);
+  --quote-ridge-near: rgb(211 202 187 / 92%);
+  --quote-ridge-rim: rgb(185 128 87 / 60%);
 }
 
 /* Resolve aliases against the active palette, including nested paper sections. */

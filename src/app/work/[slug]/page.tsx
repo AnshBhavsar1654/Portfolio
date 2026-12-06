@@ -4,6 +4,7 @@ import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr/ArrowUpRight";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { Horizon } from "@/components/site/horizon";
 import { ProjectGallery } from "@/components/work/project-gallery";
 import styles from "@/components/work/project-page.module.css";
 import { projects, type Project } from "@/content/projects";
@@ -86,50 +87,53 @@ export default async function Page({ params }: PageProps<"/work/[slug]">) {
 
   return (
     <article className={styles.page}>
+      <Horizon placement="sky" />
       <Link href="/work" className={styles.back}>
         <ArrowLeft aria-hidden /> All projects
       </Link>
 
-      <header className={styles.hero}>
-        <p className={styles.category}>{p.category}</p>
-        <h1 className={styles.title}>{p.title}</h1>
-        <p className={styles.question}>{p.question}</p>
-        <p className={styles.summary}>{p.summary}</p>
-        <div className={styles.actions}>
-          {primary && (
-            <a
-              href={primary.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.buttonPrimary}
-            >
-              {primary.label}
-              <ArrowUpRight aria-hidden />
-            </a>
-          )}
-          {secondary && (
-            <a
-              href={secondary.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.buttonSecondary}
-            >
-              {secondary.label}
-              <ArrowUpRight aria-hidden />
-            </a>
-          )}
-        </div>
-        <ul className={styles.stack} aria-label="Built with">
-          {p.tags.map((tag) => (
-            <li key={tag}>{tag}</li>
-          ))}
-        </ul>
-      </header>
+      <div className={styles.top}>
+        <header className={styles.hero}>
+          <p className={styles.category}>{p.category}</p>
+          <h1 className={styles.title}>{p.title}</h1>
+          <p className={styles.question}>{p.question}</p>
+          <p className={styles.summary}>{p.summary}</p>
+          <div className={styles.actions}>
+            {primary && (
+              <a
+                href={primary.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.buttonPrimary}
+              >
+                {primary.label}
+                <ArrowUpRight aria-hidden />
+              </a>
+            )}
+            {secondary && (
+              <a
+                href={secondary.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.buttonSecondary}
+              >
+                {secondary.label}
+                <ArrowUpRight aria-hidden />
+              </a>
+            )}
+          </div>
+          <ul className={styles.stack} aria-label="Built with">
+            {p.tags.map((tag) => (
+              <li key={tag}>{tag}</li>
+            ))}
+          </ul>
+        </header>
 
-      <ProjectGallery
-        items={p.gallery}
-        address={primary ? hostname(primary.href) : undefined}
-      />
+        <ProjectGallery
+          items={p.gallery}
+          address={primary ? hostname(primary.href) : undefined}
+        />
+      </div>
 
       <div className={styles.body}>
         <dl className={styles.margin}>
@@ -212,6 +216,7 @@ export default async function Page({ params }: PageProps<"/work/[slug]">) {
         {previous && <PagerLink project={previous} direction="previous" />}
         {next && <PagerLink project={next} direction="next" />}
       </nav>
+      <Horizon placement="ground" />
     </article>
   );
 }

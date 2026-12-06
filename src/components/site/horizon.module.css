@@ -1,0 +1,62 @@
+.sky,
+.ground {
+  overflow: hidden;
+  inline-size: 100vw;
+  pointer-events: none;
+}
+
+.sky {
+  position: absolute;
+  z-index: -1;
+  inset-block-start: 0;
+  inset-inline-start: 50%;
+  block-size: var(--horizon-h);
+  margin-inline-start: -50vw;
+  background: linear-gradient(180deg, var(--bg), var(--blue-hour-horizon) 75%);
+  mask-image: linear-gradient(180deg, black 55%, transparent);
+}
+
+.ground {
+  position: relative;
+  block-size: var(--horizon-ground-h);
+  margin-block-start: var(--space-7);
+  margin-inline: calc(50% - 50vw);
+  background:
+    radial-gradient(
+      ellipse 30% 55% at var(--horizon-peak-x) 45%,
+      var(--horizon-glow),
+      transparent 70%
+    ),
+    linear-gradient(180deg, var(--bg), var(--blue-hour-horizon) 70%);
+  mask-image: linear-gradient(
+    180deg,
+    transparent,
+    black 35%,
+    black 75%,
+    transparent
+  );
+}
+
+.scene {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  inline-size: 100%;
+  block-size: var(--horizon-ridge-h);
+}
+
+.ground .scene {
+  block-size: 100%;
+}
+
+.far {
+  fill: var(--dusk-fallback-peak);
+}
+
+.rim {
+  stroke: var(--horizon-rim);
+}
+
+.near {
+  fill: var(--dusk-fallback-ridge);
+}

@@ -28,55 +28,59 @@ const CONNECT_LINKS: {
 
 export function ContactBlock() {
   return (
-    <>
-      <div className={styles.contact}>
-        <div>
-          <p className="text-body leading-(--leading-body)">
-            {profile.contact.availability}
-          </p>
-          <CopyEmail />
-          <ul className={styles.connectLinks}>
-            <li>
-              <ResumeTrigger aria-label="Resume" title="Resume">
-                <FileText aria-hidden size={22} />
-              </ResumeTrigger>
-            </li>
-            {CONNECT_LINKS.map(({ label, href, name }) => (
-              <li key={label}>
-                <a
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  title={label}
-                >
-                  <BrandIcon name={name} size={22} />
-                </a>
-              </li>
-            ))}
-            <li>
+    <div className={styles.contact}>
+      <div>
+        <p className="text-body leading-(--leading-body)">
+          {profile.contact.availability}
+        </p>
+        <CopyEmail />
+        <ul className={styles.connectLinks}>
+          <li>
+            <ResumeTrigger aria-label="Resume" title="Resume">
+              <FileText aria-hidden size={22} />
+            </ResumeTrigger>
+          </li>
+          {CONNECT_LINKS.map(({ label, href, name }) => (
+            <li key={label}>
               <a
-                href={`mailto:${profile.email}`}
-                aria-label="Email"
-                title="Email"
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={label}
+                title={label}
               >
-                <EnvelopeSimple aria-hidden size={22} />
+                <BrandIcon name={name} size={22} />
               </a>
             </li>
-          </ul>
-        </div>
-        <ContactForm />
+          ))}
+          <li>
+            <a
+              href={`mailto:${profile.email}`}
+              aria-label="Email"
+              title="Email"
+            >
+              <EnvelopeSimple aria-hidden size={22} />
+            </a>
+          </li>
+        </ul>
       </div>
-      <section
-        className={styles.activity}
-        id="activity"
-        aria-label="Engineering activity"
-      >
-        <div className={styles.activityPair}>
-          <GitHubActivity />
-          <LeetCodeActivity />
-        </div>
-      </section>
-    </>
+      <ContactForm />
+    </div>
+  );
+}
+
+// Sits under the toolkit so the page closes on the contact invitation.
+export function EngineeringActivity() {
+  return (
+    <section
+      className={styles.activity}
+      id="activity"
+      aria-label="Engineering activity"
+    >
+      <div className={styles.activityPair}>
+        <GitHubActivity />
+        <LeetCodeActivity />
+      </div>
+    </section>
   );
 }

@@ -1,5 +1,7 @@
 type JourneyOverview = {
   slug: string;
+  // Short place name for the homepage elevation ruler.
+  marker: string;
   summary: string;
   image: string;
   // First day of the final month. Omit while the entry is ongoing.
@@ -37,6 +39,7 @@ export type Experience = JourneyOverview & {
 export const experience: Experience[] = [
   {
     slug: "serin-founding-engineer",
+    marker: "Serin AI",
     summary:
       "I built cost tracking, configurable reminder calls, keyboard-first search, and production monitoring for an AI hiring platform.",
     image: serinLogo,
@@ -86,6 +89,7 @@ export const experience: Experience[] = [
   },
   {
     slug: "serin-llm-engineering-intern",
+    marker: "Serin AI",
     summary:
       "I built an LLM evaluation framework for hiring workflows, improved prompt evaluation scores by 35%, and prototyped a voice agent for interview reminders.",
     image: serinLogo,
@@ -129,6 +133,7 @@ export const experience: Experience[] = [
   },
   {
     slug: "pravi-technical-intern",
+    marker: "Pravi",
     summary:
       "I automated the collection and structuring of Gujarati news and prototyped a retrieval system for questions about government schemes.",
     image: "/img/journey/pravi.webp",
@@ -167,6 +172,7 @@ export const experience: Experience[] = [
   },
   {
     slug: "intech-ai-ml-intern",
+    marker: "Intech",
     summary:
       "I built an AI system that matches résumés to job descriptions, benchmarked models for deployment, and automated interview coordination.",
     image: "/img/journey/intech.webp",
@@ -221,6 +227,7 @@ export type Education = JourneyOverview & {
 export const education: Education[] = [
   {
     slug: "nirma-university",
+    marker: "Nirma",
     summary:
       "I studied computer science with a minor in Adaptive AI, focusing on algorithms, systems, and applied machine learning.",
     image: "/img/journey/nirma-campus.jpg",
@@ -237,6 +244,7 @@ export const education: Education[] = [
   },
   {
     slug: "hillwoods-school",
+    marker: "Hillwoods",
     summary:
       "I studied physics, chemistry, and mathematics alongside leadership roles, extracurricular activities, and inter-school sports.",
     image: "/img/journey/hillwoods.webp",
