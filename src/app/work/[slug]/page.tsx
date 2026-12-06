@@ -1,118 +1,217 @@
 import { ArrowLeft } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
+import { ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr/ArrowUpRight";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Section } from "@/components/site/section";
-import { projects } from "@/content/projects";
+import type { ReactNode } from "react";
+import { ProjectGallery } from "@/components/work/project-gallery";
+import styles from "@/components/work/project-page.module.css";
+import { projects, type Project } from "@/content/projects";
 
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export async function generateMetadata({ params }: PageProps<"/work/[slug]">) {
   const { slug } = await params;
   const p = projects.find((x) => x.slug === slug);
   return p ? { title: p.title, description: p.summary } : {};
 }
 
-export default async function Page({
-  params,
+const hostname = (url: string) => new URL(url).host;
+
+function primaryLink(p: Project) {
+  if (p.demo) return { label: "Open live demo", href: p.demo };
+  if (p.site) return { label: "Visit project site", href: p.site };
+  if (p.github) return { label: "View on GitHub", href: p.github };
+  return null;
+}
+
+function Section({
+  id,
+  title,
+  children,
 }: {
-  params: Promise<{ slug: string }>;
+  id: string;
+  title: string;
+  children: ReactNode;
 }) {
+  return (
+    <section className={styles.section} aria-labelledby={id}>
+      <h2 id={id} className={styles.sectionTitle}>
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+function PagerLink({
+  project,
+  direction,
+}: {
+  project: Project;
+  direction: "previous" | "next";
+}) {
+  return (
+    <Link
+      href={`/work/${project.slug}`}
+      className={styles.pagerLink}
+      data-direction={direction}
+    >
+      <span className={styles.pagerLabel}>
+        {direction === "previous" && <ArrowLeft aria-hidden />}
+        {direction === "previous" ? "Previous project" : "Next project"}
+        {direction === "next" && <ArrowRight aria-hidden />}
+      </span>
+      <span className={styles.pagerTitle}>{project.title}</span>
+      <span className={styles.pagerMeta}>{project.category}</span>
+    </Link>
+  );
+}
+
+export default async function Page({ params }: PageProps<"/work/[slug]">) {
   const { slug } = await params;
-  const p = projects.find((x) => x.slug === slug);
+  const index = projects.findIndex((x) => x.slug === slug);
+  const p = projects[index];
   if (!p) notFound();
 
-  const links = [
-    p.demo && { label: "Live demo", href: p.demo },
-    p.site && { label: "Project website", href: p.site },
-    p.github && { label: "Source on GitHub", href: p.github },
-  ].filter(Boolean) as { label: string; href: string }[];
+  const primary = primaryLink(p);
+  const secondary =
+    p.github && primary?.href !== p.github
+      ? { label: "Source on GitHub", href: p.github }
+      : null;
+  const previous = projects[index - 1];
+  const next = projects[index + 1];
 
   return (
-    <Section first className="pt-28 md:pt-36">
-      <Link
-        href="/work"
-        className="text-accent hover:text-accent-hover inline-flex min-h-(--hit-min) items-center gap-2 font-semibold underline-offset-4 transition-colors hover:underline"
-      >
-        <ArrowLeft aria-hidden size={16} /> All projects
+    <article className={styles.page}>
+      <Link href="/work" className={styles.back}>
+        <ArrowLeft aria-hidden /> All projects
       </Link>
-      <h1 className="font-display text-strong mt-5 max-w-[20ch] text-[length:var(--text-display-l)] leading-(--leading-display) font-[450] tracking-(--tracking-heading) text-balance">
-        {p.title}
-      </h1>
-      <p className="text-body mt-4 max-w-[59ch] text-base leading-(--leading-body)">
-        {p.summary}
-      </p>
 
-      <dl className="mt-10 grid gap-x-8 gap-y-6 sm:grid-cols-3">
-        {p.metrics.map((m) => (
-          <div key={m.label} className="border-line border-t pt-4">
-            <dd className="text-strong font-mono text-xl font-medium tracking-(--tracking-tight) break-words tabular-nums md:text-2xl">
-              {m.value}
-            </dd>
-            <dt className="text-muted mt-1.5 font-mono text-xs">{m.label}</dt>
-          </div>
-        ))}
-      </dl>
-
-      <div className="mt-12 grid gap-10 lg:grid-cols-12 lg:gap-14">
-        <div className="lg:col-span-7">
-          <h2 className="font-display text-strong text-[length:var(--text-title-m)] leading-(--leading-tight) font-medium tracking-(--tracking-tight)">
-            Highlights
-          </h2>
-          <ul className="divide-line mt-4 divide-y">
-            {p.highlights.map((h) => (
-              <li
-                key={h}
-                className="text-body py-3.5 text-base leading-(--leading-body) first:pt-0"
-              >
-                {h}
-              </li>
-            ))}
-          </ul>
+      <header className={styles.hero}>
+        <p className={styles.category}>{p.category}</p>
+        <h1 className={styles.title}>{p.title}</h1>
+        <p className={styles.question}>{p.question}</p>
+        <p className={styles.summary}>{p.summary}</p>
+        <div className={styles.actions}>
+          {primary && (
+            <a
+              href={primary.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.buttonPrimary}
+            >
+              {primary.label}
+              <ArrowUpRight aria-hidden />
+            </a>
+          )}
+          {secondary && (
+            <a
+              href={secondary.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.buttonSecondary}
+            >
+              {secondary.label}
+              <ArrowUpRight aria-hidden />
+            </a>
+          )}
         </div>
-        <div className="lg:col-span-5">
-          <h2 className="font-display text-strong text-[length:var(--text-title-m)] leading-(--leading-tight) font-medium tracking-(--tracking-tight)">
-            Built with
-          </h2>
-          <ul className="mt-4 flex flex-wrap gap-1.5">
-            {p.tags.map((t) => (
-              <li
-                key={t}
-                className="border-line bg-surface-2 text-muted rounded-(--radius-s) border px-2.5 py-1 font-mono text-xs"
-              >
-                {t}
-              </li>
-            ))}
-          </ul>
-          {links.length > 0 ? (
-            <ul className="mt-10 space-y-1">
-              {links.map((l) => (
-                <li key={l.href}>
-                  <a
-                    href={l.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-body hover:text-accent group border-line flex min-h-(--hit-min) items-center justify-between border-b py-3 text-sm font-medium transition-colors"
-                  >
-                    {l.label}
-                    <ArrowUpRight
-                      aria-hidden
-                      size={16}
-                      className="text-muted group-hover:text-accent transition-transform duration-(--dur-base) group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    />
-                  </a>
+        <ul className={styles.stack} aria-label="Built with">
+          {p.tags.map((tag) => (
+            <li key={tag}>{tag}</li>
+          ))}
+        </ul>
+      </header>
+
+      <ProjectGallery
+        items={p.gallery}
+        address={primary ? hostname(primary.href) : undefined}
+      />
+
+      <div className={styles.body}>
+        <dl className={styles.margin}>
+          {p.metrics.map((metric) => (
+            <div key={metric.label} className={styles.marginNote}>
+              <dd className={styles.marginValue}>{metric.value}</dd>
+              <dt className={styles.marginLabel}>{metric.label}</dt>
+            </div>
+          ))}
+        </dl>
+
+        <div className={styles.main}>
+          <Section id="how-it-works" title="How it works">
+            <ol className={styles.steps}>
+              {p.steps.map((step) => (
+                <li key={step.title}>
+                  <span className={styles.stepTitle}>{step.title}</span>
+                  <span className={styles.stepNote}>{step.note}</span>
+                </li>
+              ))}
+            </ol>
+          </Section>
+
+          <Section id="what-it-does" title="What it does">
+            <ul className={styles.features}>
+              {p.features.map((feature) => (
+                <li key={feature.title}>
+                  <h3 className={styles.featureTitle}>{feature.title}</h3>
+                  <p className={styles.featureText}>{feature.text}</p>
+                  {feature.metric && (
+                    <p className={styles.featureMetric}>
+                      <span className={styles.data}>
+                        {feature.metric.value}
+                      </span>{" "}
+                      · {feature.metric.label}
+                    </p>
+                  )}
                 </li>
               ))}
             </ul>
-          ) : null}
+          </Section>
+
+          {p.results && (
+            <Section id="results" title="Results">
+              <div className={styles.tableWrap}>
+                <table className={styles.table}>
+                  <thead>
+                    <tr>
+                      {p.results.columns.map((column) => (
+                        <th key={column} scope="col">
+                          {column}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {p.results.rows.map(([label, ...values]) => (
+                      <tr key={label}>
+                        <th scope="row">{label}</th>
+                        {values.map((value, i) => (
+                          <td key={i}>{value}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {p.results.finding && (
+                <aside className={styles.finding}>
+                  <p className={styles.findingLabel}>The honest finding</p>
+                  <p>{p.results.finding}</p>
+                </aside>
+              )}
+            </Section>
+          )}
         </div>
       </div>
-    </Section>
+
+      <nav aria-label="Projects" className={styles.pager}>
+        {previous && <PagerLink project={previous} direction="previous" />}
+        {next && <PagerLink project={next} direction="next" />}
+      </nav>
+    </article>
   );
 }

@@ -38,4 +38,5 @@
   --measure-body: 68ch; /* max line length for prose */
   --measure-lead: 56ch; /* lead paragraphs */
   --measure-caption: 46ch; /* captions over media */
+  --measure-question: 34ch; /* serif question lines under titles */
 }

@@ -80,3 +80,11 @@
   --chapter-strip-rule: 2px;
   --chapter-photo-crop: 1.08; /* trims ragged edges on supplied campus photos */
 }
+
+/* Project pages: reading column, margin-note column and gallery thumbnails. */
+:root {
+  --project-main: 46rem;
+  --project-aside: 12rem;
+  --project-thumb: 7.5rem;
+  --project-frame-dot: 0.5rem;
+}

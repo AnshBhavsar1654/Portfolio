@@ -30,4 +30,6 @@ main:has(> [data-folio-appearance]) + footer {
   --dusk-fallback-contour: rgb(164 190 226 / 22%);
   /* Dusk grade for photos placed over the dark ground. */
   --media-dusk-filter: saturate(0.8) brightness(0.78) sepia(0.12);
+  /* Lighter grade for interface screenshots, so bright UIs do not flash. */
+  --media-dusk-filter-soft: saturate(0.92) brightness(0.9);
 }
