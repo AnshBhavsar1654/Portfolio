@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { dusk, duskTime } from "@/lib/landscape/config";
+import { silhouette } from "@/lib/landscape/silhouette";
 import styles from "./mountain-scenery.module.css";
 
 export function LandscapeCanvas({
@@ -70,35 +71,26 @@ export function LandscapeCanvas({
     <div className={styles.sceneCanvas} aria-hidden="true">
       <canvas ref={canvas} />
       <svg
-        viewBox="0 0 960 580"
+        viewBox={silhouette.viewBox}
         preserveAspectRatio="xMidYMid slice"
         className={styles.fallback}
       >
-        <path
-          className={styles.farRidge}
-          d="M0 326L92 296 178 310 264 274 345 292 430 262 505 278 567 209 588 185 611 203 641 167 657 163 674 174 698 202 732 185 748 176 770 203 796 204 866 232 960 268V580H0Z"
-        />
+        <path className={styles.farRidge} d={silhouette.farRidge} />
         <path
           className={styles.rimEdge}
-          d="M532 249L567 209 588 185M618 192L641 167 657 163"
+          d={silhouette.rimEdge}
           fill="none"
           strokeWidth="2.2"
           strokeLinecap="round"
         />
         <path
           className={styles.contourLine}
-          d="M470 360Q570 315 655 340T820 355M495 395Q590 355 680 382T845 395M520 430Q620 398 710 422T870 432"
+          d={silhouette.contour}
           fill="none"
           strokeWidth="1"
         />
-        <path
-          className={styles.nearRidge}
-          d="M0 342L108 386 226 426 368 468 492 496 632 486 764 432 882 362 960 328V580H0Z"
-        />
-        <path
-          className={styles.frontRidge}
-          d="M0 404L142 446 296 492 454 530 622 522 778 468 960 392V580H0Z"
-        />
+        <path className={styles.nearRidge} d={silhouette.nearRidge} />
+        <path className={styles.frontRidge} d={silhouette.frontRidge} />
       </svg>
     </div>
   );

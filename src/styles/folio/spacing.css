@@ -69,3 +69,14 @@
   --journey-pill-radius: 999px;
   --journey-year-offset: -0.375rem;
 }
+
+/* Journey chapter pages: label gutter, margin-note column and scene band. */
+:root {
+  --chapter-gutter: 9rem;
+  --chapter-note: 14rem;
+  --chapter-band-h: clamp(15rem, 30vw, 22rem);
+  --chapter-media-w: clamp(8rem, 18vw, 15rem);
+  --chapter-strip-item: 9.5rem;
+  --chapter-strip-rule: 2px;
+  --chapter-photo-crop: 1.08; /* trims ragged edges on supplied campus photos */
+}
