@@ -10,10 +10,18 @@ import {
   ShaderMaterial,
   UnsignedByteType,
   Vector2,
+  Vector3,
   WebGLRenderer,
   WebGLRenderTarget,
 } from "three";
-import { cycleMinutes, dusk as config, duskTime } from "./config";
+import {
+  cameraPoses,
+  cycleMinutes,
+  dusk as config,
+  duskTime,
+  portraitPoseScale,
+  type CameraPose,
+} from "./config";
 import {
   compositeFragment,
   landFragment,
@@ -29,9 +37,34 @@ function smooth(amount: number) {
   return t * t * (3 - 2 * t);
 }
 
+function poseAt(view: number, portrait: boolean): CameraPose {
+  const last = cameraPoses.length - 1;
+  const clamped = Math.max(0, Math.min(last, view));
+  const index = Math.min(Math.floor(clamped), last - 1);
+  const a = cameraPoses[index];
+  const b = cameraPoses[index + 1];
+  const t = clamped - index;
+  const pose = {} as CameraPose;
+  for (const key of ["x", "y", "z", "lookX", "lookY"] as const) {
+    pose[key] =
+      blend(a[key], b[key], t) * (portrait ? portraitPoseScale[key] : 1);
+  }
+  return pose;
+}
+
+// A far point straight ahead of the hero camera. Where it lands on screen
+// tells the sky how far the horizon moved, so clouds and the afterglow stay
+// registered to the ridges when the camera rises or pans.
+const horizonProbe = new Vector3();
+const heroPose = cameraPoses[0];
+
 export type ViewerSettings = {
   time: number;
   distance: number;
+  // Fractional index into cameraPoses; the renderer glides toward it.
+  view?: number;
+  // Pause and open atmosphere controls keep the camera where it is.
+  holdView?: boolean;
   paused: boolean;
   contours?: boolean;
 };
@@ -98,6 +131,9 @@ export function mountLandscape(
     pointer: { value: new Vector2(0.2, 0.0) },
     pointerActive: { value: 0 },
     linearFloat: { value: canHalfFloat ? 1 : 0 },
+    skyShift: { value: new Vector2(0, 0) },
+    seconds: { value: 0 },
+    meteors: { value: 0 },
   };
 
   const material = new ShaderMaterial({
@@ -152,6 +188,8 @@ export function mountLandscape(
 
   let renderedTime = -1;
   let renderedDistance = getSettings().distance;
+  let viewCurrent = getSettings().view ?? 0;
+  const mountedAt = performance.now();
   let renderedContours = getSettings().contours ?? true;
   let skyRenderedAt = 0;
 
@@ -161,7 +199,12 @@ export function mountLandscape(
   let pointerEnergyTarget = 0;
   let pointerEnergy = 0;
 
-  function positionCamera(aspect: number, distance: number) {
+  function placeCamera(
+    aspect: number,
+    distance: number,
+    pose: CameraPose,
+    parallax: boolean
+  ) {
     const portrait = aspect < 1.05;
     camera.aspect = aspect;
     camera.fov = portrait ? 41 : config.fov;
@@ -170,18 +213,39 @@ export function mountLandscape(
     // dark obsidian foreground slopes sweeping across the lower-left.
     // On portrait/mobile, shift cleanly onto the massif crest so it commands
     // the upper-middle frame above the dark lower text bed.
+    const still = portrait || reduced.matches || !parallax;
     const baseX = portrait ? config.summit - 0.2 : 0.0;
-    const parallaxX = portrait || reduced.matches ? 0 : pointerCurrent.x * 0.42;
-    const parallaxY = portrait || reduced.matches ? 0 : pointerCurrent.y * 0.16;
+    const parallaxX = still ? 0 : pointerCurrent.x * 0.42;
+    const parallaxY = still ? 0 : pointerCurrent.y * 0.16;
 
-    const camY = (portrait ? 5.0 : config.cameraHeight) + parallaxY;
-    const camZ = distance + (portrait ? 3.5 : 0);
-    camera.position.set(baseX + parallaxX, camY, camZ);
+    const camY = (portrait ? 5.0 : config.cameraHeight) + parallaxY + pose.y;
+    const camZ = distance + (portrait ? 3.5 : 0) + pose.z;
+    camera.position.set(baseX + parallaxX + pose.x, camY, camZ);
 
-    const lookX = portrait ? config.summit - 0.15 : 0.4;
-    const lookY = portrait ? 4.05 : 5.05;
+    const lookX = (portrait ? config.summit - 0.15 : 0.4) + pose.lookX;
+    const lookY = (portrait ? 4.05 : 5.05) + pose.lookY;
     camera.lookAt(lookX, lookY, -16);
     camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+  }
+
+  function probeHorizon(target: Vector2) {
+    horizonProbe.set(0.4, 5.05, -150).project(camera);
+    target.set(horizonProbe.x, horizonProbe.y);
+  }
+
+  const probeHero = new Vector2();
+  const probeView = new Vector2();
+
+  function positionCamera(aspect: number, distance: number) {
+    const portrait = aspect < 1.05;
+    const pose = poseAt(viewCurrent, portrait);
+    placeCamera(aspect, distance, heroPose, false);
+    probeHorizon(probeHero);
+    placeCamera(aspect, distance, pose, false);
+    probeHorizon(probeView);
+    uniforms.skyShift.value.subVectors(probeView, probeHero);
+    placeCamera(aspect, distance, pose, true);
   }
 
   function updateTime(time: number) {
@@ -208,7 +272,7 @@ export function mountLandscape(
 
     uniforms.warmth.value = blend(config.warmth, 0.08, daylight);
     uniforms.sunlight.value =
-      blend(config.sunlight, 1.85, daylight) * (1 - night * 0.88);
+      blend(config.sunlight, 1.85, daylight) * (1 - night * 0.97);
     uniforms.ambient.value = blend(
       blend(config.ambient, 1.32, daylight),
       0.24,
@@ -294,8 +358,22 @@ export function mountLandscape(
       renderedDistance = settings.distance;
       positionCamera(camera.aspect, renderedDistance);
       terrainDirty = true;
+      skyDirty = true;
       dirty = true;
     }
+    const wantView = settings.holdView ? viewCurrent : (settings.view ?? 0);
+    const viewGap = wantView - viewCurrent;
+    const moving = Math.abs(viewGap) > 0.0005;
+    const motionOff = settings.paused || reduced.matches || document.hidden;
+    if (moving && (motionOff || now - mountedAt < 1200)) {
+      // Direct entry, reduced motion and held scenes jump to the section view.
+      viewCurrent = wantView;
+      positionCamera(camera.aspect, renderedDistance);
+      terrainDirty = true;
+      skyDirty = true;
+      dirty = true;
+    }
+
     const wantContours = settings.contours ?? true;
     if (wantContours !== renderedContours) {
       renderedContours = wantContours;
@@ -305,14 +383,34 @@ export function mountLandscape(
     }
 
     const reading = isReading();
-    const cadence = reading ? 65 : compact ? 30 : 16;
+    const gliding = Math.abs(wantView - viewCurrent) > 0.0005;
+    const cadence = gliding ? 16 : reading ? 65 : compact ? 30 : 16;
     const active = !settings.paused && !reduced.matches && !document.hidden;
+    const meteors = active && !compact ? 1 : 0;
+    if (uniforms.meteors.value !== meteors) {
+      uniforms.meteors.value = meteors;
+      skyDirty = true;
+      dirty = true;
+    }
 
     if (active && (initial || delta >= cadence)) {
       previous = now;
       const dt = initial ? 0 : Math.min(delta, reading ? 100 : 55) / 1000;
       elapsed += dt;
       uniforms.clock.value = elapsed * config.cloudSpeed * 0.22;
+      uniforms.seconds.value = elapsed;
+
+      // Glide the camera toward the section's pose (about a second to settle).
+      if (gliding) {
+        const gap = wantView - viewCurrent;
+        const step = gap * Math.min(1, dt * 3.4);
+        viewCurrent =
+          Math.abs(gap - step) < 0.002 ? wantView : viewCurrent + step;
+        positionCamera(camera.aspect, renderedDistance);
+        terrainDirty = true;
+        skyDirty = true;
+        dirty = true;
+      }
 
       // Damped pointer smoothing for subtle parallax & contour sheen.
       if (!reading && finePointer.matches) {
@@ -336,8 +434,8 @@ export function mountLandscape(
         }
       }
 
-      // Gently animate star twinkle and subtle high cirrus drift.
-      if (!reading && elapsed - skyRenderedAt >= 1 / 24) {
+      // Keep clouds, stars and ground mist drifting, slower while reading.
+      if (elapsed - skyRenderedAt >= (reading ? 1 / 10 : 1 / 24)) {
         skyDirty = true;
         dirty = true;
       }

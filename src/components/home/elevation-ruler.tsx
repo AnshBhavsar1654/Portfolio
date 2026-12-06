@@ -10,7 +10,7 @@ const CHAPTERS = [
   { id: "journey", label: "Journey" },
   { id: "work", label: "Projects" },
   { id: "skills", label: "Skills" },
-  { id: "contact", label: "Dusk" },
+  { id: "contact", label: "Blue hour" },
 ] as const;
 
 const MINOR_TICKS = [0, 1, 2, 3] as const;

@@ -67,6 +67,8 @@ uniform float pointerActive;
 uniform float linearFloat;
 uniform float warmth, exposure, sunlight, ambient, fog, mist, shadows, daylight, night;
 uniform float cloudDensity, clock, aspect, snowline, snowSlope, detail, contours;
+uniform vec2 skyShift;
+uniform float seconds, meteors;
 
 vec3 encodeBuffer(vec3 linearColor) {
   vec3 safe = max(linearColor, 0.0);
@@ -103,9 +105,34 @@ float evalCloudLayer(vec2 p, float drift, float threshold) {
   return pow(smoothstep(threshold, threshold + 0.30, eroded), 1.18);
 }
 
+// A rare meteor at blue hour: one chance every 13s, visible for under a second.
+float meteor(vec2 s) {
+  const float period = 13.0;
+  float slot = floor(seconds / period);
+  float age = seconds - slot * period;
+  if (hash21(vec2(slot, 4.1)) < 0.45 || age > 0.85) return 0.0;
+  vec2 start = vec2(
+    mix(-0.7, 0.5, hash21(vec2(slot, 1.3))) * aspect,
+    mix(0.55, 0.9, hash21(vec2(slot, 2.7)))
+  );
+  float side = hash21(vec2(slot, 3.9)) < 0.5 ? -1.0 : 1.0;
+  vec2 dir = normalize(vec2(side * 0.82, -0.57));
+  float travel = age / 0.85;
+  vec2 head = start + dir * travel * 0.55;
+  vec2 tail = head - dir * 0.16;
+  vec2 pa = vec2(s.x * aspect, s.y) - tail;
+  vec2 ba = head - tail;
+  float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+  float d = length(pa - ba * h);
+  float life = smoothstep(0.0, 0.15, travel) * (1.0 - smoothstep(0.6, 1.0, travel));
+  return (1.0 - smoothstep(0.0, 0.0032, d)) * h * h * life;
+}
+
 void main() {
-  float y = screen.y * 0.5 + 0.5;
-  vec2 centered = vec2(screen.x * aspect, screen.y);
+  // Sky follows the horizon when the camera rises or pans between sections.
+  vec2 s = screen - skyShift;
+  float y = s.y * 0.5 + 0.5;
+  vec2 centered = vec2(s.x * aspect, s.y);
 
   // Deep midnight-navy zenith through twilight indigo-lavender to warm peach horizon.
   vec3 duskZenith = vec3(0.004, 0.008, 0.025);
@@ -135,7 +162,7 @@ void main() {
 
   // Coherent warm peach-amber afterglow tucked along the western mountain pass.
   float duskStrength = (1.0 - daylight) * (1.0 - night * 0.92);
-  float sunDx = (screen.x - glowCenter.x) * aspect;
+  float sunDx = (s.x - glowCenter.x) * aspect;
   float sunDy = y - glowCenter.y;
   float horizonSlit = exp(-pow(sunDy * 13.5, 2.0)) * exp(-abs(sunDx) * 1.08);
   float roseArch = exp(-pow((sunDy - 0.038) * 6.5, 2.0)) * exp(-abs(sunDx) * 0.74);
@@ -151,18 +178,18 @@ void main() {
   // altocumulus banks + delicate high cirrus streaks with clear starlit breaks.
   float elevAboveHorizon = max(y - 0.38, 0.03);
   float persp = 1.0 / (elevAboveHorizon + 0.36);
-  vec2 skyPlane = vec2(screen.x * aspect * persp * 0.68, persp * 0.82);
+  vec2 skyPlane = vec2(s.x * aspect * persp * 0.68, persp * 0.82);
   mat2 windShear = mat2(0.95, -0.28, 0.16, 0.98);
   vec2 sheared = windShear * skyPlane;
 
   // Layer A: high wispy twilight cirrus filaments
-  float cirrus = evalCloudLayer(sheared * vec2(0.94, 1.60) + vec2(3.6, -2.1), clock * 0.045, 0.46);
+  float cirrus = evalCloudLayer(sheared * vec2(0.94, 1.60) + vec2(3.6, -2.1), clock * 0.14, 0.46);
 
   // Layer B: mid-altitude twilight cloud banks with directional sun-offset shading
   vec2 bankUV = sheared * vec2(1.16, 1.92) + vec2(-3.4, 5.4);
-  float bankDensity = evalCloudLayer(bankUV, clock * 0.075, 0.47);
-  vec2 toSunDir = normalize(vec2(glowCenter.x - screen.x, glowCenter.y - y) + vec2(0.0001));
-  float bankTowardSun = evalCloudLayer(bankUV + toSunDir * vec2(0.20, 0.30), clock * 0.075, 0.47);
+  float bankDensity = evalCloudLayer(bankUV, clock * 0.3, 0.47);
+  vec2 toSunDir = normalize(vec2(glowCenter.x - s.x, glowCenter.y - y) + vec2(0.0001));
+  float bankTowardSun = evalCloudLayer(bankUV + toSunDir * vec2(0.20, 0.30), clock * 0.3, 0.47);
 
   float cirrusWindow = smoothstep(0.45, 0.58, y) * (1.0 - smoothstep(0.86, 0.98, y));
   float bankWindow = smoothstep(0.43, 0.55, y) * (1.0 - smoothstep(0.79, 0.95, y));
@@ -191,8 +218,11 @@ void main() {
   sky = mix(sky, cloudCol, clamp(totalCloud * 0.74 * cloudPresence, 0.0, 0.86));
 
   // Crisp pinprick twilight starfield across clear deep-navy zenith breaks.
+  // As night falls the field reaches lower, brightens and fills in.
   float starPresence =
-    smoothstep(0.54, 0.82, y) * (1.0 - daylight * 0.96) * (0.55 + 0.45 * night);
+    smoothstep(0.54 - 0.08 * night, 0.82 - 0.14 * night, y) *
+    (1.0 - daylight * 0.96) *
+    (0.55 + 0.6 * night);
   if (starPresence > 0.01) {
     vec2 sGrid1 = centered * 94.0;
     vec2 c1 = floor(sGrid1);
@@ -216,8 +246,32 @@ void main() {
       vec3(1.0, 0.94, 0.86),
       fract(r1 * 43.0)
     );
+    // A faint Milky Way band across the zenith, with its own fine dust of stars.
+    vec2 bandAxis = normalize(vec2(0.62, 1.0));
+    float bandDist = abs(dot(centered - vec2(0.35, 0.55), vec2(bandAxis.y, -bandAxis.x)));
+    float milkyWay =
+      exp(-pow(bandDist * 3.4, 2.0)) *
+      smoothstep(0.45, 0.95, night) *
+      (0.55 + 0.45 * fbm3(centered * 3.2 + vec2(5.1, -2.3)));
+
+    vec2 sGrid3 = centered * 300.0 + vec2(-11.6, 29.4);
+    vec2 c3 = floor(sGrid3);
+    float r3 = hash21(c3);
+    float d3 = length(fract(sGrid3) - 0.5);
+    float dust = step(0.985 - milkyWay * 0.05, r3) * (1.0 - smoothstep(0.02, 0.12, d3));
+    float star3 = dust * (0.22 + 0.5 * milkyWay) * smoothstep(0.2, 0.9, night);
+
     float cloudOcclude = clamp(1.0 - totalCloud * 1.25, 0.0, 1.0);
-    sky += starTint * (star1 * 1.08 + star2) * starPresence * cloudOcclude;
+    sky += vec3(0.020, 0.024, 0.040) * milkyWay * cloudOcclude * starPresence;
+    sky +=
+      starTint *
+      (star1 * (1.08 + 0.5 * night) + star2 * (1.0 + 0.4 * night) + star3) *
+      starPresence *
+      cloudOcclude;
+  }
+
+  if (meteors > 0.5 && night > 0.35) {
+    sky += vec3(0.9, 0.92, 1.0) * meteor(s) * smoothstep(0.35, 0.7, night) * 1.6;
   }
 
   gl_FragColor = vec4(encodeBuffer(sky), 1.0);
@@ -436,8 +490,11 @@ void main() {
     (1.0 - daylight * 0.85) *
     (1.0 - night * 0.92);
 
+  // Last light turns from amber to rose as the sun drops, then fades out.
+  float afterglow = smoothstep(0.1, 0.6, night) * (1.0 - daylight);
   vec3 keyColor = mix(vec3(0.96, 0.96, 1.0), vec3(2.22, 0.74, 0.25), warmth);
-  vec3 crestColor = vec3(2.05, 0.76, 0.28);
+  keyColor = mix(keyColor, vec3(1.7, 0.72, 0.78), afterglow);
+  vec3 crestColor = mix(vec3(2.05, 0.76, 0.28), vec3(1.6, 0.7, 0.8), afterglow);
 
   // Deep cool zenith + oblique silver-slate twilight fill carves out shadowed
   // basalt facets without lifting shadows into washed-out gray.
@@ -462,8 +519,15 @@ void main() {
     (0.32 + 0.68 * westernBounce) *
     (0.35 + 0.65 * (1.0 - smoothstep(2.4, 11.2, worldPos.y)));
 
+  // Cool moonlight from high on the right keeps the ridges legible at night.
+  vec3 moonDir = normalize(vec3(0.55, 0.7, 0.45));
+  float moonUp = smoothstep(0.3, 0.95, night) * (1.0 - daylight);
+  float moonDiffuse = orenNayar(normal, viewDir, moonDir, roughness);
+  vec3 moonLight = vec3(0.15, 0.18, 0.26) * moonUp * moonDiffuse * (0.6 + 0.8 * snow);
+
   vec3 fillLight = (skyFill * ambient * facetWrap + duskBounce) * ao;
   vec3 color = albedo * (fillLight + keyColor * sunlight * directMask * 1.18);
+  color += albedo * moonLight * ao * 1.8;
   color += albedo * crestColor * crestGlow * sunlight * 0.52;
 
   // Whisper-subtle frost scatter ONLY on actual snow patches (0.0 on bare rock).
@@ -634,6 +698,27 @@ void main() {
   vec3 landLinear = decodeBuffer(landSample.rgb);
 
   vec3 linearColor = mix(skyLinear, landLinear, landSample.a);
+
+  // Ground mist drifting across the lower slopes, warm at last light and
+  // moonlit blue at night. Screen-space, so it moves without re-rendering
+  // the terrain.
+  float lowBand = 1.0 - smoothstep(0.0, 0.42, uv.y);
+  if (lowBand > 0.01 && mist > 0.01) {
+    vec2 mp = vec2(uv.x * aspect * 1.6, uv.y * 5.2);
+    float drift = seconds * 0.018;
+    float sheet =
+      fbm3(mp + vec2(drift, 0.0)) * 0.6 +
+      fbm3(mp * 1.9 + vec2(-drift * 1.4, 3.1)) * 0.4;
+    float body = smoothstep(0.42, 0.78, sheet) * lowBand * lowBand;
+    float duskStrength = (1.0 - daylight) * (1.0 - night * 0.92);
+    vec3 mistTone = mix(vec3(0.075, 0.072, 0.13), vec3(0.15, 0.085, 0.08), duskStrength * 0.6);
+    mistTone = mix(mistTone, vec3(0.045, 0.06, 0.11), night);
+    mistTone = mix(mistTone, vec3(0.36, 0.44, 0.54), daylight);
+    // Lighter under the summit, softer under the hero copy on the left.
+    float side = 0.45 + 0.55 * smoothstep(-0.7, 0.3, screen.x);
+    float amount = body * side * landSample.a * clamp(mist / 0.36, 0.0, 1.5) * 0.55;
+    linearColor = mix(linearColor, mistTone, amount);
+  }
 
   float vig = 1.0 - dot(screen * vec2(0.40, 0.46), screen * vec2(0.40, 0.46)) * 0.28;
   linearColor *= clamp(vig, 0.76, 1.0);

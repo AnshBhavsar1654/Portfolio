@@ -8,20 +8,31 @@ import styles from "./mountain-scenery.module.css";
 export function LandscapeCanvas({
   time = duskTime,
   distance = dusk.distance,
+  view = 0,
+  holdView = false,
   paused = false,
   contours = true,
 }: {
   time?: number;
   distance?: number;
+  view?: number;
+  holdView?: boolean;
   paused?: boolean;
   contours?: boolean;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const settings = useRef({ time, distance, paused, contours });
+  const settings = useRef({
+    time,
+    distance,
+    view,
+    holdView,
+    paused,
+    contours,
+  });
 
   useEffect(() => {
-    settings.current = { time, distance, paused, contours };
-  }, [time, distance, paused, contours]);
+    settings.current = { time, distance, view, holdView, paused, contours };
+  }, [time, distance, view, holdView, paused, contours]);
 
   useEffect(() => {
     const element = canvas.current;

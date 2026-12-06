@@ -59,6 +59,12 @@ main:has(> .homepage) + footer {
   padding-block: clamp(var(--space-8), 13svh, var(--space-10)) var(--space-10);
 }
 
+/* Feather the reading ink in from the scene, so no chapter starts on a hard line. */
+.about::before,
+.journey::before {
+  mask-image: linear-gradient(to bottom, transparent, black var(--space-10));
+}
+
 .about :global(.about-layout) {
   gap: var(--space-8);
 }

@@ -36,6 +36,7 @@ export function MountainScenery({
   const [distance, setDistance] = useState(dusk.distance);
   const [editing, setEditing] = useState(false);
   const [sectionTime, setSectionTime] = useState<number | null>(null);
+  const [sectionView, setSectionView] = useState(0);
   const [reduced, setReduced] = useState(false);
   const currentTime = useRef(duskTime);
   const initialized = useRef(false);
@@ -57,9 +58,9 @@ export function MountainScenery({
     let frame: number | undefined;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const viewport = window.visualViewport;
-    const stops = eveningStops.flatMap(({ section, time }) => {
+    const stops = eveningStops.flatMap(({ section, time, view }) => {
       const element = document.getElementById(section);
-      return element ? [{ element, time }] : [];
+      return element ? [{ element, time, view }] : [];
     });
     const update = () => {
       frame = undefined;
@@ -68,6 +69,7 @@ export function MountainScenery({
         ({ element }) => element.getBoundingClientRect().top <= height * 0.45
       );
       setSectionTime(active?.time ?? duskTime);
+      setSectionView(active?.view ?? 0);
       setReduced(motion.matches);
       const progress = scrollBlend(
         heroEl.getBoundingClientRect().bottom / height
@@ -169,6 +171,8 @@ export function MountainScenery({
         <LandscapeCanvas
           time={time}
           distance={distance}
+          view={sectionView}
+          holdView={paused || editing}
           paused={paused}
           contours={contours}
         />

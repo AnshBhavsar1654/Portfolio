@@ -40,14 +40,50 @@ export const cameraRange = { wide: 29, close: 15 };
 
 // Minutes after noon. Scrolling carries the evening from last-light rim alpenglow
 // into deep starlit twilight.
+// Each stop also names a camera pose, so scrolling moves through the range as
+// well as through the evening.
 export const eveningStops = [
-  { section: "about", time: 420 },
-  { section: "journey", time: 435 },
-  { section: "work", time: 450 },
-  { section: "skills", time: 465 },
-  { section: "quote", time: 475 },
-  { section: "contact", time: 495 },
+  { section: "about", time: 420, view: 1 },
+  { section: "journey", time: 435, view: 2 },
+  { section: "work", time: 450, view: 3 },
+  { section: "skills", time: 465, view: 4 },
+  { section: "quote", time: 475, view: 4 },
+  { section: "contact", time: 495, view: 5 },
 ] as const;
+
+// Offsets from the hero camera, in world units. Index 0 is the hero framing.
+// x/y/z move the camera; lookX/lookY move the point it aims at.
+export type CameraPose = {
+  x: number;
+  y: number;
+  z: number;
+  lookX: number;
+  lookY: number;
+};
+
+export const cameraPoses: readonly CameraPose[] = [
+  // Hero: the wide last-light view.
+  { x: 0, y: 0, z: 0, lookX: 0, lookY: 0 },
+  // About: a first step up; the summit eases right of the copy.
+  { x: 0, y: 0.7, z: -0.8, lookX: -0.7, lookY: 0.35 },
+  // Journey: the climb, higher and closer, summit in the right column.
+  { x: -0.4, y: 1.9, z: -2.2, lookX: -1.5, lookY: 0.95 },
+  // Projects: step back to take in the whole range.
+  { x: 0, y: 1.3, z: 4.0, lookX: -0.5, lookY: 0.55 },
+  // Skills and the quote: drift along the range.
+  { x: 1.1, y: 1.2, z: 4.4, lookX: 0.5, lookY: 0.5 },
+  // Contact: high and sky-heavy for nightfall.
+  { x: 0, y: 2.3, z: 2.2, lookX: -0.2, lookY: 2.2 },
+];
+
+// Portrait frames are tight on the summit, so poses move it less.
+export const portraitPoseScale = {
+  x: 0,
+  y: 0.55,
+  z: 0.45,
+  lookX: 0,
+  lookY: 0.55,
+};
 
 export const eveningTransition = { steps: 8, durationMs: 920 };
 
