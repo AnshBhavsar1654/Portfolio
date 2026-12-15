@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { journey } from "@/content/experience";
 import styles from "./elevation-ruler.module.css";
 
@@ -15,55 +14,18 @@ const CHAPTERS = [
 
 const MINOR_TICKS = [0, 1, 2, 3] as const;
 
-// Journey reads as the climb: newest entry highest, school at the base.
 const CAMPS = journey.map((entry) => ({
   id: entry.slug,
   label: `${entry.startDate.slice(0, 4)} · ${entry.marker}`,
 }));
 
-export function ElevationRuler() {
-  const [active, setActive] = useState<string>("top");
-  const [camp, setCamp] = useState<string | null>(null);
-
-  useEffect(() => {
-    const landmarks = CHAPTERS.map(({ id }) => document.getElementById(id));
-    const camps = CAMPS.map(({ id }) => document.getElementById(id));
-    let frame = 0;
-
-    const update = () => {
-      frame = 0;
-      const threshold = window.innerHeight * 0.45;
-      const nearest = landmarks.findLast(
-        (section) => section && section.getBoundingClientRect().top <= threshold
-      );
-      setActive(nearest?.id ?? "top");
-      const reached =
-        nearest?.id === "journey"
-          ? camps.findLast(
-              (entry) => entry && entry.getBoundingClientRect().top <= threshold
-            )
-          : null;
-      setCamp(reached?.id ?? (nearest?.id === "journey" ? CAMPS[0].id : null));
-    };
-
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-
-    const observer = new ResizeObserver(schedule);
-    for (const el of landmarks) if (el) observer.observe(el);
-    schedule();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-
-    return () => {
-      observer.disconnect();
-      if (frame) cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-    };
-  }, []);
-
+export function ElevationRuler({
+  active,
+  camp,
+}: {
+  active: string;
+  camp: string | null;
+}) {
   const currentLabel =
     CAMPS.find((entry) => entry.id === camp)?.label ??
     CHAPTERS.find((chapter) => chapter.id === active)?.label ??

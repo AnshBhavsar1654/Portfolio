@@ -24,12 +24,13 @@
 }
 
 .closing {
+  min-block-size: 90svh;
+  padding-block-start: clamp(var(--space-9), 29svh, 24rem);
   --chapter-ink: linear-gradient(
     to bottom,
-    transparent 0%,
-    color-mix(in srgb, var(--bg) 38%, transparent) var(--space-6),
-    var(--chapter-ink-solid) var(--space-9),
-    var(--chapter-ink-solid) 100%
+    transparent,
+    color-mix(in srgb, var(--bg) 45%, transparent) 32%,
+    var(--chapter-ink-solid) 78%
   );
 }
 

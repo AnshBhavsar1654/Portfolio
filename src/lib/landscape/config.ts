@@ -4,17 +4,17 @@ export const dusk = {
   summit: 6.0,
   width: 1.0,
   valley: 1.35,
-  erosion: 0.9,
-  warp: 0.85,
+  erosion: 1.09,
+  warp: 0.74,
   detail: 0.96,
-  snowline: 5.8,
+  snowline: 5.2,
   snowSlope: 0.5,
   // Low grazing last-light sitting left-rear of the hero massif: illuminates
   // razor-thin left-facing knife edges in molten coral-amber while broad front
   // rock faces stay sculpted obsidian-slate.
   elevation: 3.8,
-  azimuth: -108,
-  sunlight: 2.85,
+  azimuth: -101,
+  sunlight: 2.38,
   warmth: 0.96,
   ambient: 0.62,
   shadows: 0.96,
@@ -66,8 +66,8 @@ export const cameraPoses: readonly CameraPose[] = [
   { x: 0, y: 0, z: 0, lookX: 0, lookY: 0 },
   // About: a first step up; the summit eases right of the copy.
   { x: 0, y: 0.7, z: -0.8, lookX: -0.7, lookY: 0.35 },
-  // Journey: the climb, higher and closer, summit in the right column.
-  { x: -0.4, y: 1.9, z: -2.2, lookX: -1.5, lookY: 0.95 },
+  // Journey starts high at the current role and pulls back toward school.
+  { x: -1.5, y: 3.6, z: -4.2, lookX: -1.9, lookY: 2.3 },
   // Projects: step back to take in the whole range.
   { x: 0, y: 1.3, z: 4.0, lookX: -0.5, lookY: 0.55 },
   // Skills and the quote: drift along the range.

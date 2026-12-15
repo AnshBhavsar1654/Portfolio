@@ -135,7 +135,7 @@
   transition: opacity var(--dur-base) var(--ease-out);
 }
 
-.camps[data-open] .campLabel,
+.camps[data-open]:hover .campLabel,
 .camp:focus-visible .campLabel {
   opacity: 1;
 }

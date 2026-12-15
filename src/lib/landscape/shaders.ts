@@ -98,9 +98,10 @@ varying vec2 screen;
 float evalCloudLayer(vec2 p, float drift, float threshold) {
   vec2 q = p + vec2(drift, -drift * 0.15);
   vec2 w1 = vec2(fbm3(q * 0.58 + vec2(2.4, -4.1)), fbm3(q * 0.54 + vec2(-6.3, 3.7)));
+  // Fine strands peel away from the slower body of each bank.
   vec2 warped = q + (w1 - 0.5) * 1.38;
   float macro = fbm(warped * vec2(0.90, 1.92));
-  float wisps = fbm3(warped * vec2(3.05, 5.4) - w1 * 1.15);
+  float wisps = fbm3(warped * vec2(3.05, 5.4) - w1 * 1.15 + vec2(drift * 1.6, 0.0));
   float eroded = macro * 0.70 + wisps * 0.30 - (0.50 - wisps) * 0.22;
   return pow(smoothstep(threshold, threshold + 0.30, eroded), 1.18);
 }
@@ -166,8 +167,8 @@ void main() {
   float sunDy = y - glowCenter.y;
   float horizonSlit = exp(-pow(sunDy * 13.5, 2.0)) * exp(-abs(sunDx) * 1.08);
   float roseArch = exp(-pow((sunDy - 0.038) * 6.5, 2.0)) * exp(-abs(sunDx) * 0.74);
-  sky += vec3(0.86, 0.34, 0.13) * horizonSlit * duskStrength * 0.88;
-  sky += vec3(0.22, 0.10, 0.105) * roseArch * duskStrength * 0.42;
+  sky += vec3(0.86, 0.34, 0.13) * horizonSlit * duskStrength * 1.18;
+  sky += vec3(0.32, 0.085, 0.065) * roseArch * duskStrength * 0.68;
 
   // Daylight / golden hour sun bloom.
   float sunDist = length(vec2(sunDx * 0.6, sunDy));
@@ -183,13 +184,14 @@ void main() {
   vec2 sheared = windShear * skyPlane;
 
   // Layer A: high wispy twilight cirrus filaments
-  float cirrus = evalCloudLayer(sheared * vec2(0.94, 1.60) + vec2(3.6, -2.1), clock * 0.14, 0.46);
+  float cirrus = evalCloudLayer(sheared * vec2(0.94, 1.60) + vec2(3.6, -2.1), clock * 0.32, 0.46);
 
   // Layer B: mid-altitude twilight cloud banks with directional sun-offset shading
   vec2 bankUV = sheared * vec2(1.16, 1.92) + vec2(-3.4, 5.4);
-  float bankDensity = evalCloudLayer(bankUV, clock * 0.3, 0.47);
+  float bankDrift = clock * 0.78;
+  float bankDensity = evalCloudLayer(bankUV, bankDrift, 0.47);
   vec2 toSunDir = normalize(vec2(glowCenter.x - s.x, glowCenter.y - y) + vec2(0.0001));
-  float bankTowardSun = evalCloudLayer(bankUV + toSunDir * vec2(0.20, 0.30), clock * 0.3, 0.47);
+  float bankTowardSun = evalCloudLayer(bankUV + toSunDir * vec2(0.20, 0.30), bankDrift, 0.47);
 
   float cirrusWindow = smoothstep(0.45, 0.58, y) * (1.0 - smoothstep(0.86, 0.98, y));
   float bankWindow = smoothstep(0.43, 0.55, y) * (1.0 - smoothstep(0.79, 0.95, y));
@@ -369,10 +371,10 @@ vec3 perturbRockNormal(
 
 // Fast topography-aware multi-basin valley mist matched to terrain.ts bowls
 // (4 single-octave field lookups per step -> ~4x lower GPU cost than fbm3).
-void sampleValleyMist(vec3 q, float tNorm, vec2 drift, out float density, out float topExposure) {
+void sampleValleyMist(vec3 q, float tNorm, out float density, out float topExposure) {
   vec2 warp = vec2(
-    field(q.xz * 0.056 + vec2(3.7, -8.2) + drift * 0.4),
-    field(q.xz * 0.060 + vec2(-5.4, 4.9) - drift * 0.3)
+    field(q.xz * 0.056 + vec2(3.7, -8.2)),
+    field(q.xz * 0.060 + vec2(-5.4, 4.9))
   ) - 0.5;
   vec2 p = q.xz + warp * 5.2;
 
@@ -395,8 +397,8 @@ void sampleValleyMist(vec3 q, float tNorm, vec2 drift, out float density, out fl
     1.18
   );
 
-  float macroBillow = field(p * vec2(0.072, 0.108) + drift);
-  float tendrils = field(p * vec2(0.19, 0.25) - warp * 1.35 + drift * 1.35);
+  float macroBillow = field(p * vec2(0.072, 0.108));
+  float tendrils = field(p * vec2(0.19, 0.25) - warp * 1.35);
   float openings = smoothstep(0.24, 0.76, macroBillow * 0.66 + tendrils * 0.34);
 
   float ceiling =
@@ -467,8 +469,11 @@ void main() {
     0.0,
     1.0
   );
-  vec3 snowAlbedo = vec3(0.40, 0.46, 0.58);
-  vec3 albedo = mix(rock, snowAlbedo, snow * 0.72);
+  // Wind scours convex ribs, leaving continuous snowfields in their lee.
+  float lee = smoothstep(0.25, 0.72, concavity * 0.55 + normal.y * 0.45);
+  snow = max(snow, snowAlt * lee * (1.0 - fgMask));
+  vec3 snowAlbedo = vec3(0.52, 0.61, 0.78);
+  vec3 albedo = mix(rock, snowAlbedo, snow * 0.86);
 
   // Deep matte crevice AO preserves sculptural drama across cliff ribs & gullies.
   float ao = mix(0.32, 1.14, smoothstep(0.06, 0.86, vCurvature));
@@ -492,7 +497,7 @@ void main() {
 
   // Last light turns from amber to rose as the sun drops, then fades out.
   float afterglow = smoothstep(0.1, 0.6, night) * (1.0 - daylight);
-  vec3 keyColor = mix(vec3(0.96, 0.96, 1.0), vec3(2.22, 0.74, 0.25), warmth);
+  vec3 keyColor = mix(vec3(0.96, 0.96, 1.0), vec3(2.12, 0.60, 0.24), warmth);
   keyColor = mix(keyColor, vec3(1.7, 0.72, 0.78), afterglow);
   vec3 crestColor = mix(vec3(2.05, 0.76, 0.28), vec3(1.6, 0.7, 0.8), afterglow);
 
@@ -527,6 +532,7 @@ void main() {
 
   vec3 fillLight = (skyFill * ambient * facetWrap + duskBounce) * ao;
   vec3 color = albedo * (fillLight + keyColor * sunlight * directMask * 1.18);
+  color += skyFill * snow * (0.20 + 0.28 * ao) * (1.0 - daylight * 0.7);
   color += albedo * moonLight * ao * 1.8;
   color += albedo * crestColor * crestGlow * sunlight * 0.52;
 
@@ -607,6 +613,10 @@ void main() {
   color = mix(color, airColor, clamp(distHaze, 0.0, 0.68) * (1.0 - fgMask * 0.75));
 
   // =========================================================================
+  // Distant saddles catch the last light above a cooler, shaded valley.
+  float pass = farWeight * (1.0 - smoothstep(4.0, 10.0, worldPos.y));
+  color = mix(color, coolAir + warmAir * 0.72, pass * 0.44);
+
   // Terrain-Interacting Volumetric Valley Mist (7 IGN-jittered steps inside
   // y <= 6.4, skipped cleanly on foreground slope & upper massif pixels).
   // =========================================================================
@@ -629,14 +639,14 @@ void main() {
     float segLen = tEnd - tStart;
     float stepLen = segLen / float(STEPS);
     float jitter = interleavedGradientNoise(gl_FragCoord.xy) - 0.5;
-    vec2 drift = vec2(clock * 0.14, -clock * 0.05);
+    // Keep the cached volume stationary so a camera update never skips ahead.
 
     float transmittance = 1.0;
     vec3 mistAccum = vec3(0.0);
     float contactMod = mix(0.64, 1.22, concavity);
     float forwardGlow = 0.42 + 0.58 * pow(sunAlign, 1.8);
     vec3 mistCool = vec3(0.092, 0.100, 0.180);
-    vec3 mistWarm = vec3(0.54, 0.285, 0.215);
+    vec3 mistWarm = vec3(0.60, 0.265, 0.185);
     vec3 mistDay = vec3(0.42, 0.53, 0.65);
     vec3 mistNight = vec3(0.022, 0.034, 0.072);
 
@@ -647,7 +657,7 @@ void main() {
 
       float dSample = 0.0;
       float topExp = 0.0;
-      sampleValleyMist(q, tNorm, drift, dSample, topExp);
+      sampleValleyMist(q, tNorm, dSample, topExp);
 
       float nearSurface = smoothstep(0.74, 1.0, tNorm);
       dSample *= mix(1.0, contactMod, nearSurface) * (1.0 - fgMask * nearSurface * 0.88);
@@ -660,7 +670,7 @@ void main() {
         sampleColor = mix(sampleColor, mistDay, daylight);
         sampleColor = mix(sampleColor, mistNight, night);
 
-        float sigma = dSample * stepLen * 0.188 * mistScale;
+        float sigma = dSample * stepLen * 0.225 * mistScale;
         float stepTrans = exp(-sigma);
         mistAccum += transmittance * (1.0 - stepTrans) * sampleColor;
         transmittance *= stepTrans;
@@ -671,7 +681,8 @@ void main() {
     color = color * transmittance + mistAccum;
   }
 
-  gl_FragColor = vec4(encodeBuffer(color), 1.0);
+  // Clear pixels have zero alpha. Reserve the upper half for terrain height.
+  gl_FragColor = vec4(encodeBuffer(color), 0.5 + 0.5 * clamp(worldPos.y / 16.0, 0.0, 1.0));
 }
 `;
 
@@ -697,28 +708,37 @@ void main() {
   vec3 skyLinear = decodeBuffer(texture2D(skyLayer, uv).rgb);
   vec3 landLinear = decodeBuffer(landSample.rgb);
 
-  vec3 linearColor = mix(skyLinear, landLinear, landSample.a);
+  float coverage = min(1.0, landSample.a * 2.0);
+  float altitude = max(0.0, (landSample.a - 0.5) * 32.0);
+  vec2 slope = (screen - skyShift) * vec2(aspect, 1.0);
 
-  // Ground mist drifting across the lower slopes, warm at last light and
-  // moonlit blue at night. Screen-space, so it moves without re-rendering
-  // the terrain.
-  float lowBand = 1.0 - smoothstep(0.0, 0.42, uv.y);
-  if (lowBand > 0.01 && mist > 0.01) {
-    vec2 mp = vec2(uv.x * aspect * 1.6, uv.y * 5.2);
-    float drift = seconds * 0.018;
-    float sheet =
-      fbm3(mp + vec2(drift, 0.0)) * 0.6 +
-      fbm3(mp * 1.9 + vec2(-drift * 1.4, 3.1)) * 0.4;
-    float body = smoothstep(0.42, 0.78, sheet) * lowBand * lowBand;
+  // Passing cloud shadows break up the light on exposed faces.
+  if (coverage > 0.0 && night < 1.0) {
+    float bank = field(slope * vec2(2.1, 1.3) + vec2(clock * 1.65, altitude * 0.045));
+    float light = smoothstep(0.24, 0.76, bank) - 0.5;
+    float exposed = smoothstep(3.0, 8.0, altitude) * clamp(cloudDensity / 0.18, 0.0, 1.0);
+    landLinear *= 1.0 + light * exposed * (1.0 - night) * 0.32;
+  }
+
+  // A low current carries narrow ribbons past slower billows. Height cuts
+  // them off at the ridges, even as the camera changes elevation.
+  float basin = (1.0 - smoothstep(2.4, 6.4, altitude)) * smoothstep(0.02, 0.30, uv.y);
+  if (coverage > 0.0 && basin > 0.0 && mist > 0.01) {
+    vec2 mp = slope * vec2(1.2, 8.5);
+    float billows = fbm3(mp + vec2(clock * 1.35, 3.1));
+    float wisps = fbm3(mp * vec2(1.85, 2.5) + vec2(clock * 3.8, billows * 1.6));
+    float body = smoothstep(0.36, 0.74, mix(billows, wisps, 0.32)) * basin;
     float duskStrength = (1.0 - daylight) * (1.0 - night * 0.92);
     vec3 mistTone = mix(vec3(0.075, 0.072, 0.13), vec3(0.15, 0.085, 0.08), duskStrength * 0.6);
     mistTone = mix(mistTone, vec3(0.045, 0.06, 0.11), night);
     mistTone = mix(mistTone, vec3(0.36, 0.44, 0.54), daylight);
     // Lighter under the summit, softer under the hero copy on the left.
     float side = 0.45 + 0.55 * smoothstep(-0.7, 0.3, screen.x);
-    float amount = body * side * landSample.a * clamp(mist / 0.36, 0.0, 1.5) * 0.55;
-    linearColor = mix(linearColor, mistTone, amount);
+    float amount = body * side * clamp(mist / 0.36, 0.0, 1.5) * 0.46;
+    landLinear = mix(landLinear, mistTone, amount);
   }
+
+  vec3 linearColor = mix(skyLinear, landLinear, coverage);
 
   float vig = 1.0 - dot(screen * vec2(0.40, 0.46), screen * vec2(0.40, 0.46)) * 0.28;
   linearColor *= clamp(vig, 0.76, 1.0);
@@ -726,7 +746,7 @@ void main() {
   vec3 mapped = acesFilm(linearColor * exposure);
 
   // Subtle film-grain dither removes 8-bit sky gradient banding.
-  float dither = (hash21(gl_FragCoord.xy + fract(clock) * 17.0) - 0.5) / 255.0;
+  float dither = (hash21(gl_FragCoord.xy) - 0.5) / 255.0;
   mapped = clamp(mapped + dither, 0.0, 1.0);
 
   gl_FragColor = vec4(mapped, 1.0);

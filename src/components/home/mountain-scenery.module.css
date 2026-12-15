@@ -51,6 +51,13 @@
   visibility: visible;
 }
 
+/* Match the portrait camera crop when WebGL is unavailable. */
+@media (aspect-ratio < 1/1) {
+  .fallback path {
+    transform: translateX(-14%);
+  }
+}
+
 .farRidge {
   fill: var(--dusk-fallback-peak);
 }

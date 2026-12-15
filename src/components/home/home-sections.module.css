@@ -93,6 +93,13 @@ main:has(> .homepage) + footer {
 }
 
 @media (width < 64rem) {
+  .journey {
+    --chapter-ink: linear-gradient(
+      90deg,
+      var(--home-reading-ink),
+      color-mix(in srgb, var(--bg) 70%, transparent)
+    );
+  }
   .about :global(.about-interests) {
     justify-self: start;
   }

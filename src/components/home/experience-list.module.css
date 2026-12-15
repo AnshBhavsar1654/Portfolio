@@ -58,48 +58,14 @@
   stroke-width: 2;
 }
 
-.year {
-  position: absolute;
-  inset-block-start: var(--journey-year-offset);
-  inset-inline-start: calc(0rem - var(--journey-gutter));
-  width: var(--journey-year-width);
-  padding: var(--space-1) var(--space-2);
-  border: thin solid var(--accent);
-  border-radius: var(--journey-pill-radius);
-  background: var(--bg);
-  color: var(--accent);
-  font-family: var(--font-mono);
-  font-size: var(--text-caption);
-  line-height: 1;
-  text-align: center;
-  font-feature-settings: var(--numeric-features);
-}
-
 .card {
-  position: relative;
-  border: thin solid var(--line);
-  border-radius: var(--journey-card-radius);
-  background: var(--surface);
-  padding: var(--space-4);
-  transition:
-    border-color var(--dur-fast) var(--ease-base),
-    transform var(--dur-fast) var(--ease-base);
+  padding-block-end: var(--space-5);
+  border-block-end: thin solid var(--line);
 }
-
-@media (width >= 40rem) {
-  .card {
-    padding: var(--space-5);
-  }
-}
-
-.card:hover {
-  border-color: var(--rule);
-}
-
 .meta {
   display: grid;
   align-content: start;
-  color: var(--text-muted);
+  color: var(--text-body);
   font-family: var(--font-mono);
   font-size: var(--text-caption);
   font-feature-settings: var(--numeric-features);
@@ -107,7 +73,9 @@
 
 .role {
   color: var(--text-strong);
-  font-size: var(--text-title-m);
+  font-family: var(--font-serif);
+  font-weight: 450;
+  font-size: clamp(1.8rem, 3vw, 2.7rem);
   line-height: var(--leading-tight);
   letter-spacing: var(--tracking-tight);
 }
@@ -116,6 +84,221 @@
   display: block;
   margin-block-start: var(--space-2);
   color: var(--accent);
-  font-style: italic;
+  line-height: var(--leading-tight);
   font-size: var(--text-body-l);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr);
+  gap: clamp(var(--space-6), 6vw, var(--space-9));
+}
+.timeline {
+  grid-area: 1/1;
+  min-inline-size: 0;
+}
+
+.profile {
+  position: fixed;
+  z-index: 1;
+  pointer-events: none;
+  top: clamp(17svh, var(--summit-y, 26%), 39svh);
+  right: clamp(20%, calc(100% - var(--summit-x, 72%)), 34%);
+  width: min(14vw, 24svh);
+  bottom: 19svh;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+.profile[data-visible] {
+  visibility: visible;
+  opacity: 1;
+}
+.profile svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 var(--space-1) var(--bg));
+}
+.profile path {
+  vector-effect: non-scaling-stroke;
+  fill: none;
+  stroke-linecap: round;
+}
+.future {
+  stroke: var(--text-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 1 6;
+  opacity: 0.8;
+}
+.traveled {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.profile a {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  display: grid;
+  place-items: center;
+  inline-size: var(--hit-min);
+  block-size: var(--hit-min);
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+.pin,
+.traveler::before,
+.mobileTraveler::before {
+  inline-size: 0.65rem;
+  aspect-ratio: 1;
+  border: var(--rule-w) solid var(--text-strong);
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: 0 0 var(--space-2) var(--bg);
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+.profile a[data-reached] .pin {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.traveler,
+.mobileTraveler {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.mobileTraveler {
+  display: none;
+}
+.traveler::before,
+.mobileTraveler::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: var(--accent);
+  border-color: var(--accent);
+  outline: var(--rule-w) solid var(--accent);
+  outline-offset: var(--space-1);
+  transform: translate(-50%, -50%) scale(1.35);
+  box-shadow: 0 0 var(--space-4) var(--accent);
+}
+.caption {
+  position: absolute;
+  left: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-strong);
+  font-family: var(--font-serif);
+  font-size: var(--text-title-m);
+  white-space: nowrap;
+  text-shadow:
+    0 0 var(--space-2) var(--bg),
+    0 0 var(--space-3) var(--bg);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(calc(-1 * var(--space-2)));
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur-base) var(--ease-out);
+}
+.caption::before {
+  content: "";
+  width: clamp(1rem, 2vw, 2.5rem);
+  height: var(--rule-w);
+  background: var(--accent);
+}
+.month {
+  display: none;
+}
+.caption small {
+  font: var(--text-caption) var(--font-mono);
+  color: var(--text-body);
+}
+.profile a:is([aria-current], :focus-visible) .caption {
+  opacity: 1;
+  transform: none;
+}
+.profile a[aria-current]:not(:focus-visible, :hover) .caption {
+  transition-delay: var(--dur-base);
+}
+@media (hover: hover) and (pointer: fine) {
+  .profile a:hover .caption {
+    opacity: 1;
+    transform: none;
+  }
+  .profile a:hover .pin {
+    transform: scale(1.4);
+    background: var(--accent);
+  }
+}
+.profile a:active .pin {
+  transform: scale(var(--press-scale));
+}
+@media (width < 64rem), (height < 36rem), (aspect-ratio < 6/5) {
+  .layout {
+    display: block;
+  }
+  .profile {
+    position: relative;
+    inset: auto;
+    visibility: visible;
+    opacity: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: min(100%, 32rem);
+    height: auto;
+    margin-block: var(--space-4) var(--space-8);
+  }
+  .mobileTraveler {
+    display: block;
+    inset-inline: calc(var(--hit-min) / 2);
+    top: 50%;
+  }
+  .traveler,
+  .profile svg,
+  .caption::before,
+  .caption > span {
+    display: none;
+  }
+  .profile::before {
+    content: "";
+    position: absolute;
+    inset-inline: calc(var(--hit-min) / 2);
+    height: var(--rule-w);
+    background: var(--line-strong);
+  }
+  .profile a {
+    position: relative;
+    inset: auto;
+    transform: none;
+  }
+  .profile a .caption,
+  .profile a:is([aria-current], :focus-visible, :hover) .caption {
+    left: 50%;
+    top: 100%;
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+  .profile a[aria-current] small {
+    color: var(--accent);
+  }
+  .month {
+    display: block;
+    margin-block-start: var(--space-1);
+    text-align: center;
+  }
+}
+@media (64rem <= width < 80rem) and (aspect-ratio >= 6/5) and (height >= 36rem) {
+  .profile a:first-of-type .caption {
+    left: auto;
+    right: 100%;
+    flex-direction: row-reverse;
+  }
 }

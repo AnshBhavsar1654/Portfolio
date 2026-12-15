@@ -34,7 +34,6 @@
 
 :root {
   --ht-photo-cell: 4px;
-  --quote-ridge-h: 32%; /* ridgeline height in the quote backdrop */
 }
 
 /* Spacing scale (4px base). Components pick from this; no ad-hoc rem/px. */

@@ -42,20 +42,16 @@ export function JourneyOverview() {
             {entry.kind === "education" && entry.educationStart && (
               <span id="education" className={styles.anchor} />
             )}
-            <ExperienceMarker kind={entry.kind} startDate={entry.startDate} />
+            <ExperienceMarker kind={entry.kind} />
             <article className={timeline.card}>
               <div className={styles.cardHeader}>
-                <h3 className={timeline.role}>
-                  {entry.title}
-                  <span className={timeline.organization}>
-                    {entry.institution}
-                  </span>
-                </h3>
                 <p className={timeline.meta}>
-                  <span>{entry.period}</span>
-                  <span>{entry.location}</span>
+                  {entry.period} &middot; {entry.location}
                 </p>
+                <JourneyVisual entry={entry} sizes="6rem" />
               </div>
+              <h3 className={timeline.role}>{entry.title}</h3>
+              <p className={timeline.organization}>{entry.institution}</p>
               <p className={styles.summary}>{entry.summary}</p>
               <Link
                 className={styles.link}
@@ -65,7 +61,6 @@ export function JourneyOverview() {
                 View details <ArrowRight aria-hidden />
               </Link>
             </article>
-            <JourneyVisual entry={entry} />
           </li>
         ))}
       </ExperienceTimeline>

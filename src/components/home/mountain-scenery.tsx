@@ -12,6 +12,8 @@ import {
   formatLandscapeTime,
   landscapePhaseLabel,
 } from "@/lib/landscape/config";
+import { journey } from "@/content/experience";
+import { TrailStep } from "./experience-timeline";
 import { ElevationRuler } from "./elevation-ruler";
 import { LandscapeCanvas } from "./landscape-canvas";
 import { LandscapeControls } from "./landscape-controls";
@@ -36,11 +38,14 @@ export function MountainScenery({
   const [distance, setDistance] = useState(dusk.distance);
   const [editing, setEditing] = useState(false);
   const [sectionTime, setSectionTime] = useState<number | null>(null);
+  const [section, setSection] = useState("top");
+  const [step, setStep] = useState(0);
   const [sectionView, setSectionView] = useState(0);
   const [reduced, setReduced] = useState(false);
   const currentTime = useRef(duskTime);
   const initialized = useRef(false);
   const panelId = useId();
+  const trail = useRef<HTMLElement>(null);
   const scene = useRef<HTMLDivElement>(null);
   const heroRegion = useRef<HTMLDivElement>(null);
 
@@ -62,14 +67,35 @@ export function MountainScenery({
       const element = document.getElementById(section);
       return element ? [{ element, time, view }] : [];
     });
+    const milestones = journey.map(({ slug }) => document.getElementById(slug));
     const update = () => {
       frame = undefined;
       const height = viewport?.height ?? innerHeight;
       const active = stops.findLast(
         ({ element }) => element.getBoundingClientRect().top <= height * 0.45
       );
-      setSectionTime(active?.time ?? duskTime);
-      setSectionView(active?.view ?? 0);
+      const id = active?.element.id ?? "top";
+      const inJourney = id === "journey";
+      const index = inJourney
+        ? Math.max(
+            0,
+            milestones.findLastIndex(
+              (el) => el && el.getBoundingClientRect().top <= height * 0.45
+            )
+          )
+        : 0;
+      const descent = index / Math.max(1, milestones.length - 1);
+      setSection(id);
+      setStep(
+        inJourney
+          ? index
+          : id === "top" || id === "about"
+            ? 0
+            : journey.length - 1
+      );
+      // Each stop holds its framing until the next story reaches the reading line.
+      setSectionTime((active?.time ?? duskTime) + Math.round(descent * 12));
+      setSectionView((active?.view ?? 0) - descent * 0.85);
       setReduced(motion.matches);
       const progress = scrollBlend(
         heroEl.getBoundingClientRect().bottom / height
@@ -169,6 +195,7 @@ export function MountainScenery({
     <>
       <div ref={scene} className={styles.stage} aria-hidden="true">
         <LandscapeCanvas
+          trail={trail}
           time={time}
           distance={distance}
           view={sectionView}
@@ -180,7 +207,10 @@ export function MountainScenery({
         <div className={styles.wash} />
       </div>
 
-      <ElevationRuler />
+      <ElevationRuler
+        active={section === "quote" ? "skills" : section}
+        camp={section === "journey" ? journey[step].slug : null}
+      />
       <div ref={heroRegion}>{hero}</div>
 
       {/* Desktop bottom-right floating atmosphere pill */}
@@ -265,7 +295,16 @@ export function MountainScenery({
         </div>
       </div>
 
-      <div data-folio-appearance="dark">{children}</div>
+      <TrailStep.Provider
+        value={{
+          step,
+          trail,
+          visible: section === "journey",
+          still: reduced || paused,
+        }}
+      >
+        <div data-folio-appearance="dark">{children}</div>
+      </TrailStep.Provider>
     </>
   );
 }

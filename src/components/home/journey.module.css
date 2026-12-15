@@ -1,8 +1,9 @@
+.timelineArea {
+  --journey-gutter: var(--space-7);
+  --journey-rail-x: var(--space-4);
+}
 .entry {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 27%);
-  align-items: center;
-  gap: var(--space-5) clamp(var(--space-5), 4vw, var(--space-8));
+  min-block-size: 42svh;
 }
 
 .entry,
@@ -12,15 +13,15 @@
 
 .cardHeader {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--space-3) var(--space-4);
+  gap: var(--space-3);
+  margin-block-end: var(--space-3);
 }
-
-.cardHeader h3 {
-  flex: 1 1 18ch;
+.cardHeader > div {
+  inline-size: clamp(4rem, 7vw, 6rem);
+  flex-shrink: 0;
 }
-
 .anchor {
   position: absolute;
   inset-block-start: 0;
@@ -90,6 +91,14 @@
   object-fit: cover;
 }
 
+@media (width < 48rem) {
+  /* Leave room for the compact elevation marker below the navigation. */
+  .entry,
+  .anchor {
+    scroll-margin-block-start: calc(var(--nav-h) + var(--space-7));
+  }
+}
+
 @media (width < 40rem) {
   .timelineArea {
     --journey-gutter: var(--space-5);
@@ -100,20 +109,5 @@
 
   .timelineArea ol {
     gap: var(--space-7);
-  }
-
-  .entry {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-3);
-  }
-
-  .entry > [data-experience-year] {
-    position: static;
-    inline-size: max-content;
-  }
-
-  .entry > :is(.logo, .campus) {
-    inline-size: min(54%, 12rem);
-    justify-self: end;
   }
 }

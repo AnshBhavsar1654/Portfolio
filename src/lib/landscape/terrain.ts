@@ -91,15 +91,15 @@ const mainSpine: Crest[] = [
   [-24, -25.0, 0.18],
   [-16.5, -22.5, 0.25],
   [-10.0, -20.0, 0.34],
-  [-5.2, -18.2, 0.44],
-  [-1.2, -18.4, 0.64],
-  [1.8, -18.8, 0.82],
-  [4.0, -16.8, 0.76],
-  [6.0, -15.8, 0.86],
-  [8.2, -16.4, 0.84],
-  [10.5, -18.4, 0.68],
-  [14.1, -20.8, 0.82],
-  [16.8, -20.2, 0.6],
+  [-5.2, -18.2, 0.39],
+  [-1.2, -20.4, 0.52],
+  [1.0, -19.8, 0.68],
+  [3.2, -16.2, 0.65],
+  [6.0, -15.8, 0.89],
+  [8.6, -17.4, 0.86],
+  [11.4, -20.8, 0.59],
+  [14.5, -23.8, 0.79],
+  [17.8, -22.2, 0.57],
   [23.0, -22.5, 0.33],
   [33.0, -26.0, 0.19],
 ];
@@ -110,21 +110,21 @@ const spurs: Crest[][] = [
   // Dominant front-left knife arête (catches razor-thin molten rim alpenglow)
   [
     mainSpine[7],
-    [4.4, -10.6, 0.68],
-    [1.8, -6.8, 0.44],
-    [-1.4, -2.8, 0.22],
+    [3.7, -11.6, 0.66],
+    [2.0, -8.8, 0.54],
+    [-1.4, -4.8, 0.26],
     [-5.0, 1.2, 0.08],
   ],
   // Sweeping front-right glacial ridge dropping into the right basin
   [
     mainSpine[8],
-    [8.2, -10.2, 0.62],
-    [11.4, -6.0, 0.41],
+    [9.6, -11.2, 0.57],
+    [12.4, -6.0, 0.39],
     [15.2, -1.8, 0.22],
     [19.5, 2.0, 0.11],
   ],
   // Central-right curved spur forming a nested amphitheater bowl for contours
-  [mainSpine[8], [7.2, -11.4, 0.54], [5.6, -7.8, 0.34], [3.8, -4.0, 0.17]],
+  [mainSpine[7], [7.4, -12.4, 0.61], [5.6, -7.8, 0.4], [3.8, -4.0, 0.17]],
   // Western shoulder buttress
   [mainSpine[4], [-2.6, -12.4, 0.42], [-5.4, -8.4, 0.26], [-9.2, -4.2, 0.12]],
   // Eastern secondary peak spur
@@ -145,8 +145,9 @@ const farSpine: Crest[] = [
   [-40, -43, 0.4],
   [-30, -41, 0.34],
   [-21, -38, 0.56],
-  [-13, -41, 0.46],
-  [-6.5, -39, 0.32],
+  [-14, -41, 0.48],
+  [-9.5, -38, 0.55],
+  [-6.5, -39, 0.41],
   [0.5, -41, 0.38],
   [9.5, -42, 0.42],
   [22.0, -44, 0.39],
@@ -249,8 +250,8 @@ function sampleTerrain(
     Math.exp(-((x + 7.2 + 0.32 * (z - 9.5)) ** 2) / 115) *
     Math.exp(-((z - 10.2) ** 2) / 48);
   const rightSlope =
-    4.4 *
-    Math.exp(-((wx - 21.5 + 0.4 * (z - 4)) ** 2) / 140) *
+    5.35 *
+    Math.exp(-((wx - 15.2 + 0.4 * (z - 4)) ** 2) / 105) *
     Math.exp(-((z - 6.2) ** 2) / 52);
   const frontSill =
     1.65 *
@@ -262,7 +263,12 @@ function sampleTerrain(
       smoothstep(0.6, 4.2, Math.max(leftSlope, leftShoulder, rightSlope));
 
   const baseFloor = 0.2 + fbm(wx * 0.075, wz * 0.075, s + 5, 2) * 0.55;
-  const backAndHero = Math.max(heroRelief, farHeight, baseFloor);
+  // A lower spur crosses the gap between the distant pass and the foreground.
+  // Keep the valley floor open in front of the main ridge.
+  const westSpur =
+    (4.85 + fgNoise * 0.65) *
+    Math.exp(-(((wx + 15) / 10.5) ** 2 + ((wz + 6 + wx * 0.36) / 3.6) ** 2));
+  const backAndHero = Math.max(heroRelief, farHeight, westSpur, baseFloor);
   const height = Math.max(backAndHero, foreground);
 
   const heroMask =
@@ -290,6 +296,7 @@ export function makeTerrain(config: LandscapeConfig, compact: boolean) {
   const positions = mesh.attributes.position;
   const count = positions.count;
   const heights = new Float32Array(count);
+  const summit = new Vector3();
   const layerMasks = new Float32Array(count * 2);
 
   for (let i = 0; i < count; i++) {
@@ -298,6 +305,7 @@ export function makeTerrain(config: LandscapeConfig, compact: boolean) {
     const sample = sampleTerrain(x, z, config);
     positions.setY(i, sample.height);
     heights[i] = sample.height;
+    if (sample.height > summit.y) summit.set(x, sample.height, z);
     layerMasks[i * 2] = sample.heroMask;
     layerMasks[i * 2 + 1] = sample.foregroundMask;
   }
@@ -356,5 +364,5 @@ export function makeTerrain(config: LandscapeConfig, compact: boolean) {
   mesh.setAttribute("ridgeCurvature", new BufferAttribute(curvature, 1));
   mesh.setAttribute("layerMask", new BufferAttribute(layerMasks, 2));
 
-  return mesh;
+  return { geometry: mesh, summit };
 }

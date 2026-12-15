@@ -6,6 +6,7 @@ import { silhouette } from "@/lib/landscape/silhouette";
 import styles from "./mountain-scenery.module.css";
 
 export function LandscapeCanvas({
+  trail,
   time = duskTime,
   distance = dusk.distance,
   view = 0,
@@ -13,6 +14,7 @@ export function LandscapeCanvas({
   paused = false,
   contours = true,
 }: {
+  trail: React.RefObject<HTMLElement | null>;
   time?: number;
   distance?: number;
   view?: number;
@@ -55,7 +57,17 @@ export function LandscapeCanvas({
             element,
             () => settings.current,
             () => Boolean(element.closest("[data-reading]")),
-            showFallback
+            showFallback,
+            (x, y) => {
+              trail.current?.style.setProperty(
+                "--summit-x",
+                String(x * 100) + "%"
+              );
+              trail.current?.style.setProperty(
+                "--summit-y",
+                String(y * 100) + "%"
+              );
+            }
           );
           element.dataset.ready = "";
         } catch (error) {
@@ -76,7 +88,7 @@ export function LandscapeCanvas({
       cleanup?.();
       element.removeEventListener("webglcontextrestored", restore);
     };
-  }, []);
+  }, [trail]);
 
   return (
     <div className={styles.sceneCanvas} aria-hidden="true">

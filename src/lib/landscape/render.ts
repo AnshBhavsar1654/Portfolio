@@ -73,7 +73,8 @@ export function mountLandscape(
   canvas: HTMLCanvasElement,
   getSettings: () => ViewerSettings,
   isReading: () => boolean,
-  onLoss: () => void
+  onLoss: () => void,
+  onSummit: (x: number, y: number) => void
 ) {
   const renderer = new WebGLRenderer({
     canvas,
@@ -167,7 +168,7 @@ export function mountLandscape(
   scene.add(screen);
 
   const compact = canvas.clientWidth < 800;
-  const landGeometry = makeTerrain(config, compact);
+  const { geometry: landGeometry, summit } = makeTerrain(config, compact);
   const land = new Mesh(landGeometry, material);
   terrainScene.add(land);
 
@@ -234,6 +235,7 @@ export function mountLandscape(
     target.set(horizonProbe.x, horizonProbe.y);
   }
 
+  const peak = new Vector3();
   const probeHero = new Vector2();
   const probeView = new Vector2();
 
@@ -246,6 +248,8 @@ export function mountLandscape(
     probeHorizon(probeView);
     uniforms.skyShift.value.subVectors(probeView, probeHero);
     placeCamera(aspect, distance, pose, true);
+    peak.copy(summit).project(camera);
+    onSummit((peak.x + 1) / 2, (1 - peak.y) / 2);
   }
 
   function updateTime(time: number) {
@@ -385,7 +389,7 @@ export function mountLandscape(
     const reading = isReading();
     const gliding = Math.abs(wantView - viewCurrent) > 0.0005;
     const cadence = gliding ? 16 : reading ? 65 : compact ? 30 : 16;
-    const active = !settings.paused && !reduced.matches && !document.hidden;
+    const active = !motionOff;
     const meteors = active && !compact ? 1 : 0;
     if (uniforms.meteors.value !== meteors) {
       uniforms.meteors.value = meteors;
@@ -403,7 +407,7 @@ export function mountLandscape(
       // Glide the camera toward the section's pose (about a second to settle).
       if (gliding) {
         const gap = wantView - viewCurrent;
-        const step = gap * Math.min(1, dt * 3.4);
+        const step = gap * (1 - Math.exp(-3.4 * dt));
         viewCurrent =
           Math.abs(gap - step) < 0.002 ? wantView : viewCurrent + step;
         positionCamera(camera.aspect, renderedDistance);
@@ -414,7 +418,7 @@ export function mountLandscape(
 
       // Damped pointer smoothing for subtle parallax & contour sheen.
       if (!reading && finePointer.matches) {
-        const lerpRate = Math.min(1, dt * 4.5);
+        const lerpRate = 1 - Math.exp(-4.5 * dt);
         const dx = pointerTarget.x - pointerCurrent.x;
         const dy = pointerTarget.y - pointerCurrent.y;
         const de = pointerEnergyTarget - pointerEnergy;
