@@ -1,14 +1,24 @@
 "use client";
 
 import { CircleHalf } from "@phosphor-icons/react/dist/ssr/CircleHalf";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
 import {
-  cycleMinutes,
-  dusk,
-  duskTime,
-  eveningStops,
-  eveningTransition,
+  cameraRange,
+  chapters,
+  scrollProgress,
+  dawnTime,
+  firstLight,
+  type AtlasView,
+  type Peak,
+  type LandscapeState,
   formatLandscapeTime,
   landscapePhaseLabel,
 } from "@/lib/landscape/config";
@@ -17,6 +27,8 @@ import { TrailStep } from "./experience-timeline";
 import { ElevationRuler } from "./elevation-ruler";
 import { LandscapeCanvas } from "./landscape-canvas";
 import { LandscapeControls } from "./landscape-controls";
+import { MountainAtlas } from "./mountain-atlas";
+import { elevation, Ridge } from "./mountain-profile";
 import styles from "./mountain-scenery.module.css";
 
 function scrollBlend(value: number) {
@@ -33,17 +45,37 @@ export function MountainScenery({
 }) {
   const [heroSlot, setHeroSlot] = useState<HTMLElement | null>(null);
   const [paused, setPaused] = useState(false);
-  const [contours, setContours] = useState(true);
-  const [time, setTime] = useState(duskTime);
-  const [distance, setDistance] = useState(dusk.distance);
+  const [contours, setContours] = useState(false);
+  const [time, setTime] = useState(dawnTime);
+  const [distance, setDistance] = useState(cameraRange.normal);
   const [editing, setEditing] = useState(false);
-  const [sectionTime, setSectionTime] = useState<number | null>(null);
   const [section, setSection] = useState("top");
   const [step, setStep] = useState(0);
-  const [sectionView, setSectionView] = useState(0);
   const [reduced, setReduced] = useState(false);
-  const currentTime = useRef(duskTime);
-  const initialized = useRef(false);
+  const [active, setActive] = useState<Peak | null>(firstLight);
+  const [selected, select] = useState<Peak | null>(null);
+  const [failed, setFailed] = useState<Peak>();
+  const peak = active ?? firstLight;
+  const reportRegion = useCallback((value: Peak | null, unavailable?: Peak) => {
+    setActive(value);
+    setFailed(unavailable);
+  }, []);
+  const settings = useRef<LandscapeState>({
+    atlas: null,
+    progress: 0,
+    distance: cameraRange.normal,
+    paused: false,
+    contours: false,
+    manualTime: null,
+    reading: false,
+    displayedTime: dawnTime,
+  });
+  const setAtlasView = useCallback((view: AtlasView | null) => {
+    settings.current.atlas = view;
+  }, []);
+  const clock = useRef<HTMLSpanElement>(null);
+  const phase = useRef<HTMLSpanElement>(null);
+  const mobilePhase = useRef<HTMLSpanElement>(null);
   const panelId = useId();
   const trail = useRef<HTMLElement>(null);
   const scene = useRef<HTMLDivElement>(null);
@@ -63,44 +95,60 @@ export function MountainScenery({
     let frame: number | undefined;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const viewport = window.visualViewport;
-    const stops = eveningStops.flatMap(({ section, time, view }) => {
+    const stops = chapters.slice(1).flatMap(({ section }) => {
       const element = document.getElementById(section);
-      return element ? [{ element, time, view }] : [];
+      return element ? [element] : [];
     });
     const milestones = journey.map(({ slug }) => document.getElementById(slug));
+    let anchors: number[] = [];
+    let camps: number[] = [];
+    let heroBottom = 0;
+    let height = 0;
+    let previousSection = "";
+    let previousStep = -1;
+    const measure = () => {
+      height = viewport?.height ?? innerHeight;
+      const top = (el: HTMLElement) => el.getBoundingClientRect().top + scrollY;
+      const end = document.documentElement.scrollHeight - height;
+      anchors = [
+        0,
+        ...stops.map((el) => Math.min(end, top(el) - height * 0.24)),
+      ];
+      camps = milestones.map((el) => (el ? top(el) : Infinity));
+      heroBottom = heroEl.getBoundingClientRect().bottom + scrollY;
+      setReduced(motion.matches);
+    };
     const update = () => {
       frame = undefined;
-      const height = viewport?.height ?? innerHeight;
-      const active = stops.findLast(
-        ({ element }) => element.getBoundingClientRect().top <= height * 0.45
+      const y = Math.max(0, scrollY);
+      const reading = Math.max(
+        0,
+        anchors.findLastIndex((s) => s <= y + height * 0.21)
       );
-      const id = active?.element.id ?? "top";
-      const inJourney = id === "journey";
-      const index = inJourney
-        ? Math.max(
-            0,
-            milestones.findLastIndex(
-              (el) => el && el.getBoundingClientRect().top <= height * 0.45
+      const id = chapters[reading].section;
+      const current =
+        id === "journey"
+          ? Math.max(
+              0,
+              camps.findLastIndex((s) => s <= y + height * 0.45)
             )
-          )
-        : 0;
-      const descent = index / Math.max(1, milestones.length - 1);
-      setSection(id);
-      setStep(
-        inJourney
-          ? index
-          : id === "top" || id === "about"
+          : reading < 2
             ? 0
-            : journey.length - 1
-      );
-      // Each stop holds its framing until the next story reaches the reading line.
-      setSectionTime((active?.time ?? duskTime) + Math.round(descent * 12));
-      setSectionView((active?.view ?? 0) - descent * 0.85);
-      setReduced(motion.matches);
-      const progress = scrollBlend(
-        heroEl.getBoundingClientRect().bottom / height
-      );
-      const wash = motion.matches ? Number(progress >= 0.5) : progress;
+            : journey.length - 1;
+      if (previousSection !== id) {
+        previousSection = id;
+        setSection(id);
+      }
+      if (previousStep !== current) {
+        previousStep = current;
+        setStep(current);
+      }
+      const blend = scrollBlend((heroBottom - y) / height);
+      const wash = motion.matches ? Number(blend >= 0.5) : blend;
+      settings.current.progress = motion.matches
+        ? reading
+        : scrollProgress(y, anchors);
+      settings.current.reading = wash === 1;
       stage.style.setProperty("--scenery-wash", String(wash));
       stage.toggleAttribute("data-reading", wash === 1);
     };
@@ -127,81 +175,72 @@ export function MountainScenery({
     const realign = () => {
       if (anchor && location.hash === fragment)
         anchor.scrollIntoView({ behavior: "instant" });
+      measure();
       schedule();
     };
     const observer = new ResizeObserver(realign);
     observer.observe(heroEl);
-    for (const { element } of stops) observer.observe(element);
+    for (const element of stops) observer.observe(element);
     realign();
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    viewport?.addEventListener("resize", schedule);
-    motion.addEventListener("change", schedule);
+    window.addEventListener("resize", realign);
+    viewport?.addEventListener("resize", realign);
+    motion.addEventListener("change", realign);
     return () => {
       if (frame !== undefined) cancelAnimationFrame(frame);
       for (const name of inputs) window.removeEventListener(name, release);
       observer.disconnect();
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      viewport?.removeEventListener("resize", schedule);
-      motion.removeEventListener("change", schedule);
+      window.removeEventListener("resize", realign);
+      viewport?.removeEventListener("resize", realign);
+      motion.removeEventListener("change", realign);
     };
   }, []);
 
   useEffect(() => {
-    if (sectionTime === null || editing || paused) return;
-    const start = currentTime.current;
-    if (sectionTime === start) {
-      initialized.current = true;
-      return;
-    }
-    const apply = (value: number) => {
-      currentTime.current = value;
-      setTime(value);
-    };
-    if (reduced || !initialized.current) {
-      initialized.current = true;
-      apply(sectionTime);
-      return;
-    }
-    const { steps, durationMs } = eveningTransition;
-    let step = 0;
-    const timer = window.setInterval(() => {
-      const t = ++step / steps;
-      const eased = t * t * (3 - 2 * t);
-      apply(Math.round(start + (sectionTime - start) * eased));
-      if (step === steps) window.clearInterval(timer);
-    }, durationMs / steps);
-    return () => window.clearInterval(timer);
-  }, [sectionTime, reduced, paused, editing]);
+    const state = settings.current;
+    state.contours = contours;
+    state.paused = paused;
+    state.manualTime = editing || paused ? time : null;
+    state.distance = distance;
+  }, [time, distance, contours, paused, editing]);
 
-  useEffect(() => {
-    const fromNoon = Math.min(time, cycleMinutes - time);
-    const twilight = Math.max(
-      0,
-      Math.min(
-        1,
-        (fromNoon - duskTime) /
-          (eveningStops[eveningStops.length - 1].time - duskTime)
-      )
+  const reportTime = useCallback((value: number) => {
+    const label = landscapePhaseLabel(value);
+    const formatted = formatLandscapeTime(value);
+    if (clock.current) clock.current.textContent = formatted;
+    for (const el of [phase.current, mobilePhase.current]) {
+      if (!el) continue;
+      el.textContent = label;
+      el.parentElement?.setAttribute(
+        "aria-label",
+        `Landscape atmosphere: ${label}, ${formatted}. Open controls`
+      );
+    }
+    scene.current?.style.setProperty(
+      "--twilight",
+      String(Math.min(1, Math.max(0, (Math.abs(value - 720) - 350) / 68)))
     );
-    scene.current?.style.setProperty("--twilight", String(twilight));
-  }, [time]);
-
+  }, []);
   const phaseLabel = landscapePhaseLabel(time);
   const formattedTime = formatLandscapeTime(time);
 
   return (
     <>
-      <div ref={scene} className={styles.stage} aria-hidden="true">
+      <div
+        ref={scene}
+        className={styles.stage}
+        data-exploring={selected ? "" : undefined}
+        aria-hidden="true"
+      >
         <LandscapeCanvas
           trail={trail}
-          time={time}
-          distance={distance}
-          view={sectionView}
-          holdView={paused || editing}
-          paused={paused}
-          contours={contours}
+          settings={settings}
+          onTime={reportTime}
+          onRegion={reportRegion}
+          skyline={
+            selected && (!active || failed === selected) ? selected : null
+          }
         />
         <div className={styles.scrim} />
         <div className={styles.wash} />
@@ -213,33 +252,70 @@ export function MountainScenery({
       />
       <div ref={heroRegion}>{hero}</div>
 
-      {/* Desktop bottom-right floating atmosphere pill */}
-      <button
-        type="button"
-        popoverTarget={panelId}
-        className={styles.atmosphereCorner}
-        aria-label={`Landscape atmosphere: ${phaseLabel}, ${formattedTime}. Open controls`}
-      >
-        <CircleHalf aria-hidden="true" weight="fill" />
-        <span>{phaseLabel}</span>
-        <span className={styles.atmosphereDot} aria-hidden="true">
-          ·
-        </span>
-        <span className={styles.atmosphereClock}>{formattedTime}</span>
-      </button>
+      {selected && (
+        <MountainAtlas
+          peak={selected}
+          active={active}
+          failed={failed}
+          select={select}
+          onView={setAtlasView}
+        />
+      )}
+      <div className={styles.dock}>
+        <button
+          type="button"
+          className={styles.atlasTrigger}
+          aria-haspopup="dialog"
+          title="Explore The Eight Thousanders"
+          aria-label={`Open mountain atlas, ${peak.name}, ${elevation(peak)}`}
+          onClick={() => select(peak)}
+        >
+          <Ridge peak={peak} />
+          <span>{peak.name}</span>
+          <span className={styles.metres}>{elevation(peak)}</span>
+        </button>
+        <button
+          type="button"
+          popoverTarget={panelId}
+          className={styles.atmosphereCorner}
+          aria-label={`Landscape atmosphere: ${phaseLabel}, ${formattedTime}. Open controls`}
+        >
+          <CircleHalf aria-hidden="true" weight="fill" />
+          <span ref={phase}>{phaseLabel}</span>
+          <span className={styles.atmosphereDot} aria-hidden="true">
+            ·
+          </span>
+          <span ref={clock} className={styles.atmosphereClock}>
+            {formattedTime}
+          </span>
+        </button>
+      </div>
 
-      {/* Mobile inline atmosphere pill next to the primary hero CTA */}
+      {/* Keep both controls in the existing mobile action row. */}
       {heroSlot &&
         createPortal(
-          <button
-            type="button"
-            popoverTarget={panelId}
-            className={styles.atmosphereInline}
-            aria-label={`Landscape atmosphere: ${phaseLabel}, ${formattedTime}. Open controls`}
-          >
-            <CircleHalf aria-hidden="true" weight="fill" />
-            <span>{phaseLabel}</span>
-          </button>,
+          <>
+            <button
+              type="button"
+              popoverTarget={panelId}
+              className={styles.atmosphereInline}
+              aria-label={`Landscape atmosphere: ${phaseLabel}, ${formattedTime}. Open controls`}
+            >
+              <CircleHalf aria-hidden="true" weight="fill" />
+              <span ref={mobilePhase}>{phaseLabel}</span>
+            </button>
+            <button
+              type="button"
+              className={styles.atlasInline}
+              aria-haspopup="dialog"
+              title="Explore The Eight Thousanders"
+              aria-label={`Open mountain atlas, ${peak.name}, ${elevation(peak)}`}
+              onClick={() => select(peak)}
+            >
+              <Ridge peak={peak} />
+              <span>Atlas</span>
+            </button>
+          </>,
           heroSlot
         )}
 
@@ -250,10 +326,8 @@ export function MountainScenery({
         onToggle={(event) => {
           const open = event.newState === "open";
           setEditing(open);
-          if (!open && !paused) {
-            initialized.current = false;
-            setDistance(dusk.distance);
-          }
+          if (open) setTime(Math.round(settings.current.displayedTime));
+          else if (!paused) setDistance(cameraRange.normal);
         }}
         className={styles.sceneryPopover}
         role="region"
@@ -268,10 +342,7 @@ export function MountainScenery({
         </div>
         <LandscapeControls
           time={time}
-          setTime={(value) => {
-            currentTime.current = value;
-            setTime(value);
-          }}
+          setTime={setTime}
           distance={distance}
           setDistance={setDistance}
         />

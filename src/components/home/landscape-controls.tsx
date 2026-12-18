@@ -1,14 +1,11 @@
 "use client";
 
 import { useId } from "react";
-import { cameraRange, cycleMinutes } from "@/lib/landscape/config";
-
-function formatTime(time: number) {
-  const minutes = (time + cycleMinutes / 2) % cycleMinutes;
-  return [Math.floor(minutes / 60), minutes % 60]
-    .map((part) => String(part).padStart(2, "0"))
-    .join(":");
-}
+import {
+  cameraRange,
+  cycleMinutes,
+  formatLandscapeTime,
+} from "@/lib/landscape/config";
 
 export function LandscapeControls({
   time,
@@ -23,7 +20,7 @@ export function LandscapeControls({
 }) {
   const timeId = useId();
   const cameraId = useId();
-  const timeLabel = formatTime(time);
+  const timeLabel = formatLandscapeTime(time);
 
   return (
     <>
@@ -42,7 +39,7 @@ export function LandscapeControls({
           type="range"
           min={0}
           max={cycleMinutes}
-          step={5}
+          step={1}
           value={time}
           aria-valuetext={timeLabel}
           onChange={(event) => setTime(event.currentTarget.valueAsNumber)}
@@ -51,9 +48,9 @@ export function LandscapeControls({
           className="text-muted flex justify-between text-xs"
           aria-hidden="true"
         >
-          <span>Day</span>
           <span>Night</span>
           <span>Day</span>
+          <span>Night</span>
         </div>
       </div>
       <div className="grid gap-1">
@@ -66,7 +63,7 @@ export function LandscapeControls({
           type="range"
           min={cameraRange.close}
           max={cameraRange.wide}
-          step={0.5}
+          step={0.01}
           value={cameraRange.wide + cameraRange.close - distance}
           aria-valuetext={
             distance === cameraRange.wide

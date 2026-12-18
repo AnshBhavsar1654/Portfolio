@@ -51,8 +51,9 @@ function AsciiImage({
     if (!canvas) return;
     const image = new Image();
     let disposed = false;
+    let decoded = false;
     const draw = () => {
-      if (disposed || !image.naturalWidth) return;
+      if (disposed || !decoded || !image.naturalWidth) return;
       const width = canvas.clientWidth;
       if (!width) return;
       const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
@@ -84,26 +85,21 @@ function AsciiImage({
         drawWidth,
         drawHeight
       );
-      const pixels = source.getImageData(0, 0, columns, rows).data;
+      const colors = source.getImageData(0, 0, columns, rows);
+      const pixels = colors.data;
       ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
       const styles = getComputedStyle(canvas);
       const cellWidth = width / columns;
       const cellHeight = height / rows;
-      ctx.fillStyle = styles.getPropertyValue("--desk-bg").trim();
-      ctx.fillRect(0, 0, width, height);
-      ctx.fillStyle = styles.getPropertyValue("--desk-dot").trim();
-      for (let row = 0; row < rows; row++)
-        for (let column = 0; column < columns; column++)
-          ctx.fillRect(
-            column * cellWidth + cellWidth * 0.44,
-            row * cellHeight + cellHeight * 0.48,
-            cellWidth * 0.16,
-            cellWidth * 0.16
-          );
+      // Shape one monospace line at a time. Tint the whole glyph mask in a
+      // single source-in pass instead of styling and shaping every character.
+      ctx.save();
       ctx.font = `${Math.min(cellHeight, cellWidth / 0.6)}px ${styles.fontFamily}`;
-      ctx.textAlign = "center";
+      ctx.scale(cellWidth / ctx.measureText("M").width, 1);
+      ctx.textAlign = "left";
       ctx.textBaseline = "middle";
       for (let row = 0; row < rows; row++) {
+        let line = "";
         for (let column = 0; column < columns; column++) {
           const index = (row * columns + column) * 4;
           const level = Math.max(
@@ -119,25 +115,45 @@ function AsciiImage({
             level + Math.abs(level - previous) * DETAIL_WEIGHT
           );
           const glyph = Math.floor(detail * (CHARACTER_RAMP.length - 1));
-          if (glyph === 0) continue;
-          ctx.fillStyle = `rgb(${pixels[index]} ${pixels[index + 1]} ${pixels[index + 2]})`;
-          ctx.globalAlpha = 0.42 + detail * 0.58;
-          ctx.fillText(
-            CHARACTER_RAMP[glyph],
-            (column + 0.5) * cellWidth,
-            (row + 0.5) * cellHeight
-          );
+          line += CHARACTER_RAMP[glyph];
+          pixels[index + 3] = 255 * (0.42 + detail * 0.58);
         }
+        ctx.fillText(line, 0, (row + 0.5) * cellHeight);
       }
-      ctx.globalAlpha = 1;
+      ctx.restore();
+      source.putImageData(colors, 0, 0);
+      ctx.globalCompositeOperation = "source-in";
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(sample, 0, 0, width, height);
+      ctx.globalCompositeOperation = "destination-over";
+      ctx.fillStyle = styles.getPropertyValue("--desk-dot").trim();
+      for (let row = 0; row < rows; row++)
+        for (let column = 0; column < columns; column++)
+          ctx.fillRect(
+            column * cellWidth + cellWidth * 0.44,
+            row * cellHeight + cellHeight * 0.48,
+            cellWidth * 0.16,
+            cellWidth * 0.16
+          );
+      ctx.fillStyle = styles.getPropertyValue("--desk-bg").trim();
+      ctx.fillRect(0, 0, width, height);
+      ctx.globalCompositeOperation = "source-over";
     };
-    image.onload = draw;
+    image.decoding = "async";
     image.src = src;
+    image
+      .decode()
+      .then(() => {
+        decoded = true;
+        draw();
+      })
+      .catch(() => {
+        // A failed preview keeps its accessible description and caption.
+      });
     const observer = new ResizeObserver(draw);
     observer.observe(canvas);
     return () => {
       observer.disconnect();
-      image.onload = null;
       disposed = true;
     };
   }, [crop, src]);

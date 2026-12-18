@@ -1,0 +1,297 @@
+/* The dialog lives in the top layer. The same WebGL canvas stays mounted
+   below it, with the reading scrims and the page temporarily out of view. */
+.atlas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background:
+    linear-gradient(180deg, var(--scenery-ink-dark), transparent 19%),
+    linear-gradient(
+      0deg,
+      var(--bg),
+      var(--scenery-ink-dark) 14%,
+      transparent 49%
+    ),
+    radial-gradient(
+      ellipse 49% 41% at 9% 81%,
+      var(--scenery-ink-dark),
+      transparent
+    );
+  border: 0;
+  color: var(--text-strong);
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  font-feature-settings: var(--numeric-features);
+}
+.atlas::backdrop {
+  background: transparent;
+}
+.atlas[open] {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.atlas button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--hit-min);
+  min-width: var(--hit-min);
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.atlas button:hover,
+.sources a:hover {
+  color: var(--accent-hover);
+}
+.atlas button:focus-visible {
+  outline-offset: calc(-1 * var(--space-1));
+}
+.head,
+.foot {
+  padding-inline: clamp(var(--space-4), 4.4vw, var(--space-9));
+}
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-top: max(
+    env(safe-area-inset-top),
+    clamp(var(--space-4), 4vh, var(--space-7))
+  );
+  text-shadow: var(--opening-text-shadow);
+}
+.head h2 {
+  font-size: var(--text-body-s);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
+}
+.head p {
+  font: italic var(--text-lead-serif)/var(--leading-tight) var(--font-serif);
+}
+.close {
+  gap: var(--space-3);
+}
+.close svg,
+.actions svg,
+.sources svg {
+  inline-size: var(--space-5);
+  block-size: var(--space-5);
+}
+.foot {
+  padding-bottom: max(env(safe-area-inset-bottom), var(--space-1));
+}
+.legend {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-6);
+  padding-block: var(--space-6);
+  text-shadow: var(--opening-text-shadow);
+}
+.place {
+  position: relative;
+  margin-inline-end: auto;
+}
+.ordinal {
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--accent-hover);
+}
+.ordinal span {
+  margin-inline-start: var(--space-3);
+  border-inline-start: var(--rule-w) solid var(--rail-border-strong);
+  padding-inline-start: var(--space-3);
+  text-transform: uppercase;
+  color: var(--text-strong);
+}
+.place h3 {
+  margin-block: var(--space-2) var(--space-3);
+  font: var(--weight-opening-name) var(--text-display-xl)/0.94 var(--font-serif);
+  letter-spacing: var(--tracking-display);
+}
+.location {
+  font: var(--text-body-m)/var(--leading-tight) var(--font-grotesk);
+}
+.coordinates {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-4);
+  margin-block-start: var(--space-2);
+  color: var(--opening-support);
+}
+.coordinates strong {
+  color: var(--text-strong);
+  font-weight: 500;
+}
+.status {
+  position: absolute;
+  bottom: calc(100% + var(--space-3));
+  color: var(--text-strong);
+}
+.actions {
+  display: flex;
+  gap: var(--space-2);
+}
+.actions button {
+  border: var(--rule-w) solid var(--rail-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--scenery-shore);
+}
+.time {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  width: clamp(10rem, 19vw, 16rem);
+}
+.time input {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: var(--hit-min);
+  margin-bottom: calc(-1 * var(--space-3));
+  cursor: pointer;
+  accent-color: var(--accent-hover);
+}
+.index {
+  border-top: var(--rule-w) solid var(--rail-border-strong);
+  display: flex;
+  align-items: stretch;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rail-border-strong) transparent;
+}
+.index button {
+  flex: 1 0 auto;
+  min-width: var(--space-8);
+  flex-direction: column;
+  padding: var(--space-4) var(--space-1) var(--space-2);
+  gap: var(--space-2);
+  color: var(--opening-support);
+  border-top: var(--rule-w) solid transparent;
+  font-family: var(--font-grotesk);
+  white-space: nowrap;
+}
+.index button[aria-pressed="true"] {
+  color: var(--accent-hover);
+  border-color: currentColor;
+}
+.index svg {
+  width: var(--space-8);
+  height: var(--space-6);
+}
+.creditButton {
+  display: flex;
+  margin-inline-start: auto;
+  font-size: var(--text-caption-s);
+  color: var(--text-body);
+}
+.sources {
+  position: fixed;
+  inset: auto var(--space-5) var(--space-6) auto;
+  width: min(calc(100% - var(--space-6)), var(--atlas-credit-width));
+  margin: 0;
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  max-height: calc(100dvh - var(--space-8));
+  overflow-y: auto;
+  border: var(--rule-w) solid var(--rail-border-strong);
+  border-radius: var(--radius-m);
+  background-color: var(--surface);
+  box-shadow: var(--shadow-lift);
+  font: var(--text-body-s)/var(--leading-body) var(--font-grotesk);
+  color: var(--opening-support);
+}
+.sources > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.sources h3 {
+  color: var(--text-strong);
+  font-size: var(--text-body-m);
+}
+.sources p {
+  margin-top: var(--space-3);
+}
+.sources a {
+  color: var(--text-strong);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+@media (width < 48rem) {
+  .atlas {
+    background:
+      linear-gradient(180deg, var(--scenery-ink-dark), transparent 18%),
+      linear-gradient(
+        0deg,
+        var(--bg),
+        var(--scenery-ink-dark) 24%,
+        transparent 61%
+      );
+  }
+  .head h2 {
+    font-size: var(--text-caption);
+  }
+  .close span {
+    display: none;
+  }
+  .legend {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-4);
+    padding-bottom: var(--space-4);
+  }
+  .place {
+    grid-column: 1 / -1;
+  }
+  .time {
+    width: min(100%, var(--atlas-mobile-time));
+  }
+  .actions {
+    grid-column: 2;
+  }
+  .index button {
+    min-width: var(--space-9);
+    padding-block: var(--space-3) var(--space-2);
+  }
+  .index svg {
+    width: var(--space-7);
+    height: var(--space-5);
+  }
+  .sources {
+    inset-inline: 0;
+    margin-inline: auto;
+  }
+  .coordinates {
+    font-size: var(--text-caption-s);
+  }
+}
+@media (height < 34rem) and (orientation: landscape) {
+  .head {
+    padding-block-start: var(--space-2);
+  }
+  .head p,
+  .ordinal,
+  .index svg {
+    display: none;
+  }
+  .legend {
+    display: flex;
+    gap: var(--space-3);
+    padding-block: var(--space-3);
+  }
+  .time {
+    width: min(26vw, var(--atlas-mobile-time));
+  }
+  .place h3 {
+    font-size: var(--text-display-l);
+  }
+  .index button {
+    padding-block: var(--space-1);
+  }
+}

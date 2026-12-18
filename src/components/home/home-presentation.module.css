@@ -19,18 +19,18 @@
 
 .presentation[data-opening] {
   --scenery-opening-scrim:
+    linear-gradient(to bottom, var(--scenery-ink-mid), transparent 15%),
     linear-gradient(
       to top,
-      var(--scenery-ink-mid) 0%,
-      var(--scenery-ink-soft) 22%,
+      var(--scenery-shore) 0%,
+      var(--scenery-ink-soft) 19%,
       transparent 54%
     ),
     radial-gradient(
-      ellipse 52% 46% at 12% 78%,
+      ellipse 68% 54% at 11% 72%,
       var(--scenery-ink-mid),
       transparent 74%
     );
-  --scenery-reading-scrim-strength: var(--scenery-wash, 0);
 }
 
 .opening {
@@ -439,7 +439,7 @@
     --scenery-opening-scrim: linear-gradient(
       to top,
       var(--scenery-ink-mid) 0%,
-      var(--scenery-ink-soft) 32%,
+      var(--scenery-ink-mid) 32%,
       transparent 60%
     );
   }

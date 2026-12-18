@@ -1,0 +1,6 @@
+numpy==2.2.6
+OpenEXR==3.4.5
+pillow==11.3.0
+rasterio==1.4.4
+requests==2.32.5
+scipy==1.15.3

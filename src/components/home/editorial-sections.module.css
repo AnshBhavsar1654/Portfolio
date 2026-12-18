@@ -9,15 +9,34 @@
 .work,
 .toolkit,
 .closing {
-  --chapter-ink-solid: color-mix(in srgb, var(--bg) 87%, transparent);
+  --chapter-ink-solid: color-mix(in srgb, var(--bg) 78%, transparent);
   --chapter-ink: var(--chapter-ink-solid);
+}
+
+.work {
+  --chapter-ink: linear-gradient(
+    90deg,
+    var(--chapter-ink-solid) 44%,
+    color-mix(in srgb, var(--bg) 27%, transparent) 85%
+  );
+}
+
+.work::before,
+.toolkit::before {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black var(--space-9),
+    black calc(100% - var(--space-9)),
+    transparent
+  );
 }
 
 .toolkit {
   --chapter-ink: linear-gradient(
     to bottom,
-    var(--chapter-ink-solid) 0%,
-    var(--chapter-ink-solid) calc(100% - var(--space-10)),
+    color-mix(in srgb, var(--bg) 46%, transparent) 0%,
+    color-mix(in srgb, var(--bg) 64%, transparent) calc(100% - var(--space-10)),
     color-mix(in srgb, var(--bg) 48%, transparent) calc(100% - var(--space-8)),
     transparent 100%
   );
@@ -29,8 +48,8 @@
   --chapter-ink: linear-gradient(
     to bottom,
     transparent,
-    color-mix(in srgb, var(--bg) 45%, transparent) 32%,
-    var(--chapter-ink-solid) 78%
+    color-mix(in srgb, var(--bg) 29%, transparent) 32%,
+    color-mix(in srgb, var(--bg) 42%, transparent) 78%
   );
 }
 

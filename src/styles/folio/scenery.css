@@ -1,11 +1,22 @@
 :root {
-  /* Localized ink keeps the hero copy legible over the nocturnal landscape. */
+  /* Localized ink keeps the hero copy legible over sunlit ridges. */
   --scenery-ink-dark: rgb(7 9 15 / 84%);
   --scenery-ink-mid: rgb(7 9 15 / 62%);
-  --scenery-ink-soft: rgb(7 9 15 / 34%);
+  --scenery-ink-soft: rgb(7 9 15 / 23%);
+  --scenery-underlay: rgb(7 9 15 / 55%);
+  --scenery-shore: rgb(7 9 15 / 40%);
+  --scenery-dock-top: calc(
+    clamp(var(--space-3), 2.2vh, var(--space-5)) + var(--rule-w) * 2
+  );
+  --scenery-dock-start: calc(
+    clamp(var(--space-4), 4.2vw, var(--space-7)) + var(--hit-min) +
+      var(--space-1)
+  );
+  --atlas-credit-width: 30rem;
+  --atlas-mobile-time: 14rem;
   --scenery-popover-width: 22rem;
   --scenery-reading-tint: rgb(7 9 15 / 72%);
-  --scenery-twilight-relief: 0.28;
+  --scenery-twilight-shade: -0.36;
   --scenery-blur: 14px;
 }
 
@@ -20,13 +31,13 @@ main:has(> [data-folio-appearance]) + footer {
 }
 
 :root {
-  --dusk-fallback-sky: #070b16;
-  --dusk-fallback-horizon: #2d1e26;
+  --dusk-fallback-sky: #384d69;
+  --dusk-fallback-horizon: #e0b898;
   --blue-hour-horizon: #141c30;
   --blue-hour-sky: #04070f;
-  --dusk-fallback-peak: #1a2234;
-  --dusk-fallback-ridge: #0d1220;
-  --dusk-fallback-rim: #c97242;
+  --dusk-fallback-peak: #263850;
+  --dusk-fallback-ridge: #111d2b;
+  --dusk-fallback-rim: #f7d7a1;
   --dusk-fallback-contour: rgb(164 190 226 / 22%);
   /* Inner-page horizon: the range after sunset, a last ember on the summit. */
   --horizon-glow: rgb(201 114 66 / 16%);

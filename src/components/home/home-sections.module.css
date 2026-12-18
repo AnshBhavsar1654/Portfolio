@@ -1,8 +1,8 @@
 .homepage[data-opening] {
-  --scenery-wash-strength: 0.32;
-  --scenery-reading-scrim-strength: calc(var(--scenery-wash, 0) * 0.5);
+  --scenery-wash-strength: 0.47;
+  --scenery-reading-scrim-strength: 0.52;
   --home-gutter: clamp(var(--space-5), 7vw, var(--space-10));
-  --home-reading-ink: color-mix(in srgb, var(--bg) 96%, transparent);
+  --home-reading-ink: color-mix(in srgb, var(--bg) 89%, transparent);
 }
 
 body:has(.homepage [data-reading]) > [data-site-scroll-progress] {

@@ -49,6 +49,8 @@ body {
 [data-smooth-cursor]
   *:not(
     :where(
+      dialog:modal,
+      dialog:modal *,
       [popover]:popover-open,
       [popover]:popover-open *,
       input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not(

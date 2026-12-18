@@ -1,79 +1,49 @@
 import {
+  BackSide,
+  DepthTexture,
   DoubleSide,
-  HalfFloatType,
+  FrontSide,
+  LessEqualCompare,
   LinearFilter,
+  MathUtils,
+  Matrix3,
+  Matrix4,
   Mesh,
+  MeshDepthMaterial,
+  NearestFilter,
+  DataTexture,
+  RepeatWrapping,
+  OrthographicCamera,
   PerspectiveCamera,
   PlaneGeometry,
-  RGBAFormat,
   Scene,
   ShaderMaterial,
-  UnsignedByteType,
+  type Texture,
   Vector2,
   Vector3,
+  Vector4,
   WebGLRenderer,
   WebGLRenderTarget,
 } from "three";
-import {
-  cameraPoses,
-  cycleMinutes,
-  dusk as config,
-  duskTime,
-  portraitPoseScale,
-  type CameraPose,
-} from "./config";
+import { type LandscapeState, type Peak, legIndex, route } from "./config";
+import { surveys } from "./regions";
+import { flight, Glide, solarDirection, storyTime } from "./flight";
 import {
   compositeFragment,
   landFragment,
   landVertex,
-  skyFragment,
-  skyVertex,
+  screenVertex,
 } from "./shaders";
-import { makeTerrain, sunDirection } from "./terrain";
+import { type Terrain, texture } from "./terrain";
 
-const blend = (a: number, b: number, amount: number) => a + (b - a) * amount;
-function smooth(amount: number) {
-  const t = Math.max(0, Math.min(1, amount));
-  return t * t * (3 - 2 * t);
-}
-
-function poseAt(view: number, portrait: boolean): CameraPose {
-  const last = cameraPoses.length - 1;
-  const clamped = Math.max(0, Math.min(last, view));
-  const index = Math.min(Math.floor(clamped), last - 1);
-  const a = cameraPoses[index];
-  const b = cameraPoses[index + 1];
-  const t = clamped - index;
-  const pose = {} as CameraPose;
-  for (const key of ["x", "y", "z", "lookX", "lookY"] as const) {
-    pose[key] =
-      blend(a[key], b[key], t) * (portrait ? portraitPoseScale[key] : 1);
-  }
-  return pose;
-}
-
-// A far point straight ahead of the hero camera. Where it lands on screen
-// tells the sky how far the horizon moved, so clouds and the afterglow stay
-// registered to the ridges when the camera rises or pans.
-const horizonProbe = new Vector3();
-const heroPose = cameraPoses[0];
-
-export type ViewerSettings = {
-  time: number;
-  distance: number;
-  // Fractional index into cameraPoses; the renderer glides toward it.
-  view?: number;
-  // Pause and open atmosphere controls keep the camera where it is.
-  holdView?: boolean;
-  paused: boolean;
-  contours?: boolean;
-};
+const smooth = MathUtils.smoothstep;
 
 export function mountLandscape(
   canvas: HTMLCanvasElement,
-  getSettings: () => ViewerSettings,
-  isReading: () => boolean,
-  onLoss: () => void,
+  terrain: Terrain,
+  state: LandscapeState,
+  onTime: (time: number) => void,
+  onRegion: (peak: Peak | null, failed?: Peak) => void,
   onSummit: (x: number, y: number) => void
 ) {
   const renderer = new WebGLRenderer({
@@ -82,439 +52,537 @@ export function mountLandscape(
     alpha: false,
     powerPreference: "high-performance",
   });
-
-  // Use linear HalfFloat render targets on WebGL2 when supported to eliminate
-  // 8-bit shadow banding and double-gamma artifacts.
-  const canHalfFloat =
-    renderer.capabilities.isWebGL2 &&
-    Boolean(
-      renderer.extensions.get("EXT_color_buffer_float") ||
-      renderer.extensions.get("EXT_color_buffer_half_float")
-    );
-  const rtType = canHalfFloat ? HalfFloatType : UnsignedByteType;
-  const rtOpts = {
-    type: rtType,
-    format: RGBAFormat,
-    minFilter: LinearFilter,
-    magFilter: LinearFilter,
-    depthBuffer: true,
-    stencilBuffer: false,
-  };
-
+  renderer.setClearColor(0, 0);
+  const resources = new AbortController();
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const desktop = matchMedia("(hover: hover) and (pointer: fine)");
+  const compact = () => canvas.clientWidth < 760 || !desktop.matches;
   const scene = new Scene();
-  const terrainScene = new Scene();
-  const skyScene = new Scene();
-  const target = new WebGLRenderTarget(1, 1, rtOpts);
-  const skyTarget = new WebGLRenderTarget(1, 1, {
-    ...rtOpts,
-    depthBuffer: false,
+  const screen = new Scene();
+  const camera = new PerspectiveCamera(46, 1, 0.8, 60000);
+  let animate = flight(terrain);
+  const progress = new Glide(state.progress);
+  const zoom = new Glide(state.distance);
+  const pointer = new Vector2();
+  const goal = new Vector2();
+  const probe = new Vector3();
+  const light = new OrthographicCamera(-14800, 14800, 6900, -6900, 1, 52000);
+  const shadowSize = compact() ? 1024 : 2048;
+  const shadowDepth = new DepthTexture(shadowSize, shadowSize);
+  shadowDepth.compareFunction = LessEqualCompare;
+  shadowDepth.minFilter = shadowDepth.magFilter = LinearFilter;
+  const shadow = new WebGLRenderTarget(shadowSize, shadowSize, {
+    depthTexture: shadowDepth,
   });
-
-  const camera = new PerspectiveCamera(config.fov, 1, 0.3, 160);
-
+  const depthMat = new MeshDepthMaterial({
+    side: DoubleSide,
+    colorWrite: false,
+  });
+  const main = new WebGLRenderTarget(1, 1, { samples: compact() ? 0 : 2 });
+  const reflection = new WebGLRenderTarget(1, 1);
+  const [cols, rows, cell] = terrain.info.grid;
+  let lake = terrain.info.lake;
+  const neutral = new DataTexture(new Uint8Array([128, 128, 128, 212]), 1, 1);
+  neutral.needsUpdate = true;
   const uniforms = {
-    ...Object.fromEntries(
-      Object.entries(config).map(([name, value]) => [name, { value }])
-    ),
-    sun: { value: sunDirection(config) },
-    aspect: { value: 1 },
-    clock: { value: 0 },
+    land: { value: main.texture },
+    outgoing: { value: null as Texture | null },
+    dissolve: { value: 1 },
+    mirror: { value: reflection.texture },
+    depths: { value: terrain.depth ?? null },
+    shadowMap: { value: shadowDepth },
+    shadowTexel: { value: 1 / shadowSize },
+    lightMatrix: { value: new Matrix4() },
+    span: { value: new Vector2(cols * cell, rows * cell) },
+    lake: {
+      value: lake
+        ? new Vector4(lake.x, lake.level, lake.z, lake.size * lake.cell)
+        : new Vector4(0, 0, 0, 0),
+    },
+    weather: { value: neutral as Texture },
+    mapping: { value: neutral as Texture },
+    drainage: { value: neutral as Texture },
+    cliff: { value: neutral as Texture },
+    scree: { value: neutral as Texture },
+    snow: { value: neutral as Texture },
+    galaxy: { value: null as Texture | null },
+    stars: { value: null as Texture | null },
+    sidereal: { value: new Vector3() },
+    sun: { value: new Vector3() },
+    solarColor: { value: new Vector3() },
+    solarEnergy: { value: 0 },
     daylight: { value: 0 },
-    night: { value: 0 },
-    warmth: { value: config.warmth },
-    sunlight: { value: config.sunlight },
-    ambient: { value: config.ambient },
-    shadows: { value: config.shadows },
-    contours: { value: config.contours },
-    terrainLayer: { value: target.texture },
-    skyLayer: { value: skyTarget.texture },
-    glowCenter: { value: new Vector2(-0.22, 0.52) },
-    pointer: { value: new Vector2(0.2, 0.0) },
-    pointerActive: { value: 0 },
-    linearFloat: { value: canHalfFloat ? 1 : 0 },
-    skyShift: { value: new Vector2(0, 0) },
+    darkness: { value: 0 },
+    dawn: { value: 0 },
     seconds: { value: 0 },
-    meteors: { value: 0 },
+    contours: { value: 0 },
+    mapped: { value: false },
+    detailed: { value: true },
+    reflected: { value: false },
+    basis: { value: new Matrix3() },
+    eye: { value: camera.position },
+    lens: { value: new Vector2() },
+    pixel: { value: new Vector2() },
   };
-
-  const material = new ShaderMaterial({
+  const landMat = new ShaderMaterial({
     uniforms,
     vertexShader: landVertex,
     fragmentShader: landFragment,
-    side: DoubleSide,
+    side: FrontSide,
   });
-  const skyMaterial = new ShaderMaterial({
+  const mirrorMat = new ShaderMaterial({
     uniforms,
-    vertexShader: skyVertex,
-    fragmentShader: skyFragment,
-    depthWrite: false,
-    depthTest: false,
+    vertexShader: landVertex,
+    fragmentShader: landFragment,
+    side: BackSide,
   });
-  const composite = new ShaderMaterial({
+  function createMeshes() {
+    return terrain.parts.map((part) => {
+      const mesh = new Mesh(part.fine, landMat);
+      // These are whole landscapes. Computing per-vertex bounding spheres
+      // just for culling on first draw stalls the page without saving work.
+      mesh.frustumCulled = false;
+      return mesh;
+    });
+  }
+  let meshes = createMeshes();
+  scene.add(...meshes);
+  const output = new ShaderMaterial({
     uniforms,
-    vertexShader: skyVertex,
+    vertexShader: screenVertex,
     fragmentShader: compositeFragment,
-    depthWrite: false,
     depthTest: false,
+    depthWrite: false,
   });
+  const quad = new Mesh(new PlaneGeometry(2, 2), output);
+  quad.frustumCulled = false;
+  screen.add(quad);
 
-  const quadGeometry = new PlaneGeometry(2, 2);
-  const sky = new Mesh(quadGeometry, skyMaterial);
-  const screen = new Mesh(quadGeometry, composite);
-  sky.frustumCulled = false;
-  screen.frustumCulled = false;
-  sky.renderOrder = -1;
-  skyScene.add(sky);
-  scene.add(screen);
-
-  const compact = canvas.clientWidth < 800;
-  const { geometry: landGeometry, summit } = makeTerrain(config, compact);
-  const land = new Mesh(landGeometry, material);
-  terrainScene.add(land);
-
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
-
-  let frame = 0;
-  let previous = 0;
-  let elapsed = 0;
-  let reportAt = 0;
-  let mean = 0;
-  let samples = 0;
-  let scale = config.resolution;
   let dirty = true;
-  let terrainDirty = true;
-  let skyDirty = true;
   let lost = false;
+  let frame = 0,
+    previous = 0,
+    lastDraw = 0,
+    lastReport = 0;
+  let scale = 1;
+  const solarOffset = new Glide(0);
+  let reported = -1;
+  let currentTime = -1,
+    currentContours = false;
+  let sampledTime = 0,
+    samples = 0,
+    fast = 0;
+  const sunTarget = new Vector3(0, 6400, 0);
 
-  let renderedTime = -1;
-  let renderedDistance = getSettings().distance;
-  let viewCurrent = getSettings().view ?? 0;
-  const mountedAt = performance.now();
-  let renderedContours = getSettings().contours ?? true;
-  let skyRenderedAt = 0;
+  // A cut crosses a veil of moving high cloud. Capture only the outgoing
+  // frame. If the user reverses mid-dissolve it becomes the next source.
+  let atlas = false;
+  let cut: WebGLRenderTarget | undefined;
+  let requested = terrain.peak;
+  let failure: Peak | undefined;
+  const cache = surveys(terrain, compact() ? 2 : 3, (map) =>
+    renderer.initTexture(map)
+  );
+  function changeLocation(next: Terrain, inAtlas: boolean, still: boolean) {
+    if (!still && lastDraw) {
+      const snapshot = new WebGLRenderTarget(main.width, main.height, {
+        depthBuffer: false,
+      });
+      renderer.setRenderTarget(snapshot);
+      renderer.render(screen, camera);
+      renderer.setRenderTarget(null);
+      cut?.dispose();
+      cut = snapshot;
+      uniforms.outgoing.value = cut.texture;
+      uniforms.dissolve.value = 0;
+    }
+    if (terrain !== next) {
+      cache.activate(next.peak);
+      scene.remove(...meshes);
+      terrain = next;
+      meshes = createMeshes();
+      scene.add(...meshes);
+      animate = flight(terrain);
+      const [width, height, spacing] = terrain.info.grid;
+      lake = terrain.info.lake;
+      uniforms.span.value.set(width * spacing, height * spacing);
+      uniforms.depths.value = terrain.depth ?? null;
+      if (lake)
+        uniforms.lake.value.set(
+          lake.x,
+          lake.level,
+          lake.z,
+          lake.size * lake.cell
+        );
+      else uniforms.lake.value.set(0, 0, 0, 0);
+    }
+    atlas = inAtlas;
+    currentTime = -1;
+    dirty = true;
+    report();
+  }
 
-  // Smooth damped pointer parallax + interactive cartographic contour sheen.
-  const pointerTarget = new Vector2(0.2, 0.0);
-  const pointerCurrent = new Vector2(0.2, 0.0);
-  let pointerEnergyTarget = 0;
-  let pointerEnergy = 0;
+  function report() {
+    canvas.dataset.region = terrain.peak.id;
+    canvas.toggleAttribute("data-atlas", atlas);
+    onRegion(terrain.peak, failure);
+  }
 
-  function placeCamera(
-    aspect: number,
-    distance: number,
-    pose: CameraPose,
-    parallax: boolean
+  function travel(still: boolean) {
+    const goal = state.atlas;
+    const leg = legIndex(progress.value);
+    const destination = legIndex(state.progress);
+    const jumping =
+      !still && !goal && Math.abs(state.progress - progress.value) > 0.87;
+    const peak = goal?.peak ?? route[jumping ? destination : leg].peak;
+    if (requested !== peak) {
+      cache.retry(peak);
+      requested = peak;
+      if (failure) {
+        failure = undefined;
+        report();
+      }
+    }
+    const entry = cache.prepare(peak);
+    if (entry.failed && failure !== peak) {
+      failure = peak;
+      report();
+    }
+    // During long jumps, request the final stop early and let the clock
+    // catch up before changing the camera. Skip any intervening locations.
+    if (
+      entry.terrain &&
+      (!jumping || destination === leg) &&
+      (entry.terrain !== terrain || Boolean(goal) !== atlas)
+    ) {
+      changeLocation(entry.terrain, Boolean(goal), still);
+    }
+    const map = cache.prepare(terrain.peak).mapping ?? neutral;
+    if (uniforms.mapping.value !== map) {
+      uniforms.mapping.value = map;
+      uniforms.mapped.value = map !== neutral;
+      dirty = true;
+    }
+    if (
+      !goal &&
+      !state.paused &&
+      !entry.failed &&
+      terrain.peak === peak &&
+      !jumping &&
+      !state.manualTime
+    ) {
+      const next = route[leg + 1];
+      if (destination !== leg) cache.prepare(route[destination].peak);
+      else if (next && state.progress > next.start - 0.57)
+        cache.prepare(next.peak);
+      else if (leg > 0 && state.progress < route[leg].start + 0.31)
+        cache.prepare(route[leg - 1].peak);
+    }
+  }
+
+  let nightRequested = false;
+  function loadMap(
+    key:
+      "galaxy" | "stars" | "drainage" | "cliff" | "scree" | "snow" | "weather",
+    path: string
   ) {
-    const portrait = aspect < 1.05;
-    camera.aspect = aspect;
-    camera.fov = portrait ? 41 : config.fov;
-
-    // On desktop, keep the dramatic hero massif right-of-center (~65% X) and
-    // dark obsidian foreground slopes sweeping across the lower-left.
-    // On portrait/mobile, shift cleanly onto the massif crest so it commands
-    // the upper-middle frame above the dark lower text bed.
-    const still = portrait || reduced.matches || !parallax;
-    const baseX = portrait ? config.summit - 0.2 : 0.0;
-    const parallaxX = still ? 0 : pointerCurrent.x * 0.42;
-    const parallaxY = still ? 0 : pointerCurrent.y * 0.16;
-
-    const camY = (portrait ? 5.0 : config.cameraHeight) + parallaxY + pose.y;
-    const camZ = distance + (portrait ? 3.5 : 0) + pose.z;
-    camera.position.set(baseX + parallaxX + pose.x, camY, camZ);
-
-    const lookX = (portrait ? config.summit - 0.15 : 0.4) + pose.lookX;
-    const lookY = (portrait ? 4.05 : 5.05) + pose.lookY;
-    camera.lookAt(lookX, lookY, -16);
-    camera.updateProjectionMatrix();
-    camera.updateMatrixWorld();
+    texture(path, resources.signal, key !== "galaxy" && key !== "stars")
+      .then((map) => {
+        if (resources.signal.aborted) return map.dispose();
+        if (key === "galaxy" || key === "stars") map.wrapS = RepeatWrapping;
+        if (key === "stars") {
+          map.minFilter = map.magFilter = NearestFilter;
+          map.generateMipmaps = false;
+        }
+        renderer.initTexture(map);
+        uniforms[key].value = map;
+        dirty = true;
+      })
+      .catch((error: unknown) => {
+        if (!resources.signal.aborted)
+          console.warn("Landscape map unavailable", path, error);
+      });
   }
-
-  function probeHorizon(target: Vector2) {
-    horizonProbe.set(0.4, 5.05, -150).project(camera);
-    target.set(horizonProbe.x, horizonProbe.y);
-  }
-
-  const peak = new Vector3();
-  const probeHero = new Vector2();
-  const probeView = new Vector2();
-
-  function positionCamera(aspect: number, distance: number) {
-    const portrait = aspect < 1.05;
-    const pose = poseAt(viewCurrent, portrait);
-    placeCamera(aspect, distance, heroPose, false);
-    probeHorizon(probeHero);
-    placeCamera(aspect, distance, pose, false);
-    probeHorizon(probeView);
-    uniforms.skyShift.value.subVectors(probeView, probeHero);
-    placeCamera(aspect, distance, pose, true);
-    peak.copy(summit).project(camera);
-    onSummit((peak.x + 1) / 2, (1 - peak.y) / 2);
-  }
-
-  function updateTime(time: number) {
-    const afterMidnight = time > cycleMinutes / 2;
-    const fromNoon = Math.min(time, cycleMinutes - time);
-    const daylight = smooth(1 - fromNoon / (duskTime - 30));
-    const night = smooth((fromNoon - duskTime) / 95);
-
-    const elevation = blend(config.elevation, 58, daylight) - 10 * night;
-    const azimuth =
-      blend(config.azimuth, -18, daylight) * (afterMidnight ? -1 : 1);
-
-    uniforms.sun.value.copy(sunDirection({ ...config, elevation, azimuth }));
-    uniforms.daylight.value = daylight;
-    uniforms.night.value = night;
-
-    // Position the smoldering horizon glow behind the left-center mountain gap
-    // at dusk, rising higher toward noon and dipping softly at blue hour.
-    const duskGlowX = camera.aspect < 1.05 ? -0.18 : -0.24;
-    uniforms.glowCenter.value.set(
-      blend(afterMidnight ? -duskGlowX : duskGlowX, 0.0, daylight),
-      blend(0.5, 0.88, daylight) - 0.12 * night
-    );
-
-    uniforms.warmth.value = blend(config.warmth, 0.08, daylight);
-    uniforms.sunlight.value =
-      blend(config.sunlight, 1.85, daylight) * (1 - night * 0.97);
-    uniforms.ambient.value = blend(
-      blend(config.ambient, 1.32, daylight),
-      0.24,
-      night
-    );
-
-    const sunsetShadow = afterMidnight
-      ? 0.35
-      : (1 - daylight) * (1 - night * 0.5);
-    uniforms.shadows.value = config.shadows * sunsetShadow;
-  }
+  loadMap("cliff", "/landscape/cliff_side.webp");
+  loadMap("scree", "/landscape/aerial_rocks_04.webp");
+  loadMap("drainage", "/landscape/drainage.webp");
+  loadMap("snow", "/landscape/snow_02.webp");
+  loadMap("weather", "/landscape/weather.webp");
 
   function resize() {
-    const width = canvas.clientWidth;
-    const height = canvas.clientHeight;
-    if (!width || !height) return;
-    const aspect = width / height;
-    positionCamera(aspect, renderedDistance);
-    uniforms.aspect.value = aspect;
-    if (renderedTime >= 0) updateTime(renderedTime);
-
-    renderer.setPixelRatio(
-      Math.min(devicePixelRatio, compact ? 1.25 : 1.5) * scale
-    );
+    const w = Math.max(1, canvas.clientWidth),
+      h = Math.max(1, canvas.clientHeight);
+    const budget = compact() ? 800000 : 2600000;
+    const density =
+      Math.min(
+        devicePixelRatio,
+        compact() ? 1.45 : 1.5,
+        Math.sqrt(budget / (w * h))
+      ) * scale;
+    const width = Math.round(w * density),
+      height = Math.round(h * density);
+    camera.aspect = w / h;
     renderer.setSize(width, height, false);
-    target.setSize(canvas.width, canvas.height);
-
-    const skyWidth = Math.min(canvas.width, 960);
-    skyTarget.setSize(
-      skyWidth,
-      Math.max(1, Math.min(720, Math.round(skyWidth / aspect)))
+    uniforms.pixel.value.set(1 / width, 1 / height);
+    main.setSize(width, height);
+    const fraction = compact() ? 0.5 : 0.67;
+    reflection.setSize(
+      Math.max(1, Math.round(width * fraction)),
+      Math.max(1, Math.round(height * fraction))
     );
-    terrainDirty = true;
-    skyDirty = true;
     dirty = true;
   }
 
-  function draw() {
-    if (terrainDirty) {
-      renderer.setClearColor(0x000000, 0);
-      renderer.setRenderTarget(target);
-      renderer.render(terrainScene, camera);
-      terrainDirty = false;
+  function illuminate(time: number) {
+    if (!nightRequested && (time > 970 || time < 383)) {
+      loadMap("galaxy", "/landscape/galaxy.webp");
+      loadMap("stars", "/landscape/stars.png");
+      nightRequested = true;
     }
-    if (skyDirty) {
-      renderer.setRenderTarget(skyTarget);
-      renderer.render(skyScene, camera);
-      skyRenderedAt = elapsed;
-      skyDirty = false;
-    }
-    renderer.setRenderTarget(null);
-    renderer.render(scene, camera);
+    const lat = MathUtils.degToRad(terrain.peak.latitude);
+    uniforms.sidereal.value.set(
+      Math.sin(lat),
+      Math.cos(lat),
+      (time / 720 + 0.17) * Math.PI
+    );
+    const sun = solarDirection(uniforms.sun.value, time, terrain.peak.latitude);
+    const day = smooth(sun.y, 0.016, 0.4);
+    const night = 1 - smooth(sun.y, -0.225, -0.004);
+    const warm =
+      smooth(sun.y, -0.103, 0.025) * (1 - smooth(sun.y, 0.055, 0.38));
+    uniforms.daylight.value = day;
+    uniforms.darkness.value = night;
+    uniforms.dawn.value = warm;
+    uniforms.solarEnergy.value =
+      smooth(sun.y, -0.029, 0.043) * (3.18 - day * 2.05);
+    uniforms.solarColor.value.set(1, 0.586 + 0.365 * day, 0.238 + 0.63 * day);
+    light.top = Math.max(6600, Math.abs(sun.y) * 13300 + 2400);
+    light.bottom = -light.top;
+    light.updateProjectionMatrix();
+    light.position.copy(sunTarget).addScaledVector(sun, 26000);
+    light.lookAt(sunTarget);
+    light.updateMatrixWorld();
+    uniforms.lightMatrix.value.multiplyMatrices(
+      light.projectionMatrix,
+      light.matrixWorldInverse
+    );
+    scene.overrideMaterial = depthMat;
+    meshes.forEach((mesh, i) => {
+      mesh.geometry = terrain.parts[i].coarse;
+    });
+    renderer.setRenderTarget(shadow);
+    renderer.render(scene, light);
+    scene.overrideMaterial = null;
+    currentTime = time;
+    state.displayedTime = time;
   }
 
-  const onPointerMove = (event: PointerEvent) => {
-    if (!finePointer.matches || reduced.matches) return;
-    const nx = (event.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
-    const ny = -(event.clientY / Math.max(window.innerHeight, 1)) * 2 + 1;
-    pointerTarget.set(nx, ny);
-    pointerEnergyTarget = 1;
-  };
-
-  const onPointerLeave = () => {
-    pointerEnergyTarget = 0;
-  };
-
-  window.addEventListener("pointermove", onPointerMove, { passive: true });
-  window.addEventListener("pointerleave", onPointerLeave, { passive: true });
-
-  function tick(now: number) {
-    const initial = previous === 0;
-    const delta = now - previous;
-    const settings = getSettings();
-
-    if (settings.time !== renderedTime) {
-      renderedTime = settings.time;
-      updateTime(renderedTime);
-      terrainDirty = true;
-      skyDirty = true;
-      dirty = true;
+  function renderLand() {
+    animate(camera, progress.value, atlas ? 1 : zoom.value, pointer, atlas);
+    const half = Math.tan(MathUtils.degToRad(camera.fov * 0.5));
+    uniforms.basis.value.setFromMatrix4(camera.matrixWorld);
+    uniforms.lens.value.set(half * camera.aspect, half);
+    probe.copy(terrain.focus).project(camera);
+    onSummit(0.5 + probe.x * 0.5, 0.5 - probe.y * 0.5);
+    currentContours = state.contours;
+    uniforms.contours.value = currentContours ? 0.27 : 0;
+    const detailed = scale > 0.73 && !compact();
+    uniforms.reflected.value = false;
+    uniforms.detailed.value = detailed;
+    meshes.forEach((mesh, i) => {
+      mesh.material = landMat;
+      mesh.geometry =
+        detailed || i > 0 ? terrain.parts[i].fine : terrain.parts[i].coarse;
+    });
+    renderer.setRenderTarget(main);
+    renderer.render(scene, camera);
+    if (lake) {
+      uniforms.reflected.value = true;
+      uniforms.detailed.value = false;
+      meshes.forEach((mesh, i) => {
+        mesh.material = mirrorMat;
+        mesh.geometry = terrain.parts[i].coarse;
+      });
+      renderer.setRenderTarget(reflection);
+      renderer.render(scene, camera);
+      uniforms.reflected.value = false;
+      uniforms.detailed.value = detailed;
     }
-    if (settings.distance !== renderedDistance) {
-      renderedDistance = settings.distance;
-      positionCamera(camera.aspect, renderedDistance);
-      terrainDirty = true;
-      skyDirty = true;
-      dirty = true;
-    }
-    const wantView = settings.holdView ? viewCurrent : (settings.view ?? 0);
-    const viewGap = wantView - viewCurrent;
-    const moving = Math.abs(viewGap) > 0.0005;
-    const motionOff = settings.paused || reduced.matches || document.hidden;
-    if (moving && (motionOff || now - mountedAt < 1200)) {
-      // Direct entry, reduced motion and held scenes jump to the section view.
-      viewCurrent = wantView;
-      positionCamera(camera.aspect, renderedDistance);
-      terrainDirty = true;
-      skyDirty = true;
-      dirty = true;
-    }
+    dirty = false;
+  }
 
-    const wantContours = settings.contours ?? true;
-    if (wantContours !== renderedContours) {
-      renderedContours = wantContours;
-      uniforms.contours.value = wantContours ? config.contours : 0;
-      terrainDirty = true;
-      dirty = true;
-    }
-
-    const reading = isReading();
-    const gliding = Math.abs(wantView - viewCurrent) > 0.0005;
-    const cadence = gliding ? 16 : reading ? 65 : compact ? 30 : 16;
-    const active = !motionOff;
-    const meteors = active && !compact ? 1 : 0;
-    if (uniforms.meteors.value !== meteors) {
-      uniforms.meteors.value = meteors;
-      skyDirty = true;
-      dirty = true;
-    }
-
-    if (active && (initial || delta >= cadence)) {
-      previous = now;
-      const dt = initial ? 0 : Math.min(delta, reading ? 100 : 55) / 1000;
-      elapsed += dt;
-      uniforms.clock.value = elapsed * config.cloudSpeed * 0.22;
-      uniforms.seconds.value = elapsed;
-
-      // Glide the camera toward the section's pose (about a second to settle).
-      if (gliding) {
-        const gap = wantView - viewCurrent;
-        const step = gap * (1 - Math.exp(-3.4 * dt));
-        viewCurrent =
-          Math.abs(gap - step) < 0.002 ? wantView : viewCurrent + step;
-        positionCamera(camera.aspect, renderedDistance);
-        terrainDirty = true;
-        skyDirty = true;
-        dirty = true;
-      }
-
-      // Damped pointer smoothing for subtle parallax & contour sheen.
-      if (!reading && finePointer.matches) {
-        const lerpRate = 1 - Math.exp(-4.5 * dt);
-        const dx = pointerTarget.x - pointerCurrent.x;
-        const dy = pointerTarget.y - pointerCurrent.y;
-        const de = pointerEnergyTarget - pointerEnergy;
-        if (
-          Math.abs(dx) > 0.0015 ||
-          Math.abs(dy) > 0.0015 ||
-          Math.abs(de) > 0.004
-        ) {
-          pointerCurrent.x += dx * lerpRate;
-          pointerCurrent.y += dy * lerpRate;
-          pointerEnergy += de * lerpRate;
-          uniforms.pointer.value.copy(pointerCurrent);
-          uniforms.pointerActive.value = pointerEnergy;
-          positionCamera(camera.aspect, renderedDistance);
-          terrainDirty = true;
-          dirty = true;
-        }
-      }
-
-      // Keep clouds, stars and ground mist drifting, slower while reading.
-      if (elapsed - skyRenderedAt >= (reading ? 1 / 10 : 1 / 24)) {
-        skyDirty = true;
-        dirty = true;
-      }
-
-      if (!reading && !initial && delta < 500) {
-        mean += delta;
-        samples++;
-      }
-    } else if (!active) {
-      previous = 0;
-    }
-
-    if (dirty && !document.hidden) {
-      draw();
-      dirty = false;
-    }
-
-    if (now - reportAt > 1500 && samples > 0) {
-      const ms = mean / samples;
-      if (
-        samples > 5 &&
-        ms > (compact ? 42 : 24) &&
-        scale > config.resolution * 0.58
-      ) {
-        scale *= 0.85;
+  function quality(delta: number) {
+    if (!delta || delta > 0.15) return;
+    sampledTime += delta;
+    samples++;
+    if (sampledTime < 1.25) return;
+    const mean = sampledTime / samples;
+    if (samples > 6 && mean > (compact() ? 0.042 : 0.024) && scale > 0.6) {
+      fast = 0;
+      scale = Math.max(0.6, scale * 0.84);
+      resize();
+    } else if (mean < 0.018 && scale < 1) {
+      if (++fast >= 4) {
+        fast = 0;
+        scale = Math.min(1, scale + 0.1);
         resize();
       }
-      reportAt = now;
-      mean = 0;
-      samples = 0;
-    }
-
-    frame = requestAnimationFrame(tick);
+    } else fast = 0;
+    sampledTime = samples = 0;
   }
 
+  function tick(now: number) {
+    const delta = previous ? (now - previous) / 1000 : 0;
+    const dt = Math.min(0.065, delta);
+    previous = now;
+    const still = reduced.matches || state.paused;
+    const held =
+      Boolean(state.atlas) || state.manualTime !== null || state.paused;
+    const before = progress.value;
+    const beforeZoom = zoom.value;
+    if (!held) {
+      if (reduced.matches) progress.set(state.progress);
+      else {
+        const distance = Math.abs(state.progress - progress.value);
+        progress.advance(
+          state.progress,
+          dt,
+          11.5 / Math.max(1, Math.sqrt(distance * 1.55))
+        );
+      }
+    }
+    if (still) zoom.set(state.distance);
+    else zoom.advance(state.distance, dt, 14);
+    if (
+      !still &&
+      desktop.matches &&
+      pointer.distanceToSquared(goal) > 0.00001
+    ) {
+      pointer.lerp(goal, 1 - Math.exp(-4 * dt));
+      dirty = true;
+    }
+    travel(still);
+    const baseTime = storyTime(progress.value);
+    if (state.manualTime !== null) solarOffset.set(state.manualTime - baseTime);
+    else if (still) solarOffset.set(0);
+    else solarOffset.advance(0, dt, 9);
+    const time = atlas
+      ? state.atlas?.peak === terrain.peak
+        ? state.atlas.time
+        : currentTime
+      : baseTime + solarOffset.value;
+    const blending = Boolean(cut);
+    if (cut) {
+      uniforms.dissolve.value = still
+        ? 1
+        : Math.min(1, uniforms.dissolve.value + dt / (atlas ? 0.68 : 1.16));
+      if (uniforms.dissolve.value === 1) {
+        cut.dispose();
+        cut = undefined;
+        uniforms.outgoing.value = null;
+      }
+    }
+    const moving = before !== progress.value || zoom.value !== beforeZoom;
+    const needsLight = Math.abs(time - currentTime) > 0.005;
+    dirty ||= moving || needsLight || currentContours !== state.contours;
+    if (
+      dirty ||
+      blending ||
+      (!still &&
+        now - lastDraw >= (state.reading && !atlas ? 60 : compact() ? 30 : 0))
+    ) {
+      if (!still)
+        uniforms.seconds.value += Math.min(0.1, (now - lastDraw) / 1000);
+      if (needsLight || lastDraw === 0) illuminate(time);
+      if (dirty) renderLand();
+      renderer.setRenderTarget(null);
+      renderer.render(screen, camera);
+      lastDraw = now;
+      if (
+        reported !== Math.round(time) &&
+        (still || !moving || now - lastReport >= 80)
+      ) {
+        reported = Math.round(time);
+        lastReport = now;
+        onTime(reported);
+      }
+      if (!canvas.hasAttribute("data-ready")) {
+        report();
+        delete canvas.dataset.fallback;
+        canvas.dataset.ready = "";
+      }
+    }
+    if (moving && !still) quality(delta);
+    frame = requestAnimationFrame(tick);
+  }
+  const pointerMove = (event: PointerEvent) => {
+    if (desktop.matches && !reduced.matches && (!state.reading || state.atlas))
+      goal.set(
+        (event.clientX / innerWidth) * 2 - 1,
+        1 - (event.clientY / innerHeight) * 2
+      );
+  };
+  const pointerLeave = () => goal.set(0, 0);
+  function schedule() {
+    cancelAnimationFrame(frame);
+    previous = 0;
+    if (!document.hidden && !lost) frame = requestAnimationFrame(tick);
+  }
+  function lose(event: Event) {
+    event.preventDefault();
+    lost = true;
+    onRegion(null);
+    schedule();
+    delete canvas.dataset.ready;
+    canvas.dataset.fallback = "";
+  }
+  function restore() {
+    lost = false;
+    uniforms.dissolve.value = 1;
+    dirty = true;
+    currentTime = -1;
+    schedule();
+  }
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
   resize();
-  renderedTime = getSettings().time;
-  updateTime(renderedTime);
-  draw();
-
-  const onContextLoss = (event: Event) => {
-    event.preventDefault();
-    lost = true;
-    cancelAnimationFrame(frame);
-    onLoss();
-  };
-  const onContextRestore = () => {
-    if (!lost) return;
-    lost = false;
-    dirty = true;
-    terrainDirty = true;
-    skyDirty = true;
-    frame = requestAnimationFrame(tick);
-  };
-
-  canvas.addEventListener("webglcontextlost", onContextLoss);
-  canvas.addEventListener("webglcontextrestored", onContextRestore);
-  frame = requestAnimationFrame(tick);
+  window.addEventListener("pointermove", pointerMove, { passive: true });
+  document.addEventListener("pointerleave", pointerLeave);
+  document.addEventListener("visibilitychange", schedule);
+  canvas.addEventListener("webglcontextlost", lose);
+  canvas.addEventListener("webglcontextrestored", restore);
+  schedule();
 
   return () => {
+    resources.abort();
     cancelAnimationFrame(frame);
     observer.disconnect();
-    window.removeEventListener("pointermove", onPointerMove);
-    window.removeEventListener("pointerleave", onPointerLeave);
-    canvas.removeEventListener("webglcontextlost", onContextLoss);
-    canvas.removeEventListener("webglcontextrestored", onContextRestore);
-    landGeometry.dispose();
-    quadGeometry.dispose();
-    material.dispose();
-    skyMaterial.dispose();
-    composite.dispose();
-    skyTarget.dispose();
-    target.dispose();
+    window.removeEventListener("pointermove", pointerMove);
+    document.removeEventListener("pointerleave", pointerLeave);
+    document.removeEventListener("visibilitychange", schedule);
+    canvas.removeEventListener("webglcontextlost", lose);
+    canvas.removeEventListener("webglcontextrestored", restore);
+    for (const map of [
+      uniforms.cliff,
+      uniforms.scree,
+      uniforms.snow,
+      uniforms.weather,
+      uniforms.drainage,
+      uniforms.galaxy,
+      uniforms.stars,
+    ])
+      if (map.value !== neutral) map.value?.dispose();
+    neutral.dispose();
+    cache.dispose();
+    cut?.dispose();
+    main.dispose();
+    reflection.dispose();
+    shadow.dispose();
+    quad.geometry.dispose();
+    landMat.dispose();
+    mirrorMat.dispose();
+    output.dispose();
+    depthMat.dispose();
     renderer.dispose();
   };
 }

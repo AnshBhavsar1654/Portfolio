@@ -47,31 +47,30 @@
   visibility: hidden;
 }
 
-.sceneCanvas canvas[data-fallback] + .fallback {
+.sceneCanvas canvas[data-fallback] + .fallback,
+.sceneCanvas[data-skyline] .fallback {
   visibility: visible;
 }
 
-/* Match the portrait camera crop when WebGL is unavailable. */
-@media (aspect-ratio < 1/1) {
-  .fallback path {
-    transform: translateX(-14%);
-  }
+.sceneCanvas[data-skyline] canvas {
+  visibility: hidden;
 }
-
+.stage[data-exploring] {
+  z-index: 100;
+}
+.stage[data-exploring]::before,
+.stage[data-exploring] .scrim,
+.stage[data-exploring] .wash {
+  display: none;
+}
 .farRidge {
   fill: var(--dusk-fallback-peak);
 }
 .rimEdge {
   stroke: var(--dusk-fallback-rim);
 }
-.contourLine {
-  stroke: var(--dusk-fallback-contour);
-}
 .nearRidge {
   fill: var(--dusk-fallback-ridge);
-}
-.frontRidge {
-  fill: var(--bg);
 }
 
 .stage::before {
@@ -84,7 +83,9 @@
 }
 
 .scrim {
-  opacity: var(--scenery-reading-scrim-strength, 1);
+  opacity: calc(
+    var(--scenery-wash, 0) * var(--scenery-reading-scrim-strength, 1)
+  );
   background:
     linear-gradient(
       90deg,
@@ -97,12 +98,17 @@
 
 .wash {
   opacity: calc(
-    var(--scenery-wash, 0) * var(--scenery-wash-strength, 1) *
-      (1 - var(--twilight, 0) * var(--scenery-twilight-relief))
+    var(--scenery-wash, 0) *
+      (
+        var(--scenery-wash-strength, 1) + var(--twilight, 0) *
+          var(--scenery-twilight-shade)
+      )
   );
   background: var(--scenery-reading-tint);
 }
 
+.atlasInline,
+.atlasTrigger,
 .atmosphereCorner,
 .atmosphereInline {
   display: inline-flex;
@@ -125,13 +131,80 @@
     transform var(--dur-instant) var(--ease-out);
 }
 
-.atmosphereCorner {
+.dock {
   position: fixed;
-  inset-block-end: clamp(var(--space-4), 3vh, var(--space-6));
-  inset-inline-end: clamp(var(--space-4), 2.4vw, var(--space-6));
-  z-index: 35;
+  display: flex;
+  align-items: center;
+  inset-block-start: var(--scenery-dock-top);
+  inset-inline-start: var(--scenery-dock-start);
+  z-index: 41;
+  color: var(--text-strong);
+  text-shadow: var(--opening-text-shadow);
 }
 
+.dock button {
+  color: var(--text-strong);
+  text-shadow: inherit;
+  border-radius: var(--radius-m);
+  min-width: var(--hit-min);
+}
+.atlasTrigger::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  height: var(--space-4);
+  width: var(--rule-w);
+  background: var(--rail-border-strong);
+}
+@media (width < 78rem) {
+  .dock .metres,
+  .atmosphereCorner span:not(.atmosphereClock) {
+    display: none;
+  }
+}
+@media (width < 68rem) {
+  .dock .atmosphereCorner span {
+    display: none;
+  }
+}
+@media (width < 59rem) {
+  .atlasTrigger span {
+    display: none;
+  }
+  .dock button {
+    padding-inline: var(--space-1);
+  }
+}
+@media (width >= 48rem) and (width < 53rem) {
+  .atmosphereCorner {
+    position: fixed;
+    inset-inline-end: var(--space-1);
+    inset-block-end: var(--space-2);
+    background: var(--scenery-underlay);
+  }
+  .dock .atlasTrigger::after,
+  .dock .atlasTrigger::before {
+    display: none;
+  }
+}
+.atlasTrigger svg,
+.atlasInline svg {
+  width: var(--space-6);
+}
+.metres {
+  color: var(--opening-support);
+}
+.atlasTrigger {
+  position: relative;
+}
+.atlasTrigger::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 0;
+  height: var(--space-4);
+  width: var(--rule-w);
+  background: var(--rail-border-strong);
+}
 .atmosphereCorner svg,
 .atmosphereInline svg {
   inline-size: var(--space-4);
@@ -154,11 +227,14 @@
   transform: scale(var(--press-scale));
 }
 
+.atlasInline,
 .atmosphereInline {
   display: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .atlasTrigger:hover,
+  .atlasInline:hover,
   .atmosphereCorner:hover,
   .atmosphereInline:hover {
     color: var(--text-strong);
@@ -168,11 +244,21 @@
 }
 
 @media (width < 48rem) {
-  .atmosphereCorner {
+  .dock {
     display: none;
   }
+  .atlasInline,
   .atmosphereInline {
     display: inline-flex;
+    padding-inline: var(--space-1);
+    color: var(--text-strong);
+    gap: var(--space-1);
+  }
+  .atlasInline {
+    min-inline-size: var(--hit-min);
+  }
+  .atlasInline svg {
+    width: var(--space-5);
   }
   .scrim {
     background:
@@ -181,10 +267,24 @@
   }
 }
 
+@media (width < 24.75rem) {
+  .atlasInline span {
+    display: none;
+  }
+}
+@media (width < 23rem) {
+  .atmosphereInline span {
+    display: none;
+  }
+  .atmosphereInline {
+    min-inline-size: var(--hit-min);
+  }
+}
+
 .sceneryPopover {
   position: fixed;
-  inset: auto clamp(var(--space-6), 4.6vw, var(--space-8))
-    calc(var(--hit-min) + var(--space-6)) auto;
+  inset: calc(var(--scenery-dock-top) + var(--hit-min) + var(--space-2)) auto
+    auto var(--scenery-dock-start);
   margin: 0;
   width: min(var(--scenery-popover-width), calc(100% - 2 * var(--space-4)));
   max-height: calc(100dvh - var(--nav-h) - var(--space-7));
@@ -200,7 +300,7 @@
   box-shadow: var(--shadow-lift);
 }
 
-@media (width < 48rem) {
+@media (width < 53rem) {
   .sceneryPopover {
     inset: auto var(--space-4) var(--space-4) var(--space-4);
     margin-inline: auto;
