@@ -2,6 +2,7 @@ import {
   BackSide,
   DepthTexture,
   DoubleSide,
+  FramebufferTexture,
   FrontSide,
   LessEqualCompare,
   LinearFilter,
@@ -53,6 +54,9 @@ export function mountLandscape(
     powerPreference: "high-performance",
   });
   renderer.setClearColor(0, 0);
+  // Opaque, depth-tested patches and a single composite quad. Three would
+  // otherwise scan every new DEM for a sorting sphere on the first draw.
+  renderer.sortObjects = false;
   const resources = new AbortController();
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const desktop = matchMedia("(hover: hover) and (pointer: fine)");
@@ -177,7 +181,7 @@ export function mountLandscape(
   // A cut crosses a veil of moving high cloud. Capture only the outgoing
   // frame. If the user reverses mid-dissolve it becomes the next source.
   let atlas = false;
-  let cut: WebGLRenderTarget | undefined;
+  let cut: FramebufferTexture | undefined;
   let requested = terrain.peak;
   let failure: Peak | undefined;
   const cache = surveys(terrain, compact() ? 2 : 3, (map) =>
@@ -185,15 +189,17 @@ export function mountLandscape(
   );
   function changeLocation(next: Terrain, inAtlas: boolean, still: boolean) {
     if (!still && lastDraw) {
-      const snapshot = new WebGLRenderTarget(main.width, main.height, {
-        depthBuffer: false,
-      });
-      renderer.setRenderTarget(snapshot);
-      renderer.render(screen, camera);
+      // Recompose before copying because the drawing buffer is transient.
+      // Rendering this quad into a second target compiles a different output
+      // color-space program synchronously on the first region change.
+      const snapshot = new FramebufferTexture(main.width, main.height);
+      snapshot.minFilter = snapshot.magFilter = LinearFilter;
       renderer.setRenderTarget(null);
+      renderer.render(screen, camera);
+      renderer.copyFramebufferToTexture(snapshot);
       cut?.dispose();
       cut = snapshot;
-      uniforms.outgoing.value = cut.texture;
+      uniforms.outgoing.value = cut;
       uniforms.dissolve.value = 0;
     }
     if (terrain !== next) {
@@ -269,7 +275,7 @@ export function mountLandscape(
       !entry.failed &&
       terrain.peak === peak &&
       !jumping &&
-      !state.manualTime
+      state.manualTime === null
     ) {
       const next = route[leg + 1];
       if (destination !== leg) cache.prepare(route[destination].peak);
@@ -286,7 +292,10 @@ export function mountLandscape(
       "galaxy" | "stars" | "drainage" | "cliff" | "scree" | "snow" | "weather",
     path: string
   ) {
-    texture(path, resources.signal, key !== "galaxy" && key !== "stars")
+    texture(path, resources.signal, {
+      tile: key !== "galaxy" && key !== "stars",
+      rasterize: key === "galaxy" && !compact(),
+    })
       .then((map) => {
         if (resources.signal.aborted) return map.dispose();
         if (key === "galaxy" || key === "stars") map.wrapS = RepeatWrapping;
@@ -377,7 +386,7 @@ export function mountLandscape(
     state.displayedTime = time;
   }
 
-  function renderLand() {
+  function renderLand(fastFlight: boolean) {
     animate(camera, progress.value, atlas ? 1 : zoom.value, pointer, atlas);
     const half = Math.tan(MathUtils.degToRad(camera.fov * 0.5));
     uniforms.basis.value.setFromMatrix4(camera.matrixWorld);
@@ -386,13 +395,15 @@ export function mountLandscape(
     onSummit(0.5 + probe.x * 0.5, 0.5 - probe.y * 0.5);
     currentContours = state.contours;
     uniforms.contours.value = currentContours ? 0.27 : 0;
-    const detailed = scale > 0.73 && !compact();
+    const detailed = !fastFlight && scale > 0.73 && !compact();
     uniforms.reflected.value = false;
     uniforms.detailed.value = detailed;
     meshes.forEach((mesh, i) => {
       mesh.material = landMat;
       mesh.geometry =
-        detailed || i > 0 ? terrain.parts[i].fine : terrain.parts[i].coarse;
+        detailed || (i > 0 && !fastFlight)
+          ? terrain.parts[i].fine
+          : terrain.parts[i].coarse;
     });
     renderer.setRenderTarget(main);
     renderer.render(scene, camera);
@@ -431,6 +442,9 @@ export function mountLandscape(
     sampledTime = samples = 0;
   }
 
+  let fastFlight = false;
+  let lastTarget = state.progress;
+  let passingUntil = 0;
   function tick(now: number) {
     const delta = previous ? (now - previous) / 1000 : 0;
     const dt = Math.min(0.065, delta);
@@ -461,7 +475,18 @@ export function mountLandscape(
       pointer.lerp(goal, 1 - Math.exp(-4 * dt));
       dirty = true;
     }
-    travel(still);
+    // A wheel fling can cross several valleys before the damped camera
+    // arrives. Let the camera and sun advance, but avoid decoding and
+    // uploading a survey for every fleeting scroll target.
+    if (
+      !held &&
+      !still &&
+      dt &&
+      Math.abs(state.progress - lastTarget) > 2.5 * dt
+    )
+      passingUntil = now + 90;
+    lastTarget = state.progress;
+    if (held || still || atlas || now >= passingUntil) travel(still);
     const baseTime = storyTime(progress.value);
     if (state.manualTime !== null) solarOffset.set(state.manualTime - baseTime);
     else if (still) solarOffset.set(0);
@@ -484,7 +509,19 @@ export function mountLandscape(
     }
     const moving = before !== progress.value || zoom.value !== beforeZoom;
     const needsLight = Math.abs(time - currentTime) > 0.005;
-    dirty ||= moving || needsLight || currentContours !== state.contours;
+    // Only simplify geometry during quick travel behind the reading scrim.
+    // Hysteresis avoids switching detail repeatedly as scrolling eases out.
+    const rapid =
+      !held &&
+      !still &&
+      state.reading &&
+      Math.abs(progress.speed) > (fastFlight ? 0.65 : 1.6);
+    dirty ||=
+      moving ||
+      needsLight ||
+      currentContours !== state.contours ||
+      rapid !== fastFlight;
+    fastFlight = rapid;
     if (
       dirty ||
       blending ||
@@ -494,7 +531,7 @@ export function mountLandscape(
       if (!still)
         uniforms.seconds.value += Math.min(0.1, (now - lastDraw) / 1000);
       if (needsLight || lastDraw === 0) illuminate(time);
-      if (dirty) renderLand();
+      if (dirty) renderLand(fastFlight);
       renderer.setRenderTarget(null);
       renderer.render(screen, camera);
       lastDraw = now;

@@ -1,5 +1,9 @@
+"use client";
+
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr/ArrowUpRight";
+import { useEffect, useRef, useState } from "react";
 import { BrowserFrame, siteName } from "@/components/site/browser-frame";
+import { onReadingPause } from "@/lib/on-reading-pause";
 import styles from "./editorial-sections.module.css";
 
 // Safari browser window for a selected project: renders the live site in a
@@ -14,9 +18,15 @@ export function ProjectBrowser({
   title: string;
 }) {
   const host = siteName(href);
+  const frame = useRef<HTMLElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const element = frame.current;
+    if (element) return onReadingPause(element, () => setVisible(true));
+  }, []);
 
   return (
-    <figure className={styles.browser}>
+    <figure ref={frame} className={styles.browser}>
       <BrowserFrame
         url={host}
         href={href}
@@ -34,13 +44,15 @@ export function ProjectBrowser({
         <span aria-hidden className={styles.browserBackdrop}>
           {host}
         </span>
-        <iframe
-          src={embedSrc ?? href}
-          title={`${title} live preview`}
-          sandbox="allow-scripts allow-same-origin"
-          loading="lazy"
-          tabIndex={-1}
-        />
+        {visible && (
+          <iframe
+            src={embedSrc ?? href}
+            title={`${title} live preview`}
+            sandbox="allow-scripts allow-same-origin"
+            loading="lazy"
+            tabIndex={-1}
+          />
+        )}
         <span aria-hidden className={styles.browserHint}>
           <span>Open live site</span>
           <ArrowUpRight size={12} weight="bold" />

@@ -2,6 +2,7 @@
 
 import { ArrowLeft } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
+import { getImageProps } from "next/image";
 import {
   useCallback,
   useEffect,
@@ -12,6 +13,7 @@ import {
   type PointerEvent,
 } from "react";
 import { interests } from "@/content/interests";
+import { onReadingPause } from "@/lib/on-reading-pause";
 
 const MAX_COLUMNS = 120;
 const MIN_COLUMNS = 64;
@@ -127,20 +129,29 @@ function AsciiImage({
       ctx.drawImage(sample, 0, 0, width, height);
       ctx.globalCompositeOperation = "destination-over";
       ctx.fillStyle = styles.getPropertyValue("--desk-dot").trim();
+      ctx.beginPath();
       for (let row = 0; row < rows; row++)
         for (let column = 0; column < columns; column++)
-          ctx.fillRect(
+          ctx.rect(
             column * cellWidth + cellWidth * 0.44,
             row * cellHeight + cellHeight * 0.48,
             cellWidth * 0.16,
             cellWidth * 0.16
           );
+      ctx.fill();
       ctx.fillStyle = styles.getPropertyValue("--desk-bg").trim();
       ctx.fillRect(0, 0, width, height);
       ctx.globalCompositeOperation = "source-over";
     };
     image.decoding = "async";
-    image.src = src;
+    // Only one sample per character is needed. Ask the existing image
+    // optimizer for the grid's 2x source before reading pixels on the CPU.
+    image.src = getImageProps({
+      src,
+      alt: "",
+      width: MAX_COLUMNS,
+      height: Math.round(MAX_COLUMNS / ROW_ASPECT),
+    }).props.src;
     image
       .decode()
       .then(() => {
@@ -190,13 +201,7 @@ export function AboutInterests() {
     const container = containerRef.current;
     if (!container) return;
 
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      setShowArtwork(true);
-      observer.disconnect();
-    });
-    observer.observe(container);
-    return () => observer.disconnect();
+    return onReadingPause(container, () => setShowArtwork(true));
   }, []);
 
   const moveTo = useCallback((next: number) => {

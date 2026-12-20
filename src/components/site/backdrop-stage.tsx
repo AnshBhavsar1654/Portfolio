@@ -1,9 +1,10 @@
 ﻿"use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { HalftoneImage } from "@/components/site/halftone-image";
 import { art } from "@/content/art";
 import { quotes } from "@/content/quote";
+import { onReadingPause } from "@/lib/on-reading-pause";
 import styles from "./quote-backdrop.module.css";
 
 function smooth(value: number) {
@@ -12,11 +13,19 @@ function smooth(value: number) {
 }
 
 export function BackdropStage() {
-  const [weight, setWeight] = useState(0);
+  const [prepared, setPrepared] = useState(false);
+  const stage = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const section = document.getElementById("quote");
-    if (!section) return;
+    const layer = stage.current;
+    if (!section || !layer) return;
+
+    // Decode and print the portraits once on approach. Keep them for reverse
+    // scrolling, and let the compositor handle opacity without React commits.
+    const cancel = onReadingPause(section, () => setPrepared(true), {
+      rootMargin: "25% 0px",
+    });
 
     let frame = 0;
     let last = -1;
@@ -31,7 +40,7 @@ export function BackdropStage() {
       const step = Math.round(enter * leave * 100);
       if (step === last) return;
       last = step;
-      setWeight(step / 100);
+      layer.style.opacity = String(step / 100);
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -43,27 +52,24 @@ export function BackdropStage() {
     window.addEventListener("resize", schedule);
     return () => {
       cancelAnimationFrame(frame);
+      cancel();
       observer.disconnect();
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
   }, []);
 
-  if (weight === 0) return null;
   return (
-    <div
-      aria-hidden="true"
-      className={styles.stage}
-      style={{ opacity: weight }}
-    >
-      {quotes.map((quote) => {
-        const { side, ...portrait } = art[quote.art];
-        return (
-          <div key={quote.art} className={styles.portrait} data-side={side}>
-            <HalftoneImage {...portrait} />
-          </div>
-        );
-      })}
+    <div aria-hidden="true" className={styles.stage} ref={stage}>
+      {prepared &&
+        quotes.map((quote) => {
+          const { side, ...portrait } = art[quote.art];
+          return (
+            <div key={quote.art} className={styles.portrait} data-side={side}>
+              <HalftoneImage {...portrait} />
+            </div>
+          );
+        })}
     </div>
   );
 }

@@ -20,6 +20,7 @@ import { Contribution3D } from "@/components/home/contribution-3d";
 import { EASE_BASE, VIEW_SWAP_SECONDS } from "@/components/site/motion-tokens";
 import type { ContributionDay } from "@/lib/github-contributions";
 import { cn } from "@/lib/cn";
+import { onReadingPause } from "@/lib/on-reading-pause";
 
 type Mode = "grid" | "3d";
 
@@ -61,17 +62,7 @@ export function ActivityViews({
     const el = bodyRef.current;
     if (!el) return;
     setPlay("armed");
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setPlay("play");
-          io.disconnect();
-        }
-      },
-      { threshold: 0.35 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
+    return onReadingPause(el, () => setPlay("play"), { threshold: 0.35 });
   }, [reduce]);
 
   // Track whichever view is mounted so the panel eases between heights.

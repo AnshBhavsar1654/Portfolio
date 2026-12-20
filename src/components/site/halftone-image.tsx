@@ -68,6 +68,15 @@ export function HalftoneImage({
           getComputedStyle(frame).getPropertyValue("--ht-photo-cell")
         ) || 4;
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      // A cached photo can trigger both load and the initial resize callback.
+      if (
+        tones &&
+        canvas.width === Math.round(width * dpr) &&
+        canvas.height === Math.round(height * dpr) &&
+        sampler.width === Math.ceil(width / pitch) &&
+        sampler.height === Math.ceil(height / pitch)
+      )
+        return;
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       sampler.width = Math.ceil(width / pitch);

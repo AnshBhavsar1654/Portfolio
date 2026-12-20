@@ -36,7 +36,17 @@ The Gokyo DEM and mask total about 2.17 MB. Shared surface and weather maps add 
 
 A radar surface model can miss steep summits. For example, Cho Oyu samples at about 8,152 m against a published 8,188 m. The atlas uses published elevations. The mesh preserves these sampling differences. Small-scale channel displacement is bounded, and the satellite-derived shoreline, snow cover, underwater depths and individual stones are approximations. These views are unsuitable for navigation.
 
-Playwright measurements used Chromium, Intel Iris Xe through ANGLE/D3D11, a 1440 × 900 viewport at device scale 1, and a local development server. Median / 95th percentile frame intervals were 16.7 / 17.1 ms at rest, 16.7 / 33.5 ms moving forward 1.7 viewport heights over 150 frames, and 16.7 / 33.5 ms reversing over 105 frames. The 8.8-viewport jump over 80 frames reached 33.1 / 133.5 ms. Rapid multi-region jumps can still hitch. GPU timer queries measured 2.33 ms median at rest and 16.23 ms on ascent. These are observations on one laptop. Mobile checks used emulated touch viewports.
+The desktop check uses Chromium, Intel Iris Xe through ANGLE/D3D11, a 1440 × 900 viewport at device scale 1 and a local production build. The 8.8-viewport scroll over 80 animation frames took 2.80 seconds in the original atlas build (9277379) and 1.38–1.40 seconds in three subsequent runs. The 95th percentile frame interval fell from 83.3 ms to 16.9–33.1 ms. Median GPU time during the fast scroll fell from 12.94 ms to 6.57–7.34 ms across the three runs. Forward travel over 1.7 viewport heights in 150 frames and reversal in 105 frames both held a 16.7 ms median. The longest single frame in the three final fast passes was 84 ms. These are measurements on one laptop, and network, GPU and cache state can still affect individual frames.
+
+The renderer copies the composited framebuffer for location dissolves, avoiding compilation of another output shader on the first crossing. Fast travel under the reading overlay temporarily uses coarse geometry. A short delay prevents the renderer from loading every region during a fling. The project previews, interest cards, portraits and contribution animations start once their section stays in view long enough to read. Night lighting retains the full-resolution sky and stages it in a desktop offscreen canvas before upload.
+
+To repeat the frame timing and reverse-navigation checks, run `npm run build` and `npm start`. In a second terminal install the optional browser test tools and run the check. GPU times above were measured separately with `EXT_disjoint_timer_query_webgl2`. The script reports browser frame intervals and accepts `--screenshots PATH` for visual checks.
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python scripts/landscape/desktop.py
+```
 
 For regression checks, compare dawn and night in portrait and landscape, scroll in both directions, jump through the navigation, visit each atlas view, change its time and close it. Verify the underlying scroll position and keyboard focus. Repeat with reduced motion and with WebGL disabled.
 

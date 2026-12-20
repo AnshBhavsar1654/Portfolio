@@ -32,15 +32,32 @@ async function request(path: string, signal: AbortSignal) {
   return response;
 }
 
-export async function texture(path: string, signal: AbortSignal, tile = false) {
+export async function texture(
+  path: string,
+  signal: AbortSignal,
+  { tile = false, rasterize = false } = {}
+) {
   const response = await request(path, signal);
-  const bitmap = await createImageBitmap(await response.blob(), {
+  let bitmap = await createImageBitmap(await response.blob(), {
     colorSpaceConversion: "none",
     premultiplyAlpha: "none",
   });
   if (signal.aborted) {
     bitmap.close();
     signal.throwIfAborted();
+  }
+  // Chromium can defer decoding the large WebP until texSubImage2D, blocking
+  // the first dusk frame. Stage the opaque sky at native size in CPU memory.
+  // Never do this for packed data maps, where premultiplication loses data.
+  if (rasterize && typeof OffscreenCanvas !== "undefined") {
+    const stage = new OffscreenCanvas(bitmap.width, bitmap.height);
+    const ctx = stage.getContext("2d", { willReadFrequently: true });
+    if (ctx) {
+      ctx.drawImage(bitmap, 0, 0);
+      const pixels = stage.transferToImageBitmap();
+      bitmap.close();
+      bitmap = pixels;
+    }
   }
   const map = new Texture(bitmap);
   map.flipY = false;
